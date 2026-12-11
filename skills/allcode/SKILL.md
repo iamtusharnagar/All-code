@@ -1,6 +1,6 @@
 ---
 name: allcode
-description: Manual-only unified engineering, planning, debugging, TDD, review, and software design framework. Invoke ONLY when the user explicitly types /allcode or explicitly asks to run Allcode.
+description: Manual-only unified engineering, planning, debugging, TDD, lean coding, review, repo audit, and software design framework. Invoke ONLY when the user explicitly types /allcode or explicitly asks to run Allcode.
 disable-model-invocation: true
 ---
 
@@ -20,13 +20,15 @@ Read the matching module file(s) from **`modules/`** relative to this `SKILL.md`
 
 | User Intent | Read & Follow Module(s) (in order) |
 |---|---|
-| **Build something new / add feature / change behavior** | 1. `modules/brainstorming/SKILL.md`<br>2. `modules/writing-plans/SKILL.md`<br>3. `modules/using-git-worktrees/SKILL.md` (when isolation helps)<br>4. `modules/subagent-driven-development/SKILL.md` or `modules/executing-plans/SKILL.md` |
+| **Build something new / add feature / change behavior** | 1. `modules/brainstorming/SKILL.md`<br>2. `modules/writing-plans/SKILL.md`<br>3. `modules/using-git-worktrees/SKILL.md` (when isolation helps)<br>4. `modules/subagent-driven-development/SKILL.md` or `modules/executing-plans/SKILL.md`<br>*(Also apply `modules/lean-coding/SKILL.md` for minimal, reuse-first implementation)* |
 | **Fix a bug / failing test / error / unexpected behavior** | 1. `modules/systematic-debugging/SKILL.md`<br>2. `modules/test-driven-development/SKILL.md` |
-| **Implement a task or write code / tests** | `modules/test-driven-development/SKILL.md` |
+| **Implement a task, simplify/refactor, or write code / tests** | 1. `modules/test-driven-development/SKILL.md`<br>2. `modules/lean-coding/SKILL.md` *(use `lean-coding` alone only for trivial static edits with no branches)* |
 | **Run an already-written plan** | `modules/subagent-driven-development/SKILL.md` (with subagents) or `modules/executing-plans/SKILL.md` (inline) |
 | **Handle 2+ independent tasks in parallel** | `modules/dispatching-parallel-agents/SKILL.md` |
-| **Review code before merging** | `modules/requesting-code-review/SKILL.md` |
+| **Review code, a diff, or a PR before merging** | `modules/requesting-code-review/SKILL.md` |
 | **Respond to code review feedback** | `modules/receiving-code-review/SKILL.md` |
+| **Audit a whole repository for bugs, security, scale, or bloat** | `modules/repo-audit/SKILL.md` |
+| **List or track deferred `shortcut:` comments / debt** | `modules/shortcut-debt/SKILL.md` |
 | **Finish / merge / PR a completed branch** | `modules/finishing-a-development-branch/SKILL.md` |
 | **Before claiming ANYTHING is fixed, passing, or done** | `modules/verification-before-completion/SKILL.md` (**mandatory**) |
 | **Create or test Allcode modules/skills** | `modules/writing-skills/SKILL.md` |
@@ -36,7 +38,7 @@ Read the matching module file(s) from **`modules/`** relative to this `SKILL.md`
 
 1. **Internal module links:** When a module asks to load another module (for example `modules/writing-plans/SKILL.md`), read that file directly using your file-reading tool — never tell the user to run separate `/allcode:...` commands.
 2. **Module-local files & scripts:** Relative paths inside a module (`references/...`, `prompts/...`, `templates/...`, `scripts/...`) resolve relative to **that module's directory** (`skills/allcode/modules/<module-name>/`).
-3. **Working-tree helper scripts:** Helper scripts in `executing-plans/scripts/` (`task-start`, `task-done`) and `subagent-driven-development/scripts/` (`sdd-workspace`, `task-brief`, `review-package`) operate on the current project's git repository — always run them **by their absolute path** from the working tree you are executing in.
+3. **Working-tree helper scripts:** Helper scripts in `executing-plans/scripts/` (`task-start`, `task-done`), `subagent-driven-development/scripts/` (`sdd-workspace`, `task-brief`, `review-package`), and `lean-coding/scripts/codebase-map.cjs` operate on the target project's working directory — always run them **by their absolute path** from the working tree you are executing in.
 4. **Platform tool mapping:** If your harness uses different tool names than standard `Read`/`Edit`/`Bash`/`Agent`/`TodoWrite`, read the matching guide in `references/tools/`:
    - `references/tools/antigravity-tools.md`
    - `references/tools/claude-code-tools.md`

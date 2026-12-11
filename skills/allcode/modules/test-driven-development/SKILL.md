@@ -163,7 +163,7 @@ async function retryOperation<T>(
 Over-engineered
 </Bad>
 
-Don't add features, refactor other code, or "improve" beyond the test.
+Don't add features, refactor other code, or "improve" beyond the test. Follow `modules/lean-coding/SKILL.md` when choosing how to pass: reuse existing repo helpers, standard library, or native platform features before writing new code, and never cut trust-boundary validation, data-loss error handling, security, or accessibility to shrink a diff.
 
 ### Verify GREEN - Watch It Pass
 

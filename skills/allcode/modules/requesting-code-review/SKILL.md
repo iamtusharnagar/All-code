@@ -45,6 +45,15 @@ Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md
 - Note Minor issues for later
 - Push back if reviewer is wrong (with reasoning)
 
+## Direct Inline Review (Quick Diffs or No Subagent Tool)
+
+When the user directly asks to review uncommitted changes, staged changes, a branch, a commit, or a PR (or when no subagent tool is available), perform the same read-only review using [code-reviewer.md](code-reviewer.md) without modifying any files:
+
+- **Default scope:** Review uncommitted changes if present, otherwise the last commit (or the branch/PR target the user named).
+- **Read connected code:** Never read only the diff — grep callers when signatures, return values, or behaviors change, and read callee/test files plus expected-load context (README, deploy config).
+- **Verify before reporting:** Every bug or risk finding must name a concrete failing input or scenario; re-read lines to confirm callers exist and "unused" code is unreferenced across the whole tree. Respect `shortcut: <limit>, <upgrade>` comments unless expected load crosses their limit.
+- **Plain-English numbered output:** Start with `What this change does:` (2–3 sentences), group findings under **Must fix** (Critical), **Should fix** (Important), and **Nice to have** (Minor), numbered continuously across groups with 4 short parts each (**What this is / Problem / Fix / If we skip it**), and end with `Verdict:`, `Lean: -<N> lines possible.` (if applicable), and `Not checked:`. If clean, output `What this change does:`, then `Looks good. Ship.` and one line on what you checked.
+
 ## Example
 
 ```

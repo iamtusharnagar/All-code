@@ -112,10 +112,11 @@ You MUST complete each phase before proceeding to the next.
    See `root-cause-tracing.md` in this directory for the complete backward tracing technique.
 
    **Quick version:**
+   - Before editing any shared function, **grep every caller of the function you touch** across the codebase
    - Where does bad value originate?
    - What called this with bad value?
    - Keep tracing up until you find the source
-   - Fix at source, not at symptom
+   - Fix once at the root cause in shared code, never at one symptom caller (patching only the caller named in a bug report leaves sibling callers broken)
 
 ### Phase 2: Pattern Analysis
 
@@ -177,6 +178,7 @@ You MUST complete each phase before proceeding to the next.
    - Use the `modules/test-driven-development/SKILL.md` skill for writing proper failing tests
 
 2. **Implement Single Fix**
+   - Grep every caller of any function you change and fix the root cause once in shared code so sibling callers stay consistent
    - Address the root cause identified
    - ONE change at a time
    - No "while I'm here" improvements

@@ -67,18 +67,26 @@ Subagent (general-purpose):
     - Are deviations justified improvements, or problematic departures?
     - Is all planned functionality present?
 
-    **Code quality:**
+    **Code quality & connected callers:**
+    - When a signature, return value, or behavior changes, grep every caller outside the diff and verify callers agree
     - Clean separation of concerns?
-    - Proper error handling?
+    - Proper error handling (no swallowed errors, out-of-order writes, or missing transactions)?
     - Type safety where applicable?
-    - DRY without premature abstraction?
-    - Edge cases handled?
+    - Edge cases handled (empty, zero, last item, rounding, time zones)?
 
-    **Architecture:**
+    **Architecture & expected load:**
+    - Ground scale checks in the repo's expected load (from README / deploy config: single-user script vs multi-user concurrent processes), and state the load assumed
+    - Check for check-then-write races, duplicated work across processes, unbounded memory/lists, per-item queries (N+1), $O(n^2)$ on large input, and per-process state that must be shared
     - Sound design decisions?
-    - Reasonable scalability and performance?
-    - Security concerns?
+    - Security concerns (injection, weak randomness, secrets, untrusted input checks)?
     - Integrates cleanly with surrounding code?
+
+    **Lean & reuse (YAGNI):**
+    - Delete: dead code, unused options/flags, speculative features (grep whole tree incl. tests/fixtures/dynamic refs before calling unused)
+    - Reuse: existing helper in the repo already does this (name its path), or standard library / platform feature / installed dep already handles it
+    - YAGNI: single-implementation interface, single-product factory, pass-through wrapper, or unneeded config
+    - Merge or split: near-copies that must change together, or one function mixing unrelated jobs (split by job, never by line count)
+    - Respect `shortcut: <limit>, <upgrade>` comments as deliberate decisions unless expected load already crosses the named limit
 
     **Testing:**
     - Tests verify real behavior, not mocks?
@@ -138,16 +146,19 @@ Subagent (general-purpose):
 
     **DO:**
     - Categorize by actual severity
+    - Require a concrete failure case for every bug/risk finding ("this input/situation leads to this wrong result")
+    - Re-read lines to verify callers exist, values can actually be empty, and unused code is genuinely unreferenced
     - Be specific (file:line, not vague)
-    - Explain WHY each issue matters
+    - Explain WHY each issue matters (what happens if skipped) and propose the smallest fix
     - Acknowledge strengths
-    - Give a clear verdict
+    - Give a clear verdict and state anything important that was `Not checked`
 
     **DON'T:**
     - Say "looks good" without checking
     - Mark nitpicks as Critical
     - Give feedback on code you didn't actually read
-    - Be vague ("improve error handling")
+    - Be vague ("improve error handling", style taste, or "consider" without a concrete bug/cost)
+    - Propose adding layers, frameworks, or config the problem does not need
     - Avoid giving a clear verdict
 ```
 

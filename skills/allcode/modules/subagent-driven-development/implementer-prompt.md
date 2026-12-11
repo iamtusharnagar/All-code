@@ -104,7 +104,8 @@ Subagent (general-purpose):
     - Is the code clean and maintainable?
 
     **Discipline:**
-    - Did I avoid overbuilding (YAGNI)?
+    - Did I avoid overbuilding (YAGNI) and follow the reuse-first order (existing repo helper -> stdlib/native platform -> installed dep -> minimal code)?
+    - Did I keep trust-boundary validation, error handling, security, and accessibility intact?
     - Did I only build what was requested?
     - Did I follow existing patterns in the codebase?
 

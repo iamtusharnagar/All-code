@@ -17,6 +17,8 @@
     "debugging",
     "collaboration",
     "best-practices",
+    "lean-coding",
+    "code-audit",
     "workflows"
   ],
   "skills": "./skills/",

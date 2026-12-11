@@ -17,6 +17,8 @@
     "tdd",
     "debugging",
     "code-review",
+    "lean-coding",
+    "code-audit",
     "workflow"
   ],
   "skills": "./skills/",

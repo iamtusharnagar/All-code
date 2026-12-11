@@ -9,10 +9,11 @@
 Instead of dumping conflicting skills or flooding your command menu with dozens of sub-commands, All-code merges the best capabilities across top repositories into one cohesive system:
 - **Single manual entrypoint (`/allcode`):** Stays completely out of your way during normal conversation and only activates when you explicitly type `/allcode`.
 - **No command clutter:** No separate `/superpowers:brainstorm`, `/superpowers:plan`, or `/superpowers:debug` commands — `/allcode` automatically routes your request internally through the right workflow modules.
-- **Best-of-breed synthesis:** Overlapping practices are compared head-to-head (empirical proof + first-principles logic), keeping only the strongest unified workflow (see [AGENTS.md](AGENTS.md)).
+- **Best-of-breed synthesis:** Overlapping practices are compared rigorously against real evidence and practical engineering checks, keeping only the strongest unified workflow (see [AGENTS.md](AGENTS.md)).
 
 ### Integrated Heroes
 1. **Hero 1 — [`obra/superpowers`](https://github.com/obra/superpowers) (MIT):** Core engineering discipline — brainstorming, implementation planning, git worktrees, subagent-driven & inline plan execution, red/green TDD, systematic debugging, code review, verification-before-completion, and multi-harness packaging.
+2. **Hero 2 — [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) (MIT):** Minimalist engineering & audit discipline — reuse-first Solution Ladder (`lean-coding`), non-negotiable safety/accessibility/hardware-calibration floor, caller-grep root-cause rule, load-calibrated code review checks, whole-repo quality & bloat audit (`repo-audit`), `shortcut:` debt ledger (`shortcut-debt`), and on-demand codebase symbol map.
 
 ---
 
@@ -23,6 +24,7 @@ Type **`/allcode`** followed by what you want to build, fix, plan, or review:
 - `/allcode design and build user authentication`
 - `/allcode investigate why the checkout test is failing`
 - `/allcode review my current branch before merging`
+- `/allcode audit this repository for bugs, security risks, or bloat`
 
 ---
 
@@ -80,4 +82,4 @@ Read [AGENTS.md](AGENTS.md) before modifying skills or merging another repositor
 
 ## License & Attribution
 
-Released under the [MIT License](LICENSE). Built on top of [`obra/superpowers`](https://github.com/obra/superpowers) by Jesse Vincent (MIT).
+Released under the [MIT License](LICENSE). Built on top of [`obra/superpowers`](https://github.com/obra/superpowers) by Jesse Vincent (MIT) and [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) by DietrichGebert (MIT).

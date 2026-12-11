@@ -47,7 +47,9 @@ first message. Read what they referred to and the code or material it
 connects to, and keep reading until you can explain how the relevant
 parts work today and what this change would touch. Never ask what the
 project or their context already answers, or reopen what they've
-already decided.
+already decided. Also check whether existing helpers, native platform
+features, or dropping unrequested options can solve the goal with less
+or zero new code.
 
 ## Your First Message
 
@@ -159,7 +161,9 @@ of its own. Come up with several real alternatives and drop the weak
 ones, including any that work against why they want it and any the
 existing work rules out. Sketch the two or three that remain concretely
 enough to picture, grounded in what the project actually does, with what
-each trades off. Recommend one and say why, then ask which way they want
+each trades off — including the smallest viable path (reusing existing
+code or native platform features) before proposing custom builds. Recommend
+one and say why, then ask which way they want
 to go; if they've handed you the how, say you'll go with your pick
 instead. When there's genuinely one sensible way, say so in that
 message and explain why the others don't fit; the design comes in the
