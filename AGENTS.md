@@ -77,7 +77,14 @@ For each distinct ability or component in the Candidate repo, decide internally:
 
 ## 5. Step-by-Step Merge Workflow (Execute Autonomously in Order)
 
-Whenever the user asks to merge a new repo/source into Allcode, execute these 6 steps **autonomously from start to finish without asking questions or outputting an evaluation**:
+Whenever the user asks to merge a new repo/source into Allcode, execute these steps **autonomously from start to finish without asking questions or outputting an evaluation**:
+
+### Step 0 — Already-Merged Check (Fast Early Exit)
+Before cloning or inspecting the candidate repo, check **Section 6 (Merged Heroes Registry)**, `README.md`, `LICENSE`, and `git log` for the candidate repo name or URL:
+- If the repo is **already registered**, check upstream `HEAD` via `git ls-remote <repo-url> HEAD` (no clone needed) and compare against its recorded `Source Commit`:
+  - **Same commit (or no upstream changes):** Stop immediately and tell the user in one line that `<repo>` was already merged (citing its Allcode commit and source SHA).
+  - **Newer upstream commits:** Inspect only the diff since the recorded `Source Commit` and merge only genuinely new or stronger updates.
+- If **not registered**, proceed to Step 1.
 
 ### Step 1 — Inventory Current Allcode Capabilities
 List the existing modules under `skills/allcode/modules/` (and `skills/allcode/SKILL.md`, `references/`, manifests) and read any files that might overlap.
@@ -91,7 +98,7 @@ Group the Candidate's abilities internally, compare each against Allcode using S
 ### Step 4 — Execute Merge & Rebrand Cleanly
 - Place merged modules under `skills/allcode/modules/<name>/` and update `skills/allcode/SKILL.md` routing table (NEVER add extra directories directly under `skills/`).
 - Automatically rebrand all newly added/edited files: replace foreign plugin names or `superpowers:` prefixes with `allcode` / `modules/<name>/SKILL.md`, keep `SKILL.md` `< 20,000` bytes, and keep harness tool references generic (or in `skills/allcode/references/tools/`).
-- Preserve required third-party MIT/license attribution notices in `LICENSE` and `README.md`.
+- Preserve required third-party MIT/license attribution notices in `LICENSE` and `README.md`, and add the Hero's short source commit SHA + summary to **Section 6 (Merged Heroes Registry)**.
 - Update multi-harness manifests (`.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.devin-plugin/`, `.hermes-plugin/`, `.kimi-plugin/`, `.muse-plugin/`, `.opencode/`, `.pi/`, `gemini-extension.json`, `package.json`) if metadata/keywords/version changed.
 - Never leave duplicate or contradictory rules behind.
 
@@ -108,3 +115,14 @@ Once all checks pass:
 1. Review `git status` and `git diff` to ensure zero unintended files or secrets are staged.
 2. `git add` the changes, `git commit` with a clear message summarizing the Hero merged / rebrand applied, and `git push origin main` (or current tracking branch) to `https://github.com/iamtusharnagar/All-code`.
 3. Reply briefly with only the verified changed paths, checks passed, commit hash, and remote URL — no evaluation breakdown or lengthy explanation.
+
+---
+
+## 6. Merged Heroes Registry
+
+Always check this table in **Step 0** before inspecting any candidate repo, and append a row in **Step 4** whenever a new Hero (or upstream update) is merged:
+
+| Hero Repo | Source Commit | Allcode Commit | Merged Summary |
+|---|---|---|---|
+| [`obra/superpowers`](https://github.com/obra/superpowers) | Foundation | `09a905c` | Core engineering workflows, TDD, debugging, review, verification, multi-harness packaging |
+| [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) | `14f133a` | `66e88c5` | `lean-coding` + `codebase-map.cjs`, `repo-audit`, `shortcut-debt`, caller-grep debugging, load/lean review checks |
