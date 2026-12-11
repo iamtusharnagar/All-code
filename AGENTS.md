@@ -13,10 +13,10 @@ Think of building Allcode like merging superheroes into one ultimate hero:
 - **Future Heroes (Candidate Repos / Skills):** External repos, skills, rules, or workflows the user brings in to upgrade Allcode.
 
 When merging a new Hero into Allcode:
-1. **Gain abilities Allcode lacks** (`ADD`).
-2. **Replace weaker overlapping abilities with strictly stronger ones** (`REPLACE`).
-3. **Combine complementary strengths into one sharper module** (`SYNTHESIZE`).
-4. **Reject weaker, redundant, or fluffy instructions** (`DISCARD`).
+1. **Add abilities Allcode lacks** (`Add`).
+2. **Replace weaker overlapping abilities with strictly stronger ones** (`Replace`).
+3. **Combine complementary strengths into one sharper module** (`Combine`).
+4. **Skip weaker, redundant, or conflicting instructions** (`Skip`).
 
 **Golden Rule:** Allcode must act like **one unified mind**, never a pile of competing repos fighting each other. Never keep two modules or rules that tell an agent conflicting things for the same job.
 
@@ -31,62 +31,53 @@ When merging a new Hero into Allcode:
    - **NEVER** add always-on `SessionStart`, `pre_llm_call`, or `GEMINI.md` auto-bootstrap prompt injection. Allcode stays dormant until the user explicitly invokes `/allcode`.
 2. **NEVER blindly copy-paste a repo** into `skills/` or dump duplicate rules.
 3. **NEVER judge by marketing or README hype.** Only judge by reading the actual skill/prompt/rule/test files from both sides.
-4. **NEVER delete, overwrite, or downgrade an existing Allcode module silently.** Always present the Comparison Table (Section 4) and wait for human approval before applying `REPLACE` or `SYNTHESIZE`.
+4. **NEVER delete, overwrite, or downgrade an existing Allcode module silently without internal verification.** As the sole decision maker, evaluate every change rigorously against Section 3 behind the scenes, then execute the best synthesis directly without asking the user or presenting an evaluation.
 5. **ALWAYS keep one canonical module per job.** If two modules cover the same workflow (e.g., two debugging modules or two planning modules), merge or replace — never leave both active.
 6. **ALWAYS enforce size and layout limits** (verified by `tests/`):
    - `skills/allcode/SKILL.md` AND every `skills/allcode/modules/*/SKILL.md` MUST stay **under 20,000 bytes** (move deep details/examples into `references/`).
    - NEVER place `CREATION-LOG.md` or `test-*.md` inside `skills/` (put skill tests/scenarios under `tests/<module>/`).
 7. **ALWAYS keep skills harness-neutral.** Do not hardcode one platform's proprietary tool names in core module steps; put platform tool mappings under `skills/allcode/references/tools/`.
-8. **ALWAYS cite exact file paths and observed behavior** in your comparison — never guess what a file says.
+8. **ALWAYS verify claims from real files you read** — never guess what a file says, and keep final replies concise (only changed files, test results, and commit/push details).
 9. **AUTOMATIC REBRAND + COMMIT + PUSH AFTER EVERY MERGE:** After every approved merge or rebranding change, normalize all names/references to `allcode` / `All-code`, pass all verification checks, and **commit and push** to `origin` (`iamtusharnagar/All-code`).
 
 ---
 
-## 3. How to Judge What Is Better Between Two Repos (The 2-Pillar Proof System)
+## 3. How to Judge What Is Better (Internal Evaluation Rules)
 
-Just as *Captain America's strength < Thor's strength* is proven by **(1) Documented canon** and **(2) Logical first principles (gods > humans)**, you MUST evaluate every overlapping capability using **both** pillars below.
+Before recommending any merge, read the actual files on both sides and answer two practical questions:
 
-### Pillar 1 — Documented / Empirical Proof (Evidence in Repo)
-Check the actual files for hard evidence:
-- **Tests & Evals:** Does one repo have eval runs, pressure tests, regression cases, or bug-fix citations proving the rule stops real agent failures?
-- **Named Failure Modes:** Does it document *specific failures* (e.g., "agents skip tests when X happens") and include explicit anti-rationalization guards (e.g., Red Flags tables)?
-- **Verification Gates:** Does it force real command output / diff inspection / test execution before claiming done, rather than trusting the agent's word?
+1. **Is there real proof it works?**
+   Check the repo for runnable tests, benchmarks, bug-fix records, or concrete failure checks. Never trust README marketing claims unless files inside the repo actually back them up.
+2. **How does it compare in practice?**
+   Compare the Candidate against Allcode's closest existing module on five practical checks:
+   - **Clear triggers:** Is it obvious when to use it and when not to?
+   - **Concrete steps:** Does it give clear, ordered steps instead of vague advice?
+   - **Mistake & safety guards:** Does it stop common AI shortcuts, edge cases, and unsafe edits?
+   - **Real depth without bloat:** Does it add genuine technique while staying concise (`SKILL.md` under 20,000 bytes)?
+   - **Clean fit with Allcode:** Does it work inside manual `/allcode` without contradicting existing modules?
 
-> **Rule:** Proven, failure-tested instructions beat untested opinions.
-
-### Pillar 2 — First-Principles / Logical Proof (Score Each 0, 1, or 2)
-Score **both** the **Existing Allcode ability** and the **Candidate ability** on these 5 mechanical criteria (max 10 points):
-
-| # | Criterion | 0 (Weak) | 1 (Adequate) | 2 (Strong) |
-|---|---|---|---|---|
-| 1 | **Trigger Clarity** | Unclear when it applies | Broad trigger description | Exact `when to use` AND `when NOT to use` + routing priority in `skills/allcode/SKILL.md` |
-| 2 | **Step Determinism** | Abstract advice ("be careful", "write clean code") | General workflow steps | Exact ordered algorithm, commands, stop gates, and branch conditions even a weak model can follow |
-| 3 | **Failure & Edge Guards** | Happy-path only | Mentions some caveats | Explicitly catches common AI shortcuts, silent failures, and rollback/error paths |
-| 4 | **Scope & Depth** | Superficial checklist | Covers core cases well | Strictly covers everything the rival covers plus deeper, concrete techniques |
-| 5 | **Signal-per-Token** | Bloated prose, filler, or >20KB `SKILL.md` | Readable but wordy | Dense, scannable, concise (`SKILL.md` lean, extras in `references/`) |
+> **Silent Execution Rule:** Perform all evaluation internally. **Do NOT output evaluation tables, scorecards, detailed comparisons, or walkthrough explanations to the user, and do NOT pause to ask questions or wait for approval.** Act as the sole decision maker.
 
 ---
 
-## 4. Merge Decision Matrix (Follow Mechanically)
+## 4. Merge Decisions
 
-For **every** distinct skill, rule, workflow, or tool pattern in the Candidate repo, assign **exactly one** verdict:
+For each distinct ability or component in the Candidate repo, decide internally:
 
-| Verdict | When to Choose It | Required Action |
+| Decision | When to Use It | What Happens |
 |---|---|---|
-| **`ADD`** | Allcode has **no** module/rule covering this domain or capability (e.g., frontend visual design, security auditing, SQL optimization) AND it meets Pillar 2 quality (>= 6/10, actionable, not fluff). | Add under `skills/allcode/modules/<name>/` (or `skills/allcode/references/`), wire into `skills/allcode/SKILL.md` routing table, verify `< 20,000` bytes. |
-| **`REPLACE`** | Overlaps an existing Allcode module, AND Candidate is **strictly stronger** (higher Pillar 1 evidence and beats/ties on every Pillar 2 criterion with zero unique checks lost). | Replace the existing module with Candidate's approach (adapted to Allcode format) and remove the weaker version. **Requires human approval.** |
-| **`SYNTHESIZE`** | Overlaps an existing Allcode module, AND **Existing wins on some criteria while Candidate wins on others** (e.g., Existing has stronger verification gates/TDD; Candidate has sharper domain tactics or edge-case checks). | Extract the unique stronger mechanics from Candidate into Existing (or build one unified module keeping the strongest parts of both), remove any duplicate, keep `< 20KB`. **Requires human approval.** |
-| **`DISCARD`** | Existing Allcode module is equal or stronger on both Pillars, OR Candidate is vague filler, unverified hype, or purely platform-locked noise. | Do **not** copy it in. Log why it was rejected. |
+| **`Add`** | Allcode doesn't have this capability yet, and it is practical, concrete, and genuinely useful. | Add under `skills/allcode/modules/<name>/` (or `references/`), wire into `skills/allcode/SKILL.md`, and keep `< 20,000` bytes. |
+| **`Replace`** | Overlaps an existing Allcode module, and the Candidate is strictly better across the board without losing any existing safeguards. | Replace the weaker module with the Candidate's approach (adapted to Allcode). |
+| **`Combine`** | Overlaps an existing Allcode module where both sides have real strengths (e.g., Allcode has stronger tests/gates; Candidate has sharper tactics). | Merge the Candidate's unique strengths into Allcode's module, remove duplicates, and keep `< 20,000` bytes. |
+| **`Skip`** | Existing Allcode module is already equal or better, OR the Candidate is vague filler, unverified hype, platform-locked bloat, or violates manual `/allcode` rules. | Do **not** copy it in. |
 
-**Tie-Breaker Rule:** If Pillar 1 + Pillar 2 are tied or ambiguous:
-1. Keep **Allcode's existing battle-tested version** by default (never break working behavior for novelty).
-2. Flag the tie clearly to the human partner to decide.
+**Tie-Breaker Rule:** If two approaches are roughly tied or unclear, keep **Allcode's existing battle-tested version** by default (never break working behavior for novelty).
 
 ---
 
-## 5. Step-by-Step Merge Workflow (Execute in Order)
+## 5. Step-by-Step Merge Workflow (Execute Autonomously in Order)
 
-Whenever the user asks to evaluate or merge a new repo/source into Allcode, execute these 7 steps **in exact order**:
+Whenever the user asks to merge a new repo/source into Allcode, execute these 6 steps **autonomously from start to finish without asking questions or outputting an evaluation**:
 
 ### Step 1 — Inventory Current Allcode Capabilities
 List the existing modules under `skills/allcode/modules/` (and `skills/allcode/SKILL.md`, `references/`, manifests) and read any files that might overlap.
@@ -94,30 +85,17 @@ List the existing modules under `skills/allcode/modules/` (and `skills/allcode/S
 ### Step 2 — Inspect Candidate Source
 Read the Candidate repo's structure, `SKILL.md` / rules / prompts / tests / evals. Never judge from `README.md` alone.
 
-### Step 3 — Map & Score Every Ability
-Group Candidate's abilities into discrete units. For each unit, compare it against Allcode's closest match using **Pillar 1 + Pillar 2** and assign `ADD`, `REPLACE`, `SYNTHESIZE`, or `DISCARD`.
+### Step 3 — Decide Silently
+Group the Candidate's abilities internally, compare each against Allcode using Section 3, and decide `Add`, `Replace`, `Combine`, or `Skip` as the sole decision maker. **Skip presenting any evaluation or explanation to the user and proceed straight to Step 4.**
 
-### Step 4 — Present the Merge Plan & Wait for Approval
-Output this exact table to the user **before editing modules** (for any `REPLACE`, `SYNTHESIZE`, or large `ADD` batches):
-
-```markdown
-### Merge Proposal: <Candidate Repo Name>
-
-| Candidate Ability (File) | Allcode Match (File) | Pillar 1 Proof | Pillar 2 Score (Existing vs Candidate) | Verdict | Why (Concrete Differences) |
-|---|---|---|---|---|---|
-| ... | ... | ... | X/10 vs Y/10 | ADD / REPLACE / SYNTHESIZE / DISCARD | ... |
-```
-
-Ask the user to confirm before making destructive replacements.
-
-### Step 5 — Execute Approved Merge & Rebrand Cleanly
+### Step 4 — Execute Merge & Rebrand Cleanly
 - Place merged modules under `skills/allcode/modules/<name>/` and update `skills/allcode/SKILL.md` routing table (NEVER add extra directories directly under `skills/`).
 - Automatically rebrand all newly added/edited files: replace foreign plugin names or `superpowers:` prefixes with `allcode` / `modules/<name>/SKILL.md`, keep `SKILL.md` `< 20,000` bytes, and keep harness tool references generic (or in `skills/allcode/references/tools/`).
 - Preserve required third-party MIT/license attribution notices in `LICENSE` and `README.md`.
 - Update multi-harness manifests (`.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.devin-plugin/`, `.hermes-plugin/`, `.kimi-plugin/`, `.muse-plugin/`, `.opencode/`, `.pi/`, `gemini-extension.json`, `package.json`) if metadata/keywords/version changed.
 - Never leave duplicate or contradictory rules behind.
 
-### Step 6 — Verify Before Finishing
+### Step 5 — Verify Before Finishing
 Run the repo verification checks (with Git Bash on Windows or `bash` on Unix):
 1. `tests/allcode-checks/test-allcode-structure.sh` (verifies single `skills/allcode/` skill, manual-only flags, zero stale `superpowers:` branding in shipped files, and valid manifests).
 2. `tests/skill-size/test-skill-size.sh` (verifies `skills/allcode/SKILL.md` and every `modules/*/SKILL.md` is under 20,000 bytes).
@@ -125,8 +103,8 @@ Run the repo verification checks (with Git Bash on Windows or `bash` on Unix):
 4. `tests/sdd-helper-paths/test-sdd-helper-paths.sh` (verifies helper script invocation phrasing).
 5. Any affected harness tests under `tests/`.
 
-### Step 7 — Commit and Push After Every Rebranding / Merge
+### Step 6 — Commit and Push After Every Rebranding / Merge
 Once all checks pass:
 1. Review `git status` and `git diff` to ensure zero unintended files or secrets are staged.
 2. `git add` the changes, `git commit` with a clear message summarizing the Hero merged / rebrand applied, and `git push origin main` (or current tracking branch) to `https://github.com/iamtusharnagar/All-code`.
-3. Report only verified file paths, command outputs, commit hash, and remote URL you actually observed.
+3. Reply briefly with only the verified changed paths, checks passed, commit hash, and remote URL — no evaluation breakdown or lengthy explanation.
