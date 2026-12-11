@@ -1,0 +1,113 @@
+# Nine Redline Passes
+
+> Adapted for Allcode from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Finish each pass across the entire screen before starting the next. Exact starting scale values live in [tokens.md](tokens.md).
+
+## 1. Spacing
+
+- Everything sits on a 4px grid. Margins, paddings, gaps, and fixed heights are multiples of 4 (e.g., 28 or 104 are valid even if omitted from the token shortlist). A 2px step is acceptable inside tiny controls, and an odd value that truly centers an element may stay.
+- Same thing, same size: sibling rows share one height and gap; sibling cards in a row share one padding.
+- Space communicates grouping: spacing inside a group is strictly smaller than spacing between groups so lists read as cohesive blocks and sections separate cleanly.
+- Elements align on shared axes: icons sit in one column, labels share a start edge, and numbers right-align in one column. Remove stray `translate` or irregular margins that nudge items off-line.
+- Match padding to density: compact panels/sidebars ~16px, cards 20–24px, page edges 24–32px.
+- Navigation is the densest zone: rows 32–36px tall with 2–4px between items, aligned icon boxes, single-line labels. Section labels sit closer to their own items than the section above (e.g., 24px above, 8px below). Verify sidebar rhythm explicitly — sidebars break most often.
+- Replace arbitrary off-scale values (`mt-[13px]`, `py-[11px]`) with scale steps.
+
+## 2. Color
+
+- Build from one neutral ramp tinted toward the **World** in Direction (`Graphite`, `Warm`, or `Ink` in [tokens.md](tokens.md), or a custom ramp tinted with very low saturation). Backgrounds, raised surfaces, hairlines, and text come from that ramp.
+- In apps and dashboards, keep backgrounds, surfaces, borders, and text neutral (`Graphite` or equally restrained grey) because users view them for hours and content carries color; a background reading visibly orange, brown, blue, or green is over-tinted. Landing pages may tint surfaces further toward the World.
+- Limit text to three roles: primary, secondary, and muted (never ten slightly different tints).
+- Use one chrome accent sparingly — primary action, active selection, or the single figure that matters.
+- **Moments** from Direction are the intentional exception: inside them, use rich color (multi-series charts, studio-lit objects, world scenes) provided hues remain coherent with the World and each color carries meaning.
+- If the product has a real brand color, make it the accent and keep it off neutral surfaces. Otherwise derive the accent from the World.
+- Accent + foreground text must meet 4.5:1 contrast; darken the accent or switch to dark text if not. Accent used as text on light surfaces needs a darker shade meeting the same ratio.
+- On dark themes, an off-white primary button from the ramp with dark text (saving the accent for selection or a key metric) often reads cleaner than a colored fill.
+- Semantic colors (e.g., green positive, red negative) only indicate state/meaning and are toned to sit inside the palette.
+- Strip hue-to-hue gradients on surfaces, gradient text, colored glows/shadows, radial color washes, background blobs, and neon borders.
+- Borders are quiet hairlines: primary text color from the ramp at 6–10% opacity.
+- On dark themes, depth comes from surface steps and hairlines, not drop shadows (floating windows over photography may keep a soft neutral shadow). On light themes, shadows stay neutral, soft, and small.
+- Gradients are allowed only as subtle tone shifts inside one neutral (e.g., `#2b2b2b` to `#1f1f1f` on an active row), never across hues.
+
+## 3. Icons
+
+- Replace every UI/decorative emoji with a crisp line icon from one consistent set (use the project's existing icon library, otherwise `lucide`).
+- Standardize size and stroke across the screen: `16px` or `18px` with `1.5` stroke weight.
+- Icons inherit their text role color (usually secondary or muted) — never assign arbitrary per-icon colors.
+- Give icon containers uniform width across sibling rows and a fixed `8–10px` gap to labels so text columns align cleanly.
+- Drop redundant decorative icons (such as an icon before every card title or section header). Use a small status dot when categories need color coding.
+
+## 4. Copy
+
+- Headlines state plainly what the product does and for whom, using concrete domain nouns already present on the page (never invent capabilities).
+- Remove exclamation marks in interface copy (`!` / `!!`).
+- Replace greeting headlines (`Welcome back, Alex! 👋`) with context titles (the view name or time period, e.g., `October 2026`).
+- Keep labels concise (`Search`, not `Search anything...`).
+- Changes must state their baseline (`+12% vs last month`, `3 fewer vs last month`).
+- Omit trailing periods on headlines, subheads, labels, buttons, and single-line captions; keep periods only on multi-sentence paragraphs.
+- Strip AI hype (`supercharge`, `seamless`, `unlock`, `magic`, `revolutionize`, `game-changing`, gratuitous `AI-powered`).
+- Unverified claims (`Loved by 10,000+ teams`, `10x faster`) become quiet and specific only if the user confirms them; otherwise remove them and list them in the report.
+- Replace fake placeholder strings (`[X]`, `$123,456`) with plausible, consistent domain data.
+- Remove noisy pill badges (`PRO`, `New ✨`, `Beta 🚀`) unless functionally required, in which case render them as quiet text.
+
+## 5. Type
+
+- Choose typography matching **Character** from [tokens.md](tokens.md) (keep an authentic brand typeface; replace an unchosen default like `Inter` when a different family better expresses Direction). Use one interface family plus at most one partner (mono for figures/meta or display face for large headlines).
+- Use a tight size scale and two core weights (`400` and `500`, `600` sparingly). Avoid `700–900` weights on Latin headings and avoid gradient text.
+- Create hierarchy through size and color rather than heavy font weights.
+- Use sentence case everywhere; convert wide-tracked uppercase labels (`NAVIGATION`, `PAID THIS MONTH`) to sentence case (`Navigation`, `Paid this month`).
+- Never apply negative letter-spacing to small text (`<16px`); readability comes from adequate size, weight, or slightly positive tracking. Reserve negative tracking (`-0.02em` to `-0.03em`) for large display text (`>=40px`).
+- Set numeric values in `tabular-nums` with one consistent format across a view (never mix `$48,210` with `$124,860.40`).
+- Do not use italics for interface emphasis.
+
+## 6. Layout
+
+- Preserve existing sections and section order; adjust internal alignment and proportions for clarity.
+- Apps and dashboards keep realistic desktop proportions: full-viewport shell, `240–280px` sidebar, fluid content capped at `1440–1600px`, natural scrolling height with sections continuing below the fold. If drawn as a window on a backdrop, keep the frame and desktop interior proportions.
+- For landing heroes, the strongest pattern is a **scene hero**: a full-bleed generated scene with the subject offset to one side, headline placed in calm empty space at optical center (upper space between nav and preview), and the real product view rising from the bottom edge.
+- Without a scene, use an asymmetric split (text + >=50% visual) or headline over a large product preview. Reserve centered stacks strictly for short text-only heroes without visuals.
+- In split heroes, center text vertically against the visual; shorten overly tall visuals rather than pushing text down. Prefer one solid visual over scattered floating cards.
+- Left-align multi-line headlines; center only 1–2 short lines.
+- Keep one primary action and at most one secondary action next to it; move anything else out of the hero.
+- Keep navigation quiet: wordmark/logo, existing links, one primary button (`Log in` stays a plain text link). Collapse links to a single menu control on narrow viewports.
+- Compose the entire above-the-fold viewport as a single balanced frame with no dead empty bands; when content is shorter, center vertically or let the product view anchor at and extend past the bottom edge.
+- On mobile, stack in reading order, step headlines down to mobile scale, place visuals below actions, and simplify dense previews (fewer columns/rows rather than zooming text below `11px`).
+
+## 7. Details
+
+- Apply nested radius math: `inner = outer - padding` (minimum `4px`). Typical scale: controls `8–10px`, cards `12–16px`, panels `14–20px`. Do not turn every control into a full pill.
+- Render counts and metadata as quiet (often muted mono) text instead of glowing pills; render keyboard shortcuts as small keycaps.
+- Set charts on muted grids with muted mono axis labels — no rainbow bars in a single series, no glowing bars, no uppercase day labels, no placeholder noise.
+- Give charts hierarchy like typography: one dominant main chart (`>=2/3` width, `280–360px` tall); any secondary data beside it should be a compact ranked list or short table, not a competing second chart of equal weight.
+- Use one accent color inside a chart for the focal point (current period, target line, growing tier) and neutral ramp steps for context; use multiple hues only when separating distinct series, keeping one dominant.
+- Stat cards show numbers cleanly: label, primary figure, and contextual change — no decorative sparklines, mini bars, or filler icons. A card may include a real rendered object only when it directly embodies the metric (e.g., payment card next to spend, paid receipt next to revenue).
+- Vary grid proportions (e.g., 3–4 compact stat cards above one wide chart + narrow table) rather than uniform equal-width cards everywhere.
+- Match chart type to data: line for trends, bars for comparisons, stacked bar or ranked bar-list for shares, progress bar for single goals.
+- Mark active states with a surface step and crisp hairline highlight, never gradient + glow.
+- Ensure distinct hover and visible keyboard focus states within the palette.
+- Set the logo cleanly in the main family plus a flat solid mark if one exists (no gradient tile or sparkle icon).
+- Apply the **Signature** detail from Direction consistently only where it belongs.
+
+## 8. Visuals
+
+- Remove generic AI filler (glossy blobs, orbs, nebulas, floating cubes, glowing grids, holographic brains/robots).
+- Read [refs.md](refs.md) and [visuals.md](visuals.md) before finalizing visuals:
+  - Dashboards/apps rarely need generated images; their Moments come from carefully crafted charts, typography, authentic domain media, or coded physical objects (such as a rendered card).
+  - Generate images for apps only for empty states, onboarding, marketing moments, or explicit user requests.
+  - Landing heroes should show the product itself (coded preview using real components/HTML + plausible data) and/or a single clear scene/object generated from the World sentence.
+  - When an image generation tool/MCP server is available, show the user the prompt, model, and size before running paid generation; save generated assets into project files (WebP/AVIF at 2x display size, masked smoothly into the page background) and load heroes with high priority and explicit dimensions.
+  - If no image tool is available and a scene/object is needed, offer to connect one or leave a properly proportioned blank surface slot (same corner radius, zero placeholder text) and document the prompt + target filename in the report.
+
+## 9. Motion
+
+- Strip purposeless looping animations (`animate-pulse`/`animate-ping` on non-live elements, heading shimmers, breathing glows, floating loops, scroll parallax).
+- Remove `transition-all`, bouncy overshoot springs, and `hover:scale` card jumps.
+- Keep purposeful feedback: subtle surface/color transitions on hover (`120–180ms`), slight press scale-down (`0.97–0.98`), subtle menu fade+rise (`160–220ms`), tweened numeric updates.
+- Transition only `color`, `background`, `border`, `opacity`, and `transform` (never `width`, `height`, `top`, `left`, `margin`, or large blurs).
+- Standardize one easing curve (`cubic-bezier(0.22, 1, 0.36, 1)`) and consistent durations from [tokens.md](tokens.md).
+- Limit page-load motion to at most one restrained fade-and-rise entrance (`6–12px`, `40–60ms` stagger across up to six items).
+
+---
+
+Part of Allcode `ui-design`, adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0. Keep this credit in copies and adaptations.

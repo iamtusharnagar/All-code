@@ -21,3 +21,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Third-Party Attribution & License Notice (CC BY 4.0):
+
+`skills/allcode/modules/ui-design/` and `tests/ui-design/` contain material
+adapted from `heydamir/unslop` (https://github.com/heydamir/unslop), created
+by Damir Sokolovsky (@heydamir, https://heydamir.design/unslop) and licensed
+under the Creative Commons Attribution 4.0 International Public License
+(https://creativecommons.org/licenses/by/4.0/).
+
+Modifications made in Allcode:
+- Split workflow passes and story-video guidance into `references/` to fit
+  Allcode's single `/allcode` modular architecture and <20KB SKILL.md limit.
+- Added cross-platform path/input-validation fixes in `snapshot.mjs`,
+  `story.mjs`, and `tests/ui-design/*.test.mjs`.
+
+Licensed material is provided AS-IS and AS-AVAILABLE with no warranties under
+Section 5 of CC BY 4.0. Rendered story videos retain the `unslop by @heydamir`
+attribution credit.

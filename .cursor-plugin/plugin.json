@@ -19,6 +19,8 @@
     "best-practices",
     "lean-coding",
     "code-audit",
+    "ui-design",
+    "unslop",
     "workflows"
   ],
   "skills": "./skills/",

@@ -20,6 +20,8 @@
     "code-review",
     "lean-coding",
     "code-audit",
+    "ui-design",
+    "unslop",
     "workflow"
   ],
   "skills": "./skills/",

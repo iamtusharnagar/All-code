@@ -14,6 +14,7 @@ Instead of dumping conflicting skills or flooding your command menu with dozens 
 ### Integrated Heroes
 1. **Hero 1 — [`obra/superpowers`](https://github.com/obra/superpowers) (MIT):** Core engineering discipline — brainstorming, implementation planning, git worktrees, subagent-driven & inline plan execution, red/green TDD, systematic debugging, code review, verification-before-completion, and multi-harness packaging.
 2. **Hero 2 — [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) (MIT):** Minimalist engineering & audit discipline — reuse-first Solution Ladder (`lean-coding`), non-negotiable safety/accessibility/hardware-calibration floor, caller-grep root-cause rule, load-calibrated code review checks, whole-repo quality & bloat audit (`repo-audit`), `shortcut:` debt ledger (`shortcut-debt`), and on-demand codebase symbol map.
+3. **Hero 3 — [`heydamir/unslop`](https://github.com/heydamir/unslop) (CC BY 4.0):** UI craft & unslopping discipline (`ui-design`) — slop audit across color, typography, icons, spacing, copy, components, visuals, and motion; product-grounded 5-line Direction; nine ordered redline passes; RTL & CJK typography rules; live snapshot script; and optional CSS-morph story video renderer.
 
 ---
 
@@ -25,6 +26,7 @@ Type **`/allcode`** followed by what you want to build, fix, plan, or review:
 - `/allcode investigate why the checkout test is failing`
 - `/allcode review my current branch before merging`
 - `/allcode audit this repository for bugs, security risks, or bloat`
+- `/allcode unslop and redesign this dashboard`
 
 ---
 
@@ -82,4 +84,4 @@ Read [AGENTS.md](AGENTS.md) before modifying skills or merging another repositor
 
 ## License & Attribution
 
-Released under the [MIT License](LICENSE). Built on top of [`obra/superpowers`](https://github.com/obra/superpowers) by Jesse Vincent (MIT) and [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) by DietrichGebert (MIT).
+Released under the [MIT License](LICENSE). Built on top of [`obra/superpowers`](https://github.com/obra/superpowers) by Jesse Vincent (MIT) and [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) by DietrichGebert (MIT), with `skills/allcode/modules/ui-design/` and `tests/ui-design/` adapted from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
