@@ -126,3 +126,4 @@ Always check this table in **Step 0** before inspecting any candidate repo, and 
 |---|---|---|---|
 | [`obra/superpowers`](https://github.com/obra/superpowers) | Foundation | `09a905c` | Core engineering workflows, TDD, debugging, review, verification, multi-harness packaging |
 | [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) | `14f133a` | `66e88c5` | `lean-coding` + `codebase-map.cjs`, `repo-audit`, `shortcut-debt`, caller-grep debugging, load/lean review checks |
+| [`heydamir/unslop`](https://github.com/heydamir/unslop) | `3e8d27c` | `17c6b63` | `ui-design` (CC BY 4.0) — slop audit, 5-line Direction, 9 redline passes, RTL/CJK rules, `snapshot.mjs`, `story.mjs` |
