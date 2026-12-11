@@ -1,6 +1,6 @@
 # Tokens
 
-Starting values for each pass. When the project already has a good system, keep its values and only fix how they are used. These are starting points, not a house style, so let the direction move them.
+Starting values for the **Quiet Utility / Unslop baseline**. When the project already has a good system, keep its values and only fix how they are used. In Compose Mode, treat these as one valid baseline among the 7 Design Axes in [axes.md](axes.md) — never as a house style.
 
 ## Spacing scale
 

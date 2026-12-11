@@ -2,7 +2,7 @@
 
 > Adapted for Allcode from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Finish each pass across the entire screen before starting the next. Exact starting scale values live in [tokens.md](tokens.md).
+Finish each pass across the entire screen before starting the next. Exact starting scale values for the Quiet Utility / Unslop baseline live in [tokens.md](tokens.md); in **Compose Mode**, style-variable choices follow your committed 7-Axis Blueprint in [axes.md](axes.md) while keeping the Universal Craft Floor (`axes.md` Section 1) intact.
 
 ## 1. Spacing
 
@@ -16,8 +16,7 @@ Finish each pass across the entire screen before starting the next. Exact starti
 
 ## 2. Color
 
-- Build from one neutral ramp tinted toward the **World** in Direction (`Graphite`, `Warm`, or `Ink` in [tokens.md](tokens.md), or a custom ramp tinted with very low saturation). Backgrounds, raised surfaces, hairlines, and text come from that ramp.
-- In apps and dashboards, keep backgrounds, surfaces, borders, and text neutral (`Graphite` or equally restrained grey) because users view them for hours and content carries color; a background reading visibly orange, brown, blue, or green is over-tinted. Landing pages may tint surfaces further toward the World.
+- Build from a coherent palette matching your chosen **Polarity & Palette Strategy** in [axes.md](axes.md). In Quiet Utility / Unslop baseline mode, use one world-tinted neutral ramp (`Graphite`, `Warm`, or `Ink` in [tokens.md](tokens.md)) and keep app/dashboard surfaces neutral so content carries color; landing pages and High-Chroma Color Blocking axes may push surfaces further toward the World while keeping `>= 4.5:1` text contrast.
 - Limit text to three roles: primary, secondary, and muted (never ten slightly different tints).
 - Use one chrome accent sparingly — primary action, active selection, or the single figure that matters.
 - **Moments** from Direction are the intentional exception: inside them, use rich color (multi-series charts, studio-lit objects, world scenes) provided hues remain coherent with the World and each color carries meaning.
@@ -53,8 +52,8 @@ Finish each pass across the entire screen before starting the next. Exact starti
 
 ## 5. Type
 
-- Choose typography matching **Character** from [tokens.md](tokens.md) (keep an authentic brand typeface; replace an unchosen default like `Inter` when a different family better expresses Direction). Use one interface family plus at most one partner (mono for figures/meta or display face for large headlines).
-- Use a tight size scale and two core weights (`400` and `500`, `600` sparingly). Avoid `700–900` weights on Latin headings and avoid gradient text.
+- Choose typography matching your **Typography Voice & Scale Jump** in [axes.md](axes.md) and Direction (starting pairings in [tokens.md](tokens.md); keep an authentic brand typeface; replace an unchosen default like `Inter` when a different family better expresses Direction). Use one interface family plus at most one partner (mono for figures/meta or display face for headlines).
+- Keep a clear, disciplined weight and size scale (`400` and `500`, `600` sparingly for Quiet Utility / Unslop baseline; allow `700–800` display weights ONLY when leading in a High-Impact Display or Editorial Poster axis in Compose Mode, or for CJK readability per [cjk.md](cjk.md)). Never use gradient text.
 - Create hierarchy through size and color rather than heavy font weights.
 - Use sentence case everywhere; convert wide-tracked uppercase labels (`NAVIGATION`, `PAID THIS MONTH`) to sentence case (`Navigation`, `Paid this month`).
 - Never apply negative letter-spacing to small text (`<16px`); readability comes from adequate size, weight, or slightly positive tracking. Reserve negative tracking (`-0.02em` to `-0.03em`) for large display text (`>=40px`).
@@ -63,10 +62,9 @@ Finish each pass across the entire screen before starting the next. Exact starti
 
 ## 6. Layout
 
-- Preserve existing sections and section order; adjust internal alignment and proportions for clarity.
-- Apps and dashboards keep realistic desktop proportions: full-viewport shell, `240–280px` sidebar, fluid content capped at `1440–1600px`, natural scrolling height with sections continuing below the fold. If drawn as a window on a backdrop, keep the frame and desktop interior proportions.
-- For landing heroes, the strongest pattern is a **scene hero**: a full-bleed generated scene with the subject offset to one side, headline placed in calm empty space at optical center (upper space between nav and preview), and the real product view rising from the bottom edge.
-- Without a scene, use an asymmetric split (text + >=50% visual) or headline over a large product preview. Reserve centered stacks strictly for short text-only heroes without visuals.
+- Follow your committed **Layout Composition & Density** in [axes.md](axes.md) (preserve existing sections and order in Polish/Full Unslop mode; compose a fresh layout skeleton in Compose Mode).
+- Apps and dashboards keep realistic desktop proportions (`240–280px` sidebar when present, fluid content capped at `1440–1600px`, natural scrolling height). Never shrink an app into a narrow centered column unless framing a window-on-backdrop.
+- For landing heroes, pick the composition that fits the product rather than falling back to the centered stack default: a full-bleed **scene hero**, an **asymmetric split**, a **broadsheet editorial column + rail**, a **modular bento**, or a **sticky-showcase scroll** (reserve simple centered stacks strictly for short text-only heroes without visuals).
 - In split heroes, center text vertically against the visual; shorten overly tall visuals rather than pushing text down. Prefer one solid visual over scattered floating cards.
 - Left-align multi-line headlines; center only 1–2 short lines.
 - Keep one primary action and at most one secondary action next to it; move anything else out of the hero.
@@ -76,7 +74,7 @@ Finish each pass across the entire screen before starting the next. Exact starti
 
 ## 7. Details
 
-- Apply nested radius math: `inner = outer - padding` (minimum `4px`). Typical scale: controls `8–10px`, cards `12–16px`, panels `14–20px`. Do not turn every control into a full pill.
+- Apply your chosen **Edge & Geometry Language** in [axes.md](axes.md): sharp `0–2px` architectural corners, `4–6px` precision bevels, `8–14px` utility cards, or `16–24px` organic surfaces (never turn every control into a pill). Whenever containers are rounded, obey nested radius math: `inner = outer - padding` (minimum `4px`).
 - Render counts and metadata as quiet (often muted mono) text instead of glowing pills; render keyboard shortcuts as small keycaps.
 - Set charts on muted grids with muted mono axis labels — no rainbow bars in a single series, no glowing bars, no uppercase day labels, no placeholder noise.
 - Give charts hierarchy like typography: one dominant main chart (`>=2/3` width, `280–360px` tall); any secondary data beside it should be a compact ranked list or short table, not a competing second chart of equal weight.
@@ -105,8 +103,7 @@ Finish each pass across the entire screen before starting the next. Exact starti
 - Remove `transition-all`, bouncy overshoot springs, and `hover:scale` card jumps.
 - Keep purposeful feedback: subtle surface/color transitions on hover (`120–180ms`), slight press scale-down (`0.97–0.98`), subtle menu fade+rise (`160–220ms`), tweened numeric updates.
 - Transition only `color`, `background`, `border`, `opacity`, and `transform` (never `width`, `height`, `top`, `left`, `margin`, or large blurs).
-- Standardize one easing curve (`cubic-bezier(0.22, 1, 0.36, 1)`) and consistent durations from [tokens.md](tokens.md).
-- Limit page-load motion to at most one restrained fade-and-rise entrance (`6–12px`, `40–60ms` stagger across up to six items).
+- Apply your chosen **Motion Signature** in [axes.md](axes.md) (`Zero-Motion Print`, `Mechanical Detent`, `Calm Weighted Ease`, or `Choreographed Narrative` for marketing showcases) and keep durations consistent across the screen. Limit page-load motion on utility/editorial screens to at most one restrained entrance (`6–12px`, `40–60ms` stagger across up to six items).
 
 ---
 

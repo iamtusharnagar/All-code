@@ -242,7 +242,7 @@ from without going back to your human partner. Cover:
 - the parts of the how they decided, as they decided them
 - what's left to the builder
 
-For UI/frontend screens, carry the product direction into `modules/ui-design/SKILL.md` before styling or implementing UI.
+For UI/frontend screens, carry the product direction into `modules/ui-design/SKILL.md` (picking genuinely distant 7-axis combinations from `modules/ui-design/references/axes.md` when presenting visual options) before styling or implementing UI.
 
 For a small change, the short design covers the same points in a line
 or two each and goes straight to your human partner, without the

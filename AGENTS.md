@@ -101,6 +101,7 @@ Group the Candidate's abilities internally, compare each against Allcode using S
 - Preserve required third-party MIT/license attribution notices in `LICENSE` and `README.md`, and add the Hero's short source commit SHA + summary to **Section 6 (Merged Heroes Registry)**.
 - Update multi-harness manifests (`.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.devin-plugin/`, `.hermes-plugin/`, `.kimi-plugin/`, `.muse-plugin/`, `.opencode/`, `.pi/`, `gemini-extension.json`, `package.json`) if metadata/keywords/version changed.
 - Never leave duplicate or contradictory rules behind.
+- **UI/design Hero merges:** Never blend multiple designer repos into one averaged house style or conflicting global bans. Preserve `skills/allcode/modules/ui-design/`'s Universal Craft Floor and fold new visual grammars (layouts, surfaces, typography voices, palettes, geometries, motion curves) as orthogonal options and legal-move compatibility rules inside `skills/allcode/modules/ui-design/references/axes.md` (and mode-scoped references) so outputs remain combinatorially diverse.
 
 ### Step 5 — Verify Before Finishing
 Run the repo verification checks (with Git Bash on Windows or `bash` on Unix):
