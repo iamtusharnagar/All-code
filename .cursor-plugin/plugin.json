@@ -21,6 +21,8 @@
     "code-audit",
     "ui-design",
     "unslop",
+    "modern-web",
+    "chrome-extensions",
     "workflows"
   ],
   "skills": "./skills/",

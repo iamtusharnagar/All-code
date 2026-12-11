@@ -172,6 +172,36 @@ test("catches impeccable-derived gradient text, broken images, dark glow, organi
   assert.deepEqual(lintUi(okCases), []);
 });
 
+test("catches modern-web-guidance color-mix oklch neutral bug, eager :invalid, 0.01ms kill-all, and autocomplete=off", () => {
+  const html = `<style>
+    :root { --tint: color-mix(in oklch, #3b82f6, white 30%); }
+    input:invalid { border-color: #dc2626; }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms; } }
+  </style>
+  <input type="email" autocomplete="off" />`;
+
+  const found = ids(lintUi(html));
+  for (const id of [
+    "color-mix-oklch-neutral",
+    "eager-invalid-selector",
+    "reduced-motion-kill-all",
+    "autocomplete-off",
+  ]) {
+    assert.ok(found.includes(id), `expected finding ${id}, got: ${found.join(", ")}`);
+  }
+
+  const hexTint = `<style>:root { --tint: color-mix(in oklch, var(--accent), #fff 20%); }</style>`;
+  assert.ok(ids(lintUi(hexTint)).includes("color-mix-oklch-neutral"));
+
+  const okCases = `<style>
+    :root { --tint: color-mix(in oklab, #3b82f6, white 30%); }
+    input:user-invalid { border-color: #dc2626; }
+    @media (prefers-reduced-motion: no-preference) { .card { transition: transform 150ms ease-out; } }
+  </style>
+  <input type="email" autocomplete="email" />`;
+  assert.deepEqual(lintUi(okCases), []);
+});
+
 test("CLI runs --json and respects --fail-on exit codes", () => {
   const dir = join(tmpdir(), `allcode-lint-ui-${process.pid}-${Date.now()}`);
   mkdirSync(dir, { recursive: true });

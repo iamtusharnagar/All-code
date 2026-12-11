@@ -622,6 +622,65 @@ export function lintUi(rawSource, options = {}) {
     }
   }
 
+  // P1: color-mix(in oklch, ...) with neutrals hits Chromium powerless-hue magenta bug
+  for (const rule of iterInnermostCssRules(combinedCss)) {
+    const cmRe = /color-mix\(\s*in\s+oklch\b(?:[^()]|\([^()]*\))*\)/gi;
+    let cm;
+    let flaggedColorMix = false;
+    while ((cm = cmRe.exec(rule.body)) !== null) {
+      if (/(?:\b(?:white|black|gray|grey)\b|#(?:fff(?:fff)?|000(?:000)?)\b)/i.test(cm[0])) {
+        out.push({
+          severity: "P1",
+          id: "color-mix-oklch-neutral",
+          message: `Selector \`${rule.selector.slice(0, 60)}\` mixes neutrals in oklch (causes magenta tint on low-chroma colors in Chromium).`,
+          fix: "Mix tints/shades with white, black, or grays using color-mix(in oklab, ...).",
+          snippet: clip(cm[0]),
+        });
+        flaggedColorMix = true;
+        break;
+      }
+    }
+    if (flaggedColorMix) break;
+  }
+
+  // P1: bare :invalid without :user-invalid scolds untouched required fields on load
+  if (/:invalid\b/.test(combinedCss) && !/:user-invalid\b/.test(combinedCss)) {
+    out.push({
+      severity: "P1",
+      id: "eager-invalid-selector",
+      message: "Stylesheet uses :invalid without :user-invalid, marking untouched required fields as errors immediately.",
+      fix: "Switch error styling to :user-invalid and initialize aria-invalid=\"false\" until interaction.",
+      snippet: ":invalid",
+    });
+  }
+
+  // P1: 0.01ms reduced-motion kill-all breaks visual state feedback and causes jarring snaps
+  if (/\b0\.01ms\b/.test(combinedCss)) {
+    out.push({
+      severity: "P1",
+      id: "reduced-motion-kill-all",
+      message: "Found 0.01ms duration override — erases state feedback and causes abrupt single-frame snaps.",
+      fix: "Gate motion with @media (prefers-reduced-motion: no-preference) or preserve short opacity transitions under reduce.",
+      snippet: "0.01ms",
+    });
+  }
+
+  // P2: autocomplete="off" on visible form inputs gets ignored by browsers/password managers
+  if (bodyHtml) {
+    for (const inputMatch of bodyHtml.matchAll(/<input\b([^>]*)\bautocomplete\s*=\s*["']off["']([^>]*)>/gi)) {
+      const attrs = `${inputMatch[1]} ${inputMatch[2]}`;
+      if (/\btype\s*=\s*["']hidden["']/i.test(attrs)) continue;
+      out.push({
+        severity: "P2",
+        id: "autocomplete-off",
+        message: "Input sets autocomplete=\"off\", which modern browsers ignore on credential/autofill fields.",
+        fix: "Use explicit semantic autocomplete tokens (email, current-password, new-password, street-address, one-time-code).",
+        snippet: clip(inputMatch[0]),
+      });
+      break;
+    }
+  }
+
   // P2: decorative repeating-gradient stripes on non-chart/progress containers
   for (const rule of iterInnermostCssRules(combinedCss)) {
     if (/\b(?:progress|meter|chart-bar|legend|swatch)\b/i.test(rule.selector)) continue;

@@ -92,3 +92,31 @@ Modifications made in Allcode:
 Bundled MIT notice retained from upstream `pbakaus/impeccable` `NOTICE.md`:
 - `ehmo/platform-design-skills` (https://github.com/ehmo/platform-design-skills) —
   Apple Human Interface Guidelines and Material Design 3 rules (`native-platforms.md`).
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 & CC BY 4.0 — `GoogleChrome/modern-web-guidance`):
+
+`skills/allcode/modules/modern-web/`, `skills/allcode/modules/chrome-extensions/`,
+and additions in `skills/allcode/modules/ui-design/` (`lint-ui.mjs`, `tokens.md`,
+`accessibility-forms.md`, `states-responsive.md`, `motion-engineering.md`) and
+`tests/modern-web/` / `tests/ui-design/` contain material adapted from
+`GoogleChrome/modern-web-guidance` (https://github.com/GoogleChrome/modern-web-guidance),
+stewarded by Google Chrome, Microsoft Edge, Mozilla Firefox, MDN, and contributors:
+- Software code and Chrome extension skills licensed under the Apache License,
+  Version 2.0 (`licenses/modern-web-guidance-APACHE-2.0.txt`).
+- Guide documentation under `skills/allcode/modules/modern-web/guides/` licensed
+  under the Creative Commons Attribution 4.0 International Public License
+  (https://creativecommons.org/licenses/by/4.0/), with portions derived from
+  MDN Web Docs by Mozilla Contributors and W3C, WHATWG, and IETF specifications.
+
+Modifications made in Allcode:
+- Integrated 214 deduplicated web platform guides under `modules/modern-web/`
+  with local zero-dependency search, retrieval, and deterministic legacy-pattern
+  scanning (`web-guides.mjs`) requiring no external `npx` fetch or telemetry.
+- Adapted Manifest V3 and Chrome Web Store guidance into `modules/chrome-extensions/`
+  within Allcode's single `/allcode` architecture and <20KB SKILL.md limit.
+- Harmonized and folded Chromium `color-mix(in oklab)` neutral mixing,
+  Forced Colors, `color-scheme` FOUC prevention, `:user-invalid`/`aria-invalid`
+  timing, `prefers-reduced-motion: no-preference`, and `overflow-x: clip` rules
+  into `modules/ui-design/` and `lint-ui.mjs`.

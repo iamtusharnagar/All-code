@@ -20,7 +20,7 @@ Take the first option that fully works:
 
 1. **Does it need to exist?** Skip features, options, and flexibility nobody asked for, and name what you omitted in one line. A vague request gets the smallest version that does the core job (use `modules/brainstorming/SKILL.md` first when requirements are genuinely open).
 2. **Already in this codebase?** Reuse an existing helper, component, service, or pattern the way surrounding code does.
-3. **Standard library or native platform feature?** Use it, unless the project already has its own wrapper or component (a house component beats a raw native widget).
+3. **Standard library or native platform feature?** Use it, unless the project already has its own wrapper or component (a house component beats a raw native widget). On web targets, consult `modules/modern-web/SKILL.md` before reaching for JS helper packages or polyfills.
 4. **Already-installed dependency?** Use it. Never add a dependency for a few lines.
 5. **Readable one-liner?** If a reader gets it at a glance, use one line (a cryptic one-liner that needs decoding is not short).
 6. **Otherwise:** Write the minimum code that works.

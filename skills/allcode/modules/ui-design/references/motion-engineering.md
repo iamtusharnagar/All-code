@@ -10,7 +10,7 @@ Use this guide when motion goes beyond simple micro-hover feedback — choreogra
   - Popovers, menus, tooltips: `160–220ms` (with `transform-origin` anchored to the trigger edge/corner, never viewport center).
   - Sheets, panels, view entrances: `300–500ms` max (`6–12px` rise distance, `40–60ms` stagger capped at `<= 6` items).
   - **Asymmetric exit:** Exits run faster than entrances (`~0.7–0.75×` entry duration) so dismissing feels instant.
-- **Compositor-only properties:** Animate ONLY `transform` (`translate3d`, `scale`, `rotate`), `opacity`, `clip-path`, and restrained `filter`. Never transition `width`, `height`, `top`, `left`, `margin`, `padding`, `border-width`, or `all`. Keep hovered parent hit areas stationary and move an inner child layer (`.card:hover .card-surface { transform: translateY(-2px); }`) so cursor-edge elements never flicker; wait-free cancellation ensures clicking mid-animation never snaps awkwardly. Apply `transition-delay` on `:hover` only so pointer exit stays instant.
+- **Compositor-only properties:** Animate ONLY `transform` (`translate3d`, `scale`, `rotate`, and individual `translate`/`rotate`/`scale` properties), `opacity`, `clip-path`, and restrained `filter`. For discrete top-layer entry/exit (`<dialog>`, `[popover]`), pair `@starting-style` with `transition: opacity ease-out, display, overlay; transition-behavior: allow-discrete;` (`transition-behavior` declared after shorthand). Never transition `width`, `height`, `top`, `left`, `margin`, `padding`, `border-width`, or `all`. Keep hovered parent hit areas stationary and move an inner child layer (`.card:hover .card-surface { transform: translateY(-2px); }`) so cursor-edge elements never flicker; wait-free cancellation ensures clicking mid-animation never snaps awkwardly. Apply `transition-delay` on `:hover` only so pointer exit stays instant.
 
 ## Curves & Spring Physics
 
@@ -34,7 +34,7 @@ Use this guide when motion goes beyond simple micro-hover feedback — choreogra
 ## SVG Path Drawing & Reduced Motion
 
 - **Resolution-independent path draw:** Set `pathLength="1"` on the SVG `<path>` with `stroke-dasharray: 1; stroke-dashoffset: 1;` and animate `stroke-dashoffset` to `0` (`vector-effect="non-scaling-stroke"` when viewBox scales).
-- **Mandatory `prefers-reduced-motion` guard:** Wrap spatial keyframes, transforms, stagger delays, and scroll reveals in `@media (prefers-reduced-motion: no-preference)` or override inside `@media (prefers-reduced-motion: reduce)` with fast `opacity`-only transitions (`<= 150ms`) and `animation: none` on decorative movement. Preserve progress/spinner clarity.
+- **Mandatory `prefers-reduced-motion` guard:** Default pure motion to `@media (prefers-reduced-motion: no-preference)` when reduced motion should omit it completely, or keep an intentional reduced-motion variant inside `@media (prefers-reduced-motion: reduce)` with fast `opacity`-only transitions (`<= 150ms`) and gentle durations (never a global `0.01ms` kill-all). Preserve progress/spinner clarity. When awaiting `animationend`/`transitionend` to hide or remove elements, check `element.getAnimations().length === 0` first so suppressed animations complete immediately; prefer `event.animation` over name-matching `getAnimations()`.
 
 ## Performance, Continuity & Symptom Triage
 
@@ -45,4 +45,4 @@ Use this guide when motion goes beyond simple micro-hover feedback — choreogra
 
 ---
 
-Part of Allcode `ui-design`: motion physics, gesture mechanics, continuity checks, and compositor performance adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0) plus MIT motion skills by Emil Kowalski (`emilkowalski/skills`) & Matthew Blode (`mblode/agent-skills`).
+Part of Allcode `ui-design`: motion physics, gesture mechanics, continuity checks, and compositor performance adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) (Apache-2.0 / CC BY 4.0) plus MIT motion skills by Emil Kowalski (`emilkowalski/skills`) & Matthew Blode (`mblode/agent-skills`).
