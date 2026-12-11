@@ -24,6 +24,9 @@
     "unslop",
     "modern-web",
     "chrome-extensions",
+    "motion-video",
+    "browser-game",
+    "playable-ads",
     "workflow"
   ],
   "skills": "./skills/",

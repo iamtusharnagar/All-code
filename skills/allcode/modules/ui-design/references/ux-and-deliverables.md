@@ -26,7 +26,7 @@ Never invent brand hexes or fonts from memory. Inspect in priority order: (1) CS
 Write `DESIGN.md` following the canonical format:
 - **YAML Frontmatter (normative tokens only):** Allow ONLY top-level `colors`, `typography`, `rounded`, `spacing`, and `components` (components may reference `{colors.primary}`, max 8 props: `backgroundColor`, `textColor`, `typography`, `rounded`, `padding`, `size`, `height`, `width`; keep shadows/motion/breakpoints in prose or sidecar JSON). Keep existing project scale keys rather than inventing unused tokens.
 - **Canonical Sections (omit empty ones):** `## Overview` (Creative North Star metaphor + aesthetic rules), `## Colors`, `## Typography`, `## Layout`, `## Elevation & Depth`, `## Shapes`, `## Components`, and `## Do's and Don'ts`.
-- **3+ Usage Extraction Rule:** Only promote a pattern or value to a shared component/token when used **3+ times with matching intent** — avoid premature abstraction or merging buttons whose intent differs.
+- **3+ Usage Extraction Rule:** Only promote a pattern or value to a shared component/token when used **3+ times with matching intent** — avoid premature abstraction or merging buttons whose intent differs. *(When pairing visual identity with motion choreography or portable video packages, link `DESIGN.md` from `MOTION.md` per `../../motion-video/references/motion-md-spec.md` without duplicating token trees.)*
 
 ## UX Copy Clarification & Onboarding Playbooks
 

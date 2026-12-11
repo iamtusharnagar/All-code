@@ -141,3 +141,31 @@ Modifications made in Allcode:
   to avoid `transition: all` and bare `outline: none` without `:focus-visible`.
 - Adapted `design-audit.mjs` with resilient Playwright/Chrome lookup, Windows path
   resolution, and Allcode viewport audit tiers.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `nexu-io/openmotion` & MIT — Higgsfield AI):
+
+`skills/allcode/modules/motion-video/` and `skills/allcode/modules/browser-game/`
+(plus `tests/motion-video/` and `tests/browser-game/`) contain material adapted from
+`nexu-io/openmotion` (https://github.com/nexu-io/openmotion), licensed under the
+Apache License 2.0 (`licenses/openmotion-APACHE-2.0.txt`), with bundled display
+font `Anton-Regular.woff2` licensed under the SIL Open Font License 1.1
+(`skills/allcode/modules/motion-video/assets/fonts/OFL-Anton.txt`), and game
+architecture patterns in `skills/allcode/modules/browser-game/` partially derived
+from `higgsfield-ai/skills` (https://github.com/higgsfield-ai/skills), Copyright
+(c) 2026 Higgsfield AI, licensed under the MIT License (`licenses/higgsfield-MIT.txt`).
+
+Modifications made in Allcode:
+- Synthesized `openmotion`, `openmotion-production`, `openmotion-director`,
+  `openmotion-recreate`, `openmotion-template-to-video`,
+  `openmotion-video-to-template`, and offline library guides (287 catalog Motion.md
+  guides, 14 standalone `MOTION.md` specs, 104 recipes, 23 styles, 40 font families,
+  6 VFX blocks, and deterministic promo/countdown/carousel & growth-teardown
+  generators) into unified manual-invocation `modules/motion-video/`.
+- Synthesized `openmotion-game` into unified harness-neutral `modules/browser-game/`
+  for local HTML5/Canvas/Three.js games, 9:16 Playable Ads, WeChat Mini Game
+  zero-DOM ports, and TapTap H5 packages.
+- Removed upstream cloud SaaS billing prompts, proprietary MCP server calls, forced
+  brand watermarks, and auto-installers so all workflows and helpers run locally
+  with zero external service lock-in.

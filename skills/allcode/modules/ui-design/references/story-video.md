@@ -2,7 +2,7 @@
 
 > Adapted for Allcode from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Only build a story video when the user explicitly asks for an animated transformation recording to share. Look at [refs/story-dashboard-frames.webp](refs/story-dashboard-frames.webp) first to see how the eight beats unfold:
+Only build a story video when the user explicitly asks for an animated transformation recording to share. *(For full multi-scene HTML/CSS/GSAP motion graphics, promos, teardowns, captions, or MP4 verification, route to `../../motion-video/SKILL.md`.)* Look at [refs/story-dashboard-frames.webp](refs/story-dashboard-frames.webp) first to see how the eight beats unfold:
 
 - **Nothing swaps abruptly; everything morphs in place.** A single HTML page where each step adds CSS rules so padding, gaps, colors, radii, and shadows tween continuously.
 - **Wave timing.** Elements animate top-left to bottom-right a few dozen milliseconds apart instead of flipping simultaneously.
