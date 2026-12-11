@@ -1,12 +1,12 @@
 ---
 name: ui-design
-description: Design or unslop UI screens combinatorially so no two products share a template look. Separates a universal craft floor from seven orthogonal design axes, audits slop, sets a product-specific direction, and runs nine ordered redline passes.
-license: CC-BY-4.0
+description: Design, critique, audit, or unslop UI screens, prototypes, landing pages, and HTML/PPTX decks without converging on one template. Enforces a universal craft, accessibility, responsive, and motion floor across seven orthogonal design axes and nine ordered redline passes.
+license: CC-BY-4.0 AND Apache-2.0
 ---
 
 # UI Design & Unslopping
 
-> Adapted for Allcode from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modifications made for Allcode module integration and cross-platform script compatibility.
+> Adapted for Allcode from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [`nexu-io/open-design`](https://github.com/nexu-io/open-design) ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)), including MIT motion references (`emilkowalski/skills`, `mblode/agent-skills`). Modifications made for Allcode module integration and cross-platform script compatibility.
 
 Vibecoded UI fails in predictable ways: every surface glows, every label has an emoji, spacing is arbitrary, and the copy shouts. Cleaning up slop fixes the craft while keeping the product — every size, color, word, and visual becomes deliberate.
 
@@ -28,14 +28,24 @@ Every screen combines **one Universal Craft Floor** (alignment, scale consistenc
 
 Read [references/axes.md](references/axes.md) for the 7-axis design matrix and legal-move compatibility rules, [references/visuals.md](references/visuals.md) for visual styles that work vs. fail, [references/refs.md](references/refs.md) for quality anchors, and [references/effects.md](references/effects.md) for code treatments (glyphs, halftone, dithering, duotone).
 
+Load specialized references as needed for the deliverable:
+- [references/accessibility-forms.md](references/accessibility-forms.md) — WCAG 2.2 AA contrast, APG keyboard contracts, touch targets, and inline form validation.
+- [references/states-responsive.md](references/states-responsive.md) — Mandatory 8 component states, pointer-gated hover, overflow locks (`overflow-x: clip`), `minmax(0, 1fr)`, and viewport checks.
+- [references/motion-engineering.md](references/motion-engineering.md) — Compositor-only transitions, spring/drawer physics, gesture drag mechanics, SVG `pathLength`, and `prefers-reduced-motion`.
+- [references/ux-and-deliverables.md](references/ux-and-deliverables.md) — Applied UX laws, pre-flight reference contracts, brand DNA extraction, and playbooks for prototypes, landing pages, HTML slide decks, and wireframes.
+- [references/critique-and-audit.md](references/critique-and-audit.md) — Five-lens design critique and 7-axis clone/reference fidelity audit.
+- [references/pptx-fidelity.md](references/pptx-fidelity.md) — HTML deck -> `python-pptx` footer rails, cursor flow, and 5-layer font/italic rules.
+
 ## Run It
 
 1. **Inspect what exists.** Locate the rendering files or inspect a live render/screenshot if available — judge what users actually see, not code alone.
    - **Live URL only (no source code)?** Snapshot the page using `snapshot.mjs` **by its absolute path** from your project working directory (`node "<module-dir>/scripts/snapshot.mjs" <url> unslop/original.html`; works for local HTML files too; add `--dark` or `--light` to match the user's theme). It also saves `original.live.png`; render the saved HTML and compare before editing. Lazy-loaded images and sections are scrolled into view automatically; script-drawn animated backgrounds must be described in the audit from the live page.
+   - **Reference screenshot / brand recreation?** Write a short pre-flight **Reference Design Contract** ([references/ux-and-deliverables.md](references/ux-and-deliverables.md)) measuring exact palette, fonts, ratios, chrome links, and slot word counts before writing CSS/HTML.
    - **Screenshot only?** Rebuild the screen closely as one static HTML file first, and treat that as the original.
    - When working from a URL or screenshot snapshot, note in the report that the output is standalone redesigned code to hand back to the site owner.
-2. **Audit (existing UI) or Brief Check (new UI).**
-   - For **existing UI**, check every group in [references/signs.md](references/signs.md) and list each slop sign found (one line each with where it lives).
+2. **Audit (existing UI / Critique) or Brief Check (new UI).**
+   - For **existing UI**, check every group in [references/signs.md](references/signs.md) and list each slop sign found (one line each with where it lives). For formal **design critique** or **clone fidelity audits**, follow [references/critique-and-audit.md](references/critique-and-audit.md).
+   - Read [references/accessibility-forms.md](references/accessibility-forms.md), [references/states-responsive.md](references/states-responsive.md), and the matching playbook in [references/ux-and-deliverables.md](references/ux-and-deliverables.md) when building interactive forms, multi-state UI, prototypes, or HTML decks.
    - If the screen is in Arabic, Persian, Urdu, or Hebrew (or should be), read [references/rtl.md](references/rtl.md) first — its rules override where they differ.
    - If in Korean, Japanese, or Chinese, read [references/cjk.md](references/cjk.md) first — its rules override where they differ.
 3. **Choose Mode & Scope.**
@@ -53,9 +63,12 @@ Read [references/axes.md](references/axes.md) for the 7-axis design matrix and l
    6. **Layout** — chosen Layout Composition & Density (`axes.md`), real desktop proportions or purposeful hero geometry, quiet nav, clear CTA hierarchy, mobile stacking.
    7. **Details** — chosen Edge/Geometry (`axes.md`) with valid nested radius math where rounded, quiet meta, keycaps, single-hero-chart hierarchy, varied grid rhythm, deliberate focus/active states.
    8. **Visuals** — inspect [references/refs.md](references/refs.md) and [references/visuals.md](references/visuals.md); remove decorative filler, build chosen Centerpiece (`axes.md`) or generate bespoke scene/object (asking before paid image generation).
-   9. **Motion** — remove idle loops/`transition-all`/`hover:scale`/layout animations; apply chosen Motion Signature (`axes.md`) using GPU-safe transitions (`color`, `background`, `border`, `opacity`, `transform`).
+   9. **Motion** — remove idle loops/`transition-all`/`hover:scale`/layout animations; apply chosen Motion Signature (`axes.md`) using compositor-safe transitions (`transform`, `opacity`, `clip-path`), pointer-gated hover, and `prefers-reduced-motion` ([references/motion-engineering.md](references/motion-engineering.md)).
    *(When almost every line changes, plan all passes in order and rewrite cleanly in one pass while ensuring every pass rule is applied.)*
-6. **Verify.** Render and visually check the updated screen (keep renders quick — at most three checks per run), run through the Checklist below, and compare against every item in your audit list. Fix anything remaining.
+6. **Verify.**
+   - Run `lint-ui.mjs` **by its absolute path** from your project working directory (`node "<module-dir>/scripts/lint-ui.mjs" <path/to/file-or-dir>`) and resolve all `P0` findings (and any relevant `P1` craft/token findings).
+   - If exporting HTML slide decks to `.pptx`, run `<module-dir>/scripts/verify_pptx_layout.py` and `<module-dir>/scripts/extract_pptx.py` per [references/pptx-fidelity.md](references/pptx-fidelity.md).
+   - Render and visually check the updated screen across mobile (`375px`), tablet (`768px`), and desktop (`1440px`) viewports (keep renders quick — at most three checks per run), run through the Checklist below, and compare against every item in your audit list. Fix anything remaining.
 7. **Report.** Summarize the Direction, a few lines per pass on what changed, any unverified claims needing user confirmation, and any image prompt written.
 8. **Record story video (only when asked).** If the user asks for an animated unslopping transformation video, read [references/story-video.md](references/story-video.md).
 
@@ -97,7 +110,10 @@ Keep any real existing brand mark, color, or typeface that is not slop, and buil
 - [ ] No exclamation marks, greeting headlines, hype copy, trailing label periods, or unverified claims
 - [ ] Numbers share one format with `tabular-nums`
 - [ ] Geometry matches chosen Edge Language (if rounded, nested radii obey `inner = outer - padding >= 4px`)
-- [ ] Table/list states distinct (header, current value, selected row, keyboard focus ring)
-- [ ] Visual Centerpiece fits the product world with zero filler or labeled placeholder boxes
-- [ ] Zero idle/looping animations, `transition-all`, `hover:scale`, or layout-property transitions; motion matches chosen Motion Signature
+- [ ] Table/list/component states complete across all 8 runtime states (`default`, pointer-gated `hover`, `active`, `focus-visible`, `disabled`, `loading`, `empty`, `error`), with `--accent-ink` paired on every surface flip
+- [ ] Responsive invariants verified at `375px`, `768px`, and `1440px` (`overflow-x: clip`, no `100vw` overflow, `minmax(0, 1fr)` grids, `min-height: 1lh` text boxes, eager high-priority hero LCP)
+- [ ] WCAG 2.2 AA & form discipline satisfied (`>= 4.5:1` / `3:1` contrast, visible `<label>`s, `>= 44×44px` touch targets, `:focus-visible`, non-blocking inline validation)
+- [ ] Visual Centerpiece fits the product world with zero filler, invented claims, or fragile placeholder image CDNs
+- [ ] Zero idle/looping animations, `transition-all`, `hover:scale`, or layout-property transitions; motion matches chosen Motion Signature and honors `prefers-reduced-motion`
+- [ ] Automated checks pass (`lint-ui.mjs` exit 0; plus `verify_pptx_layout.py` exit 0 if exporting `.pptx` decks)
 - [ ] **Template Swap Check:** If you swapped the product name for an unrelated company's, would this screen still fit? If yes, push Direction and at least two structural axes (`Composition`, `Type Voice`, `Geometry`, or `Centerpiece`) harder.

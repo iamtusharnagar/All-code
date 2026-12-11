@@ -41,3 +41,27 @@ Modifications made in Allcode:
 Licensed material is provided AS-IS and AS-AVAILABLE with no warranties under
 Section 5 of CC BY 4.0. Rendered story videos retain the `unslop by @heydamir`
 attribution credit.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 & Bundled MIT Credits):
+
+`skills/allcode/modules/ui-design/` (including `lint-ui.mjs`, `extract_pptx.py`,
+`verify_pptx_layout.py`, accessibility/forms, responsive/states, motion,
+deliverable, critique/clone audit, and RTL/CJK additions) and
+`tests/ui-design/` contain material adapted from `nexu-io/open-design`
+(https://github.com/nexu-io/open-design), licensed under the Apache License,
+Version 2.0. Full text of the Apache License, Version 2.0 is provided at
+`licenses/open-design-APACHE-2.0.txt`.
+
+Modifications made in Allcode:
+- Synthesized craft guidelines, WCAG/form checks, 8-state responsive floors,
+  motion physics, UX deliverables, 5-lens critique, and PPTX fidelity workflows
+  into modular `ui-design` reference guides compatible with `/allcode`.
+- Adapted artifact lint rules into a zero-dependency Node ESM CLI/module
+  (`lint-ui.mjs`) supporting HTML and CSS with token-aware cascade checks.
+
+Bundled MIT notices retained from upstream `nexu-io/open-design` sources:
+- Copyright (c) 2026 Hallmark contributors (anti-fingerprint, 8-state, responsive rules)
+- Copyright (c) 2026 Emil Kowalski (`emilkowalski/skills` animation engineering)
+- Copyright (c) 2026 Matthew Blode (`mblode/agent-skills` animation reference)

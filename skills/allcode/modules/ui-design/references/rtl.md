@@ -6,11 +6,21 @@ Most RTL slop is not decoration. It is a left to right screen with the words swa
 
 ## Direction
 
-- The root carries `dir="rtl"` and the right `lang`, like `<html lang="ar" dir="rtl">`. Without them the browser aligns text left, picks the wrong fallback fonts and breaks punctuation at the ends of lines.
-- Use logical properties everywhere, so the layout flips by itself. `margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `text-align: start`, `border-start-start-radius`. In Tailwind that is `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start` and `rounded-s-*`. A hard `left` or `right`, `ml-*`, `mr-*` or `text-left` is a bug waiting for the other direction.
+- The root carries `dir="rtl"` and the right `lang`, like `<html lang="ar" dir="rtl">`. Without them the browser aligns text left, picks the wrong fallback fonts and breaks punctuation at the ends of lines. For embedded opposite-direction subtrees, set both `dir` and `lang` (`<section dir="ltr" lang="en">`). For user-generated text of unknown direction, set `dir="auto"`.
+- Use logical properties everywhere, so the layout flips by itself: `margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `text-align: start`, `border-start-start-radius`. In Tailwind v4.2+, use `ms-*`, `me-*`, `ps-*`, `pe-*`, `mbs-*`, `mbe-*`, `pbs-*`, `pbe-*`, `inset-s-*`, `inset-e-*` (note: `start-*`/`end-*` were deprecated in v4.2 in favor of `inset-s-*`/`inset-e-*`), `text-start`, and `rounded-s-*`. A hard `left` or `right`, `ml-*`, `mr-*` or `text-left` is a bug waiting for the other direction.
 - The whole screen mirrors. The sidebar moves to the right, the logo sits at the top right, the primary action of a pair comes first from the right, and a back arrow points right.
 - Progress bars, sliders and steppers fill from the right.
 - Do not flip with `transform: scaleX(-1)` on whole containers. It mirrors the text inside too.
+
+## Native Mobile RTL Parity
+
+| Platform | Direction primitive | Spacing |
+| --- | --- | --- |
+| iOS UIKit | `semanticContentAttribute = .forceRightToLeft` | `NSDirectionalEdgeInsets` |
+| iOS SwiftUI | `.environment(\.layoutDirection, .rightToLeft)` | `EdgeInsets` (`leading` / `trailing`) |
+| Android Compose | `CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl)` | `PaddingValues` (`start` / `end`) |
+| Flutter | `Directionality(textDirection: TextDirection.rtl)` | `EdgeInsetsDirectional.fromSTEB(...)` |
+| React Native | `I18nManager.forceRTL(true)` | `marginStart` / `marginEnd` |
 
 ## Icons
 
@@ -20,10 +30,11 @@ Most RTL slop is not decoration. It is a left to right screen with the words swa
 
 ## Mixed text
 
-- Latin words, numbers, code, emails and links inside an Arabic sentence go in `<bdi>` or get `unicode-bidi: isolate`, so `Al-Fatiha` or `v2.1` does not drag the punctuation around it to the wrong side.
-- Signed numbers and changes, like `+12%` or `-3`, go in `<bdi dir="ltr">`. Otherwise the sign jumps to the far side and reads `12%+`.
-- Content the user typed, like names, titles and search queries, goes in `<bdi>`, which picks its direction from its own first strong letter. Put `dir="auto"` on an inline element, not on a table cell or a block, or the whole cell flips its alignment and runs into the next column.
+- Latin words, numbers, code, emails and links inside an Arabic sentence go in `<bdi>` (per UAX #9 §2.7, prefer HTML `<bdi>` over raw Unicode controls) or get `unicode-bidi: isolate`, so `Al-Fatiha` or `v2.1` does not drag the punctuation around it to the wrong side. In plain-text contexts (logs, plain-text emails, terminal output), wrap with UAX #9 isolate characters instead of legacy embeddings: `U+2066 LRI` + `U+2069 PDI` for known LTR, `U+2067 RLI` + `U+2069 PDI` for known RTL, `U+2068 FSI` + `U+2069 PDI` for unknown direction.
+- Signed numbers, phone numbers, IBANs, card numbers, and changes like `+12%` or `-3` go in `<bdi dir="ltr">`. Bare `<bdi>` is insufficient because weak/neutral characters defeat first-strong detection and flip `+12%` into `12%+`.
+- Content the user typed, like names, titles and search queries, goes in `<bdi>` or `<input dir="auto">`. Put `dir="auto"` on an inline element or input, not on a table cell or block, or the whole cell flips alignment and runs into the next column.
 - Inputs for email, URLs, phone numbers and codes stay `dir="ltr"` with `text-align: end`, so they read left to right but sit on the right edge with the other fields.
+- Never use `text-justify: kashida` (unimplemented across browsers) or `text-align: justify` on Arabic UI copy (creates unnatural inter-word gaps).
 
 ## Numbers
 
@@ -108,4 +119,4 @@ The direction, icon, mixed text and number rules above hold for Hebrew. Type, pu
 
 ---
 
-Part of unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0. Keep this credit in copies and adaptations.
+Part of Allcode `ui-design`, adapted from `heydamir/unslop` (Damir Sokolovsky, CC BY 4.0) with Tailwind v4.2, UAX #9, and native mobile RTL additions from `nexu-io/open-design` (Apache-2.0).

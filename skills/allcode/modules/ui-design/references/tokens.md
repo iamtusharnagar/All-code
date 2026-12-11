@@ -56,9 +56,10 @@ Semantic colors, toned to sit inside any ramp: positive #4cc38a on dark and #16a
 
 ## Accent
 
-- Keep a real brand color. A violet to blue or any other hue to hue glow gradient is slop, not a brand color, unless the user says otherwise.
+- Keep a real brand color. A violet to blue, blue to cyan, or any other hue-to-hue glow gradient is slop, not a brand color, unless the user says otherwise. Avoid unchosen Tailwind indigo (`#6366f1`, `#4f46e5`) when no brand mandates it.
 - Without a brand color, take it from the world. Warm worlds suit amber, coral or ember orange. Cool worlds suit cobalt, teal or a clear sky blue. Natural worlds suit moss or sage. Avoid the purple to blue family unless the brand really is purple.
-- Text on the accent reaches 4.5 to 1 contrast. Darken the accent or use dark text when it does not.
+- Pair `--accent` with an explicit `--accent-ink` foreground token so filled buttons, badges, and selected states always reach `4.5:1` contrast (dark ink on amber/mint/bright accents; light ink on deep hues). Accent used as text on light surfaces uses a darker ink-safe variant.
+- Define all color and surface tokens once at `:root` (or semantic theme scopes); avoid sprinkling raw hex codes through components.
 - The accent covers a few percent of the screen, like the primary action, the selection and one key figure.
 
 ## Buttons
@@ -115,14 +116,34 @@ Nested radius: inner = outer − padding, never below 4. A 16px card with 8px pa
 
 lucide, 16 or 18px, stroke 1.5, color of the muted or secondary text role, 8 to 10px gap to the label.
 
-## Depth
+## Depth & Z-Index Scale
 
 - Dark: surface steps plus a hairline. An active row can carry `inset 0 1px 0 rgba(255,255,255,0.12)` as a top highlight.
 - Light: `0 1px 2px rgba(0,0,0,0.05)` for small things, `0 8px 24px rgba(0,0,0,0.06)` for floating ones.
+- Layer sticky headers under an intentional banner token without arbitrary `z-index: 999` values:
+
+```css
+:root {
+  --banner-height: 0px;
+  --z-sticky-nav: 30;
+  --z-banner: 40;
+  --z-popover: 50;
+  --z-modal: 60;
+}
+```
 
 ## Motion
 
-One easing curve for everything, `cubic-bezier(0.22, 1, 0.36, 1)`.
+Default easing is a strong ease-out; pair dedicated curves by role instead of CSS defaults (`ease`, `linear` on UI movement):
+
+```css
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-m3: cubic-bezier(0.2, 0, 0, 1);
+}
+```
 
 | Use | Duration |
 | --- | --- |
@@ -132,8 +153,8 @@ One easing curve for everything, `cubic-bezier(0.22, 1, 0.36, 1)`.
 | Stagger between items | 40 to 60ms, at most six items |
 
 - Rise distance on enter: 6 to 12px. Press scale: 0.97 to 0.98.
-- Transition color, background, border, opacity and transform only.
+- Transition color, background, border, opacity and transform only (detailed physics, springs, and interruptions in [motion-engineering.md](motion-engineering.md)).
 
 ---
 
-Part of unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0. Keep this credit in copies and adaptations.
+Part of Allcode `ui-design`: baseline token system adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); contrast-ink, stacking, and motion curve tokens adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.

@@ -20,8 +20,8 @@ Finish each pass across the entire screen before starting the next. Exact starti
 - Limit text to three roles: primary, secondary, and muted (never ten slightly different tints).
 - Use one chrome accent sparingly — primary action, active selection, or the single figure that matters.
 - **Moments** from Direction are the intentional exception: inside them, use rich color (multi-series charts, studio-lit objects, world scenes) provided hues remain coherent with the World and each color carries meaning.
-- If the product has a real brand color, make it the accent and keep it off neutral surfaces. Otherwise derive the accent from the World.
-- Accent + foreground text must meet 4.5:1 contrast; darken the accent or switch to dark text if not. Accent used as text on light surfaces needs a darker shade meeting the same ratio.
+- If the product has a real brand color, make it the accent and keep it off neutral surfaces. Otherwise derive the accent from the World, avoiding unchosen Tailwind indigo (`#6366f1`/`#4f46e5`) or blue-to-cyan trust gradients. Define palette values in `:root` tokens rather than raw component hexes.
+- Pair every accent fill and surface flip with a matching `--accent-ink` foreground meeting `>= 4.5:1` contrast (dark text on bright/warm/pastel fills; off-white ink on dark fills). Accent used as text on light surfaces needs a darker shade meeting the same ratio.
 - On dark themes, an off-white primary button from the ramp with dark text (saving the accent for selection or a key metric) often reads cleaner than a colored fill.
 - Semantic colors (e.g., green positive, red negative) only indicate state/meaning and are toned to sit inside the palette.
 - Strip hue-to-hue gradients on surfaces, gradient text, colored glows/shadows, radial color washes, background blobs, and neon borders.
@@ -55,8 +55,8 @@ Finish each pass across the entire screen before starting the next. Exact starti
 - Choose typography matching your **Typography Voice & Scale Jump** in [axes.md](axes.md) and Direction (starting pairings in [tokens.md](tokens.md); keep an authentic brand typeface; replace an unchosen default like `Inter` when a different family better expresses Direction). Use one interface family plus at most one partner (mono for figures/meta or display face for headlines).
 - Keep a clear, disciplined weight and size scale (`400` and `500`, `600` sparingly for Quiet Utility / Unslop baseline; allow `700–800` display weights ONLY when leading in a High-Impact Display or Editorial Poster axis in Compose Mode, or for CJK readability per [cjk.md](cjk.md)). Never use gradient text.
 - Create hierarchy through size and color rather than heavy font weights.
-- Use sentence case everywhere; convert wide-tracked uppercase labels (`NAVIGATION`, `PAID THIS MONTH`) to sentence case (`Navigation`, `Paid this month`).
-- Never apply negative letter-spacing to small text (`<16px`); readability comes from adequate size, weight, or slightly positive tracking. Reserve negative tracking (`-0.02em` to `-0.03em`) for large display text (`>=40px`).
+- Use sentence case everywhere on UI chrome; convert wide-tracked uppercase labels (`NAVIGATION`, `PAID THIS MONTH`) to sentence case (`Navigation`, `Paid this month`). Where an editorial kicker or display treatment intentionally uses `text-transform: uppercase`, enforce `letter-spacing: 0.06em–0.1em` and `line-height >= 1.0` so cap-tops never collide.
+- Never apply negative letter-spacing to small text (`<16px`); readability comes from adequate size, weight, or slightly positive tracking. Reserve negative tracking (`-0.02em` to `-0.03em`) for large Latin display text (`>=40px`), and keep `0` tracking on CJK per [cjk.md](cjk.md).
 - Set numeric values in `tabular-nums` with one consistent format across a view (never mix `$48,210` with `$124,860.40`).
 - Do not use italics for interface emphasis.
 
@@ -70,7 +70,7 @@ Finish each pass across the entire screen before starting the next. Exact starti
 - Keep one primary action and at most one secondary action next to it; move anything else out of the hero.
 - Keep navigation quiet: wordmark/logo, existing links, one primary button (`Log in` stays a plain text link). Collapse links to a single menu control on narrow viewports.
 - Compose the entire above-the-fold viewport as a single balanced frame with no dead empty bands; when content is shorter, center vertically or let the product view anchor at and extend past the bottom edge.
-- On mobile, stack in reading order, step headlines down to mobile scale, place visuals below actions, and simplify dense previews (fewer columns/rows rather than zooming text below `11px`).
+- On mobile, stack in reading order, step headlines down to mobile scale, place visuals below actions, and simplify dense previews (fewer columns/rows rather than zooming text below `11px`). Enforce zero horizontal overflow (`overflow-x: clip`, never `100vw` without scrollbar compensation or `overflow-x: hidden` on sticky ancestors), `minmax(0, 1fr)` grid tracks with `min-width: 0`, and `min-height: 1lh` on fixed-height labels — see [states-responsive.md](states-responsive.md).
 
 ## 7. Details
 
@@ -94,8 +94,8 @@ Finish each pass across the entire screen before starting the next. Exact starti
   - Dashboards/apps rarely need generated images; their Moments come from carefully crafted charts, typography, authentic domain media, or coded physical objects (such as a rendered card).
   - Generate images for apps only for empty states, onboarding, marketing moments, or explicit user requests.
   - Landing heroes should show the product itself (coded preview using real components/HTML + plausible data) and/or a single clear scene/object generated from the World sentence.
-  - When an image generation tool/MCP server is available, show the user the prompt, model, and size before running paid generation; save generated assets into project files (WebP/AVIF at 2x display size, masked smoothly into the page background) and load heroes with high priority and explicit dimensions.
-  - If no image tool is available and a scene/object is needed, offer to connect one or leave a properly proportioned blank surface slot (same corner radius, zero placeholder text) and document the prompt + target filename in the report.
+  - Hero/LCP media must load eagerly with `fetchpriority="high"` and matching intrinsic aspect ratio (`object-cover` or proportional crop — never distort natural image dimensions or invent fake SVG browser/device chrome).
+  - Never invent `src="https://..."` external photo/media URLs from memory or re-use an already-placed photo in a second slot. For prototypes without verified local assets or stock APIs, use a local relative asset path (`./assets/...`), clean typography, data canvas, or a single honest placeholder slot.
 
 ## 9. Motion
 
@@ -103,8 +103,8 @@ Finish each pass across the entire screen before starting the next. Exact starti
 - Remove `transition-all`, bouncy overshoot springs, and `hover:scale` card jumps.
 - Keep purposeful feedback: subtle surface/color transitions on hover (`120–180ms`), slight press scale-down (`0.97–0.98`), subtle menu fade+rise (`160–220ms`), tweened numeric updates.
 - Transition only `color`, `background`, `border`, `opacity`, and `transform` (never `width`, `height`, `top`, `left`, `margin`, or large blurs).
-- Apply your chosen **Motion Signature** in [axes.md](axes.md) (`Zero-Motion Print`, `Mechanical Detent`, `Calm Weighted Ease`, or `Choreographed Narrative` for marketing showcases) and keep durations consistent across the screen. Limit page-load motion on utility/editorial screens to at most one restrained entrance (`6–12px`, `40–60ms` stagger across up to six items).
+- Apply your chosen **Motion Signature** in [axes.md](axes.md) (`Zero-Motion Print`, `Mechanical Detent`, `Calm Weighted Ease`, or `Choreographed Narrative` for marketing showcases), obey `prefers-reduced-motion` and touch-device hover gating (`@media (hover: hover) and (pointer: fine)`), and read [motion-engineering.md](motion-engineering.md) before authoring springs, gestures, or keyframe sequences. Limit page-load motion on utility/editorial screens to at most one restrained entrance (`6–12px`, `40–60ms` stagger across up to six items).
 
 ---
 
-Part of Allcode `ui-design`, adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0. Keep this credit in copies and adaptations.
+Part of Allcode `ui-design`, adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations), and [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.

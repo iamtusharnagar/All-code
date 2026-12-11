@@ -7,24 +7,29 @@ Never pull UI from a fixed list of canned themes. Compose every fresh design or 
 No matter how bold or experimental the chosen style, every screen obeys this baseline:
 
 - **Rhythm & Alignment:** Consistent spacing scale (`4px` base unit), uniform sibling padding/row heights, clean vertical axes for icons/labels/numbers.
-- **Contrast & Legibility:** `>= 4.5:1` foreground contrast on body/action text, readable line lengths, visible keyboard focus rings, zero negative tracking on `<16px` Latin text, strict [rtl.md](rtl.md) and [cjk.md](cjk.md) fidelity.
-- **Honest Content:** Domain-specific copy without AI hype (`supercharge`, `seamless`, `unlock`), exclamation spam, or fake numbers (`[X]`, `$123,456`); consistent numeric formatting with `tabular-nums`.
-- **Zero AI Slop:** Never emit unmotivated purple-blue glow gradients, rainbow bars in one series, glossy floating blobs/robots/brains, or decorative emojis as UI chrome.
-- **Safe Motion:** Transition only `color`, `background`, `border`, `opacity`, and `transform` (never width/height/top/left/margin); no purposeless looping `animate-pulse`/`animate-ping` on static chrome.
+- **Contrast & Legibility:** `>= 4.5:1` foreground contrast on body/action text (`>= 3:1` on large text `>= 18pt` / `14pt bold`, icons, and focus indicators), visible `:focus-visible` rings (reserved via `outline: 2px solid transparent` so focus never shifts layout), zero negative tracking on `<16px` Latin text, explicit `--accent-ink` contrast pairing on accent fills, explicit `color` override on every flipped dark/light section, and strict [rtl.md](rtl.md) and [cjk.md](cjk.md) fidelity.
+- **Honest Content:** Domain-specific copy without AI hype (`supercharge`, `seamless`, `unlock`), exclamation spam, or fake numbers (`[X]`, `$123,456`, `10x faster`, `99.9% uptime`); consistent numeric formatting with `tabular-nums`.
+- **Zero AI Slop:** Never emit unmotivated purple-blue or blue-cyan gradients, default Tailwind indigo (`#6366f1`..`#a855f7`) outside brand tokens, rounded cards with colored left-border stripes, re-drawn fake browser/IDE chrome, rainbow bars in one series, glossy floating blobs/robots/brains, or decorative emojis as UI chrome.
+- **Safe Motion & Interactive States:** Transition only `color`, `background`, `border`, `opacity`, and `transform` (never width/height/top/left/margin); no purposeless looping `animate-pulse`/`animate-ping` on static chrome; high-frequency / keyboard-triggered controls stay instant (`0ms`); honor [accessibility-forms.md](accessibility-forms.md) and [states-responsive.md](states-responsive.md).
 
 ## 2. The Seven Design Axes
 
 Pick **one explicit move on each axis** grounded in the product's **World** and **Character**. Treat [tokens.md](tokens.md) as the default **Quiet Utility** baseline — never as the only legal answer.
 
 ### Axis 1: Layout Composition & Skeleton
+Pick a whole-page structural shape rather than defaulting to `Hero -> 3 feature cards -> CTA -> 4-col footer`:
 - **Full-Bleed Scene + Rising Product:** Environmental scene hero with headline in calm negative space and product preview emerging from bottom edge.
-- **Asymmetric Split:** Text anchored cleanly opposite a dominant (`>= 50%`) product view or object.
-- **Broadsheet Editorial / Margin Rail:** Asymmetric column typography with thin vertical dividers, running meta rail, and strong typographic hierarchy.
+- **Asymmetric Split / Split Studio:** Text anchored cleanly opposite a dominant (`>= 50%`) product view or object, alternating pairing direction down the page.
+- **Broadsheet Editorial / Long Document / Margin Rail:** Asymmetric column typography with thin vertical dividers, running meta/marginalia rail, or continuous memo prose with inline section heads.
 - **Modular Bento Mosaic:** Intentionally varied tile proportions (`2x2`, `2x1`, `1x1`) where each cell earns its size from its content.
-- **Sticky-Showcase Scroll:** Pinned visual/preview column paired with scrolling narrative beats (for storytelling landing pages).
-- **Single-Canvas Utility:** Distraction-free focal workbench where controls dock cleanly around the primary artifact.
-- **Multi-Pane Instrument Cockpit:** Fixed navigation + dense multi-region workspace capped at full desktop proportions (`1440–1600px`), no artificial centered narrowing.
+- **Sticky-Showcase Scroll / Narrative Workflow:** Pinned visual/preview column paired with scrolling narrative beats or sequenced process phases (`1.0 -> 2.0 -> 3.0`).
+- **Stat-Led / Workbench / Component Playground:** Hero anchored by a single decisive metric (`Stat-Led`), framed product walkthrough (`Workbench`), or live interactive code+preview pairs (`Component Playground`).
+- **Manifesto / Marquee Hero / Quote-Led:** Full-viewport typographic declaration or pulled quote with attribution (no 3-feature grid boilerplate).
+- **Catalogue / Index-First / Conversational FAQ:** Uniform SKU/type index, pure link index without hero filler, or Q&A interview accordion structure.
+- **Single-Canvas Utility / Multi-Pane Instrument Cockpit:** Distraction-free focal workbench or fixed navigation + dense multi-region workspace (`1440–1600px`), no artificial centered narrowing.
 - **Window-on-Backdrop:** Explicitly framed application window over a calm environmental surface.
+
+*Chrome Anti-Fingerprint:* Rotate navigation and footer grammar intentionally (floating pill nav, masthead, side-rail, terminal command bar, edge-aligned minimal; colophon, inline strip, statement close, newsletter close) rather than defaulting every site to a full-width 4-link+CTA header and 4-column sitemap footer.
 
 ### Axis 2: Surface & Depth Grammar
 - **Flat Paper + Ink Hairlines:** Zero shadows; hierarchy via crisp `1px` borders (`6–12%` text ink) and subtle tone shifts.
@@ -81,9 +86,10 @@ Pick a voice **and** an intentional headline-to-body ratio (`1.8x` compact utili
    - Do not put *Choreographed Scroll Parallax* inside a *High-Density Instrument Cockpit*.
    - Do not pair *Dramatic 4.5x Display Serif* with *Pill-Shaped Everything* and *`900`-weight body labels*.
    - Do not pair *High-Chroma Color Blocking* with *Multi-Hue Rainbow Charts* — color-blocked surfaces require quiet monochrome/single-ink content inside.
-4. **Forced Option Spread:** When generating multiple design options (e.g., during brainstorming), separate them by **at least 4 of 7 axes** (different layout skeletons, polarity, typography voice, and geometry — never 3 variations of the same layout with different accent colors).
-5. **Template Swap Check:** After choosing your 7-axis move, imagine replacing the brand name and copy with an unrelated SaaS tool. If the layout and styling still feel interchangeable, sharpen at least two axes (`Composition`, `Type Voice`, `Geometry`, or `Centerpiece`) toward the product's real **World**.
+4. **Forced Option Spread & Fingerprint Rotation:** When generating multiple design options (e.g., during brainstorming), separate them by **at least 4 of 7 axes** (different layout skeletons, polarity, typography voice, and geometry — never 3 variations of the same layout with different accent colors). Across consecutive standalone artifacts in the same session, vary macrostructure, nav/footer archetypes, and at least one of polarity, display voice, or accent hue — EXCEPT when building inside an existing project `DESIGN.md` / design system, where consistency with the locked system wins.
+5. **Eyebrow & Sticky-Bleed Discipline:** Section eyebrows/number tags (`01 / ...`) default OFF unless content is genuinely ordinal; **never** place an eyebrow horizontally beside a heading on the same row (vertical stack above the heading only). When a page has a sticky top nav/banner, offset any secondary sticky element by `top: var(--banner-height)` and separate `--z-sticky` below `--z-sticky-nav` so content never bleeds over the navbar.
+6. **Template Swap Check:** After choosing your 7-axis move, imagine replacing the brand name and copy with an unrelated SaaS tool. If the layout and styling still feel interchangeable, sharpen at least two axes (`Composition`, `Type Voice`, `Geometry`, or `Centerpiece`) toward the product's real **World**.
 
 ---
 
-Part of Allcode `ui-design`. Universal craft rules incorporate `heydamir/unslop` (Damir Sokolovsky, CC BY 4.0).
+Part of Allcode `ui-design`. Universal craft rules incorporate `heydamir/unslop` (Damir Sokolovsky, CC BY 4.0) and `nexu-io/open-design` / Hallmark (Apache-2.0 / MIT).

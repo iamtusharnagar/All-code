@@ -1,0 +1,35 @@
+# Accessibility & Form Engineering
+
+Every shipped interface — prototype, product screen, marketing page, or deliverable — must clear WCAG 2.2 AA and sound form ergonomics by default.
+
+## Accessibility Baseline (WCAG 2.2 AA + WAI-ARIA APG)
+
+- **Native semantics first:** Use `<button type="button">`, `<a href>`, `<nav>`, `<main id="main">`, `<header>`, `<label for>`, and `<fieldset><legend>` instead of clickable `<div>`/`<span>` wrappers. Every icon-only control needs `aria-label` or visually hidden text (`sr-only`), and decorative icons get `aria-hidden="true"`.
+- **Contrast & visual independence:** Maintain `>= 4.5:1` contrast for normal text (`< 18pt` / `< 14pt` bold), `>= 3:1` for large text (`>= 18pt`/`24px` or `>= 14pt`/`18.67px` bold), UI icons, borders carrying state, and focus rings. Never communicate status by color alone — pair color with icon, label, shape, or ARIA text. Support `@media (prefers-contrast: more)`.
+- **Keyboard reachability & focus management:**
+  - All interactive controls reachable in DOM reading order via `Tab` / `Shift+Tab` (never positive `tabindex`).
+  - Always expose `:focus-visible` with a high-contrast ring (`>= 2px` outline or dual-contrast box-shadow, offset `2px`). Never write `outline: none` without a clear replacement.
+  - Follow WAI-ARIA Authoring Practices for composites: `Escape` closes modals/popovers/drawers and restores focus to the invoking trigger; `Arrow` keys move within tablists, menubars, radiogroups, and listboxes using roving `tabindex="0"` / `-1`; expose `aria-expanded`, `aria-controls`, `aria-haspopup`, and `aria-selected` accurately.
+  - Multi-section navigation shells include a skip link (`<a href="#main" class="skip-link">Skip to content</a>`) visible on focus.
+- **Touch targets & reduced motion:** Touch controls expose `>= 44×44px` hit targets (`>= 24×24px` hard floor with surrounding clearance); use hit-area padding or `::after` expansion around small icon glyphs instead of inflating icon size. Respect `@media (prefers-reduced-motion: reduce)`.
+- **Landmarks & heading order:** One `<h1>` per page/view (unless separate `<section class="slide">` decks), sequential `h2`/`h3` outline without skipped levels used purely for styling.
+
+## Form Validation & Input Mechanics
+
+- **Persistent visible labels:** Keep `<label for="...">` visible above or beside every input; never replace labels with `placeholder` text alone (placeholders vanish on focus and drop contrast). Set base input font size `>= 16px` (`1rem`) to prevent mobile browser auto-zoom.
+- **Two-stage inline validation (reward early, validate late):**
+  - Do not scold the user mid-keystroke on an untouched field. Validate on `blur` or submit, then clear or re-validate eagerly `oninput` once a field has been marked invalid so success registers immediately.
+  - Keep submit buttons enabled (do not dead-end users behind a disabled button with no explanation); on invalid submit, validate all fields, focus the first invalid field (with `scroll-margin-top` above sticky headers), and announce the error summary.
+- **Programmatic error binding & stability:**
+  - Bind invalid fields with `aria-invalid="true"` and `aria-describedby="<id>-error"`.
+  - Render inline errors inside a stable container (or `role="alert"` / `aria-live="polite"`) so errors do not cause adjacent fields to jump vertically.
+  - Write specific recovery instructions (`"Enter an email address containing @"` rather than `"Invalid input"`).
+- **Browser & paste ergonomics:**
+  - Never block paste, drag-drop, or password manager autofill. Offer a clean password visibility toggle (`aria-pressed`) without breaking `autocomplete`.
+  - Pair proper HTML5 `type` + `inputmode` + `autocomplete` tokens (`email`, `tel`, `url`, `numeric`, `decimal`, `one-time-code`, `current-password`, `new-password`, `postal-code`).
+  - Set numeric metrics and monetary inputs in `tabular-nums`, validate safely on client and server, confirm destructive edits explicitly, and protect unsaved multi-step forms against accidental navigation loss.
+- **Async submit & live status:** Replace ambiguous double-clicks by setting `aria-busy="true"` during submission while holding constant button width (prevent layout shift) and announcing completion/filter updates via `role="status"`.
+
+---
+
+Part of Allcode `ui-design`: accessibility, APG keyboard, and form validation engineering adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.

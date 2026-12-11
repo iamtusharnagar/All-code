@@ -4,7 +4,9 @@ Go through every group and note each sign you find with where it lives. Each lin
 
 ## Surfaces and color
 
-- Purple to blue or violet to pink gradients on backgrounds, cards, buttons or the active nav item → one neutral surface, accent only where it means something
+- Purple to blue, violet to pink, or blue-to-cyan "trust gradients" on backgrounds, headings, cards, buttons or the active nav item → one neutral surface, accent only where it means something
+- Unchosen Tailwind indigo/violet accents (`#6366f1`, `#4f46e5`, `indigo-*`, `violet-*`) or raw hex values hardcoded outside root design tokens → pick a domain-grounded palette, define tokens once at `:root`
+- Surface-flip ink-on-ink (an inverted dark section, toast, or CTA fill inheriting light-mode dark ink or vice versa) → pair every surface flip with its matching contrast foreground (`--accent-ink`, `>= 4.5:1`)
 - Gradient text in headings, numbers or the logo → solid primary text color
 - Colored glows, like `shadow-[0_0_20px_rgba(139,92,246,0.5)]`, `drop-shadow` on emoji or glowing pills → remove, depth from surface steps and hairlines
 - Radial color washes or blurred blobs behind content → remove
@@ -56,6 +58,8 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Charts with rainbow bars, glowing bars, pill shaped bars or uppercase day labels → one or two series, muted grid and mono labels, one highlight color
 - Every chart or stack in several shades of the accent, so nothing leads → neutral steps with the accent only on the one thing that matters
 - Sparklines, tallies or mini bars added to every stat card → the number, its label and its change
+- Left-accent stripe cards (`border-left: 3–4px` paired with rounded corners `> 4px`) → distinct card anatomy, hairline border, or typographic spacing
+- Eyebrow pill or tag stacked above every heading/card title → lead with the heading itself; reserve micro-kickers for genuine structural metadata
 - Equal cards side by side, each with the same chart or layout → one main chart, compact stats, varied widths
 - Logo as a gradient tile with a sparkle and a gradient wordmark → product name as text plus a simple flat mark
 - Logo mark as a glossy orb, a gradient ball or a glowing dot → a flat glyph in one solid color, or the wordmark alone
@@ -69,6 +73,7 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Everything stacked and centered, headline, text, buttons and a picture below → an asymmetric split or text over a large product view, see the Layout pass
 - Three or more buttons, or chips and avatars stacked under the buttons → one primary and at most one secondary action
 - `Trusted by 10,000+ teams`, `Loved by 10,000+`, rows of avatar dots or five stars without a source → ask if it is real, then make it quiet and specific or remove it
+- Cookie-cutter SaaS template fingerprint (`Brand + 4 links + 2 CTAs` header, centered badge+`h1`+2 CTAs hero, 3 equal cards, glowing-border `Popular` pricing tier, 4-column footer) → compose domain-authentic chrome and asymmetric section rhythm ([axes.md](axes.md))
 - Parallax and elements floating on scroll → static layout, motion only with a purpose
 - Feature cards with an emoji, a bold title and a vague line each → fewer features, concrete copy, line icons or none
 
@@ -77,7 +82,9 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Glossy 3D blobs, orbs, liquid chrome shapes or a purple nebula as the hero visual → the product itself or one concrete metaphor for what it does
 - Stock robots, glowing brains, circuit lines or holograms for anything AI → remove, or show what the AI actually produces
 - Text, fake buttons or a fake logo baked into an image → real text in the page, a clean image without text
+- Fake SVG-redrawn UI/browser chrome pretending to be the live app → render real interactive HTML/CSS components or genuine captured screenshots
 - An image that does not blend into the page, with a hard edge and a different black → background matched to the page and a soft mask at the edges
+- Hero or LCP visual with `loading="lazy"` or distorted aspect ratio → load LCP eagerly with `fetchpriority="high"` and honor intrinsic proportions
 - A visual on every section → one visual where it helps, usually only the hero
 
 ## Motion
@@ -119,4 +126,4 @@ These are not slop, but they are what a cleaned up screen falls back to when nob
 
 ---
 
-Part of unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0. Keep this credit in copies and adaptations.
+Part of Allcode `ui-design`: base audit adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); engineering & anti-fingerprint checks adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.
