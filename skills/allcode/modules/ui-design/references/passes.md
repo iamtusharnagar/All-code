@@ -16,8 +16,9 @@ Finish each pass across the entire screen before starting the next. Exact starti
 
 ## 2. Color
 
-- Build from a coherent palette matching your chosen **Polarity & Palette Strategy** in [axes.md](axes.md). In Quiet Utility / Unslop baseline mode, use one world-tinted neutral ramp (`Graphite`, `Warm`, or `Ink` in [tokens.md](tokens.md)) and keep app/dashboard surfaces neutral so content carries color; landing pages and High-Chroma Color Blocking axes may push surfaces further toward the World while keeping `>= 4.5:1` text contrast.
-- Limit text to three roles: primary, secondary, and muted (never ten slightly different tints).
+- Build from a coherent palette matching your chosen **Color Strategy & Polarity** in [axes.md](axes.md) and [surface-modes.md](surface-modes.md). In Operate/Read or Quiet Utility mode, use one world-tinted neutral ramp (`Graphite`, `Warm`, or `Ink` in [tokens.md](tokens.md)) plus a subtle second neutral layer for sidebars/toolbars so content carries color; Persuade/Experience pages may step up to *Committed*, *Full Palette*, or *Drenched* surface fills while keeping `>= 4.5:1` contrast.
+- When deriving custom OKLCH ramps, vary lightness intentionally and **reduce chroma near white and black** instead of holding uniform chroma across extremes. Prefer explicit surface colors over deep chains of semi-transparent alpha overlays that make contrast unpredictable.
+- Limit text to three roles: primary, secondary, and muted (never ten slightly different tints). On colored surfaces, tint secondary text from that surface hue or foreground rather than using washed-out neutral gray.
 - Use one chrome accent sparingly — primary action, active selection, or the single figure that matters.
 - **Moments** from Direction are the intentional exception: inside them, use rich color (multi-series charts, studio-lit objects, world scenes) provided hues remain coherent with the World and each color carries meaning.
 - If the product has a real brand color, make it the accent and keep it off neutral surfaces. Otherwise derive the accent from the World, avoiding unchosen Tailwind indigo (`#6366f1`/`#4f46e5`) or blue-to-cyan trust gradients. Define palette values in `:root` tokens rather than raw component hexes.
@@ -56,14 +57,16 @@ Finish each pass across the entire screen before starting the next. Exact starti
 - Keep a clear, disciplined weight and size scale (`400` and `500`, `600` sparingly for Quiet Utility / Unslop baseline; allow `700–800` display weights ONLY when leading in a High-Impact Display or Editorial Poster axis in Compose Mode, or for CJK readability per [cjk.md](cjk.md)). Never use gradient text.
 - Create hierarchy through size and color rather than heavy font weights.
 - Use sentence case everywhere on UI chrome; convert wide-tracked uppercase labels (`NAVIGATION`, `PAID THIS MONTH`) to sentence case (`Navigation`, `Paid this month`). Where an editorial kicker or display treatment intentionally uses `text-transform: uppercase`, enforce `letter-spacing: 0.06em–0.1em` and `line-height >= 1.0` so cap-tops never collide.
-- Never apply negative letter-spacing to small text (`<16px`); readability comes from adequate size, weight, or slightly positive tracking. Reserve negative tracking (`-0.02em` to `-0.03em`) for large Latin display text (`>=40px`), and keep `0` tracking on CJK per [cjk.md](cjk.md).
+- Never apply negative letter-spacing to small text (`<16px`); readability comes from adequate size, weight, or slightly positive tracking. Reserve negative tracking (`-0.02em` to `-0.04em` floor; never crush past `-0.07em` body / `-0.09em` display) for large Latin display text (`>=40px`), and keep `0` tracking on CJK per [cjk.md](cjk.md). Compensate light ink on dark surfaces with slightly looser leading, a touch more tracking, and one step more weight when needed.
+- Set `text-wrap: balance` on headings/short centered blocks and `text-wrap: pretty` on body copy to avoid single-word stragglers. Break headlines manually only between phrases and check every viewport width; mark paragraphs with EITHER vertical spacing OR first-line indentation (never both). Keep functional UI text `>= 11px` (legal fine print `>= 10px`) and inputs `>= 16px` on mobile to prevent Safari zoom.
+- **Optical button/label trim:** Apply `text-box: trim-both cap alphabetic` to an inner `display: block` `<span>` rather than an `inline-flex` button directly (anonymous flex items ignore trim), and match fallback fonts using `size-adjust`.
 - Set numeric values in `tabular-nums` with one consistent format across a view (never mix `$48,210` with `$124,860.40`).
 - Do not use italics for interface emphasis.
 
 ## 6. Layout
 
-- Follow your committed **Layout Composition & Density** in [axes.md](axes.md) (preserve existing sections and order in Polish/Full Unslop mode; compose a fresh layout skeleton in Compose Mode).
-- Apps and dashboards keep realistic desktop proportions (`240–280px` sidebar when present, fluid content capped at `1440–1600px`, natural scrolling height). Never shrink an app into a narrow centered column unless framing a window-on-backdrop.
+- Follow your committed **Layout Composition & Density** in [axes.md](axes.md) and apply the **squint test** (does blurred hierarchy still expose primary, secondary, and grouped blocks in order before containers or borders are added?). Use proximity before adding card borders; keep `gap` for sibling rhythm and let overlays/dropdowns escape `overflow: hidden` via `<dialog>`, Popover API, `position: fixed`, or portals.
+- Apps and dashboards keep realistic desktop proportions (`240–280px` sidebar when present, fluid content capped at `1440–1600px`, natural scrolling height). Use a fixed `rem` scale with structural responsive shifts (never fluid `clamp()` shrinking sidebar/tool headings). Never shrink an app into a narrow centered column unless framing a window-on-backdrop.
 - For landing heroes, pick the composition that fits the product rather than falling back to the centered stack default: a full-bleed **scene hero**, an **asymmetric split**, a **broadsheet editorial column + rail**, a **modular bento**, or a **sticky-showcase scroll** (reserve simple centered stacks strictly for short text-only heroes without visuals).
 - In split heroes, center text vertically against the visual; shorten overly tall visuals rather than pushing text down. Prefer one solid visual over scattered floating cards.
 - Left-align multi-line headlines; center only 1–2 short lines.
@@ -99,12 +102,12 @@ Finish each pass across the entire screen before starting the next. Exact starti
 
 ## 9. Motion
 
-- Strip purposeless looping animations (`animate-pulse`/`animate-ping` on non-live elements, heading shimmers, breathing glows, floating loops, scroll parallax).
-- Remove `transition-all`, bouncy overshoot springs, and `hover:scale` card jumps.
+- Strip purposeless looping animations (`animate-pulse`/`animate-ping` on non-live elements, heading shimmers, breathing glows, floating loops, decorative blinking cursors, continuous marquees, scroll parallax).
+- Remove `transition-all`, bouncy overshoot springs, and `hover:scale` card jumps. Keep hovered hit areas stationary and move an inner child layer (`.card:hover .card-surface { transform: translateY(-2px); }`) so edge pointers never flicker; for optional hover previews, set `transition-delay` on `:hover` only so exit stays instant.
 - Keep purposeful feedback: subtle surface/color transitions on hover (`120–180ms`), slight press scale-down (`0.97–0.98`), subtle menu fade+rise (`160–220ms`), tweened numeric updates.
-- Transition only `color`, `background`, `border`, `opacity`, and `transform` (never `width`, `height`, `top`, `left`, `margin`, or large blurs).
-- Apply your chosen **Motion Signature** in [axes.md](axes.md) (`Zero-Motion Print`, `Mechanical Detent`, `Calm Weighted Ease`, or `Choreographed Narrative` for marketing showcases), obey `prefers-reduced-motion` and touch-device hover gating (`@media (hover: hover) and (pointer: fine)`), and read [motion-engineering.md](motion-engineering.md) before authoring springs, gestures, or keyframe sequences. Limit page-load motion on utility/editorial screens to at most one restrained entrance (`6–12px`, `40–60ms` stagger across up to six items).
+- Transition only `color`, `background`, `border`, `opacity`, and `transform` (never `width`, `height`, `top`, `left`, `margin`, or large unbounded blurs); keep content visible by default so failed JS never hides text at `opacity: 0`.
+- Apply your chosen **Motion Signature** in [axes.md](axes.md) (`Zero-Motion Print`, `Mechanical Detent`, `Calm Weighted Ease`, or `Choreographed Narrative` for marketing showcases; zero page-load choreography on *Operate* tools), obey `prefers-reduced-motion` with an **intentional reduced alternative** (reduce spatial travel while keeping opacity/color state feedback rather than a `0.01ms` kill-all), gate hover with `@media (hover: hover) and (pointer: fine)`, and read [motion-engineering.md](motion-engineering.md) before authoring springs, gestures, or keyframe sequences. Limit page-load motion on utility/editorial screens to at most one restrained entrance (`6–12px`, `40–60ms` stagger across up to six items).
 
 ---
 
-Part of Allcode `ui-design`, adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations), and [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.
+Part of Allcode `ui-design`, adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations), and [nexu-io/open-design](https://github.com/nexu-io/open-design) & [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.

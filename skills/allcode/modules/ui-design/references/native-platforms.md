@@ -1,0 +1,57 @@
+# Native Platform UI (iOS & Android)
+
+When the target platform is **iOS / iPadOS** (`SwiftUI`, `UIKit`, `React Native`, `Expo`, `Flutter`), **Android** (`Jetpack Compose`, `Views`, `React Native`, `Expo`, `Flutter`), or **Adaptive Cross-Platform**, native OS rules override web CSS defaults. Visitor mode ([surface-modes.md](surface-modes.md)) may express brand through tint, typography accent, motion feel, and content — never by replacing system navigation, gestures, or platform controls with ported web chrome.
+
+---
+
+## 1. iOS / iPadOS (Human Interface Guidelines)
+
+**The iOS Slop Test:** Would a fluent iPhone user trust this app, or pause at off-spec controls? Avoid "ported from a website" tells: reinvented nav bars, blocked back swipes, web-shaped pills everywhere, or hover-only affordances.
+
+- **Safe area & geometry:** Keep interactive controls inside safe-area insets (never under the notch, Dynamic Island, home indicator, or rounded display corners).
+- **System navigation:** Bottom tab bar strictly for `2–5` top-level **sections** (never actions); navigation stack for drill-down hierarchy; sheets for self-contained sub-tasks. Keep top-level screens on **Large Titles** collapsing inline on scroll, and deep detail screens inline.
+- **Edge-swipe back stays alive:** Never disable or overlay the left-edge interactive back-swipe gesture.
+- **Touch targets:** `44×44 pt` minimum for every tappable control with clear separation between adjacent targets.
+- **Typography & Dynamic Type:** Carry UI labels and body in `SF Pro` / `SF Compact` mapped to **Dynamic Type text styles** (`Large Title` down to `Caption`, `17 pt` Body, `11 pt` floor) — never hardcode fixed point sizes that ignore user accessibility scaling. Brand display faces belong in hero/editorial moments only.
+- **Semantic colors & materials:** Use semantic system roles (`label`, `secondaryLabel`, `systemBackground`, `separator`, `tint`) so Dark Mode and Increased Contrast adapt automatically. Use one interactive `tint` color and native system materials behind bars/sheets — never hand-rolled web glassmorphism (`backdrop-filter` clones).
+- **Platform controls & symbols:** Use native switches, segmented controls, steppers, pickers, action sheets, alerts, context menus, swipe actions, and grouped/inset lists for settings. Use **SF Symbols** matched to font weight/scale rather than mixing in web SVG icon packs.
+- **Motion:** Honor system push/sheet/dismiss choreography and **Reduce Motion** (crossfade instead of parallax or large horizontal/vertical slides).
+- **Verification (Simulator / Device):** Never judge native screens in a browser. Capture real device classes (`phone` + `tablet` when targeting iPad) via `xcrun simctl io <udid|booted> screenshot <path>`, test Dark Mode (`xcrun simctl ui <udid|booted> appearance dark`), and verify large Dynamic Type sizes for truncation. State clearly whether evidence came from Simulator or physical hardware.
+
+---
+
+## 2. Android (Material Design 3)
+
+**The Android Slop Test:** Does the screen feel native to Android, or like an iOS/web app wearing Android's skin (iPhone-style bottom bars on tablets, back buttons ignoring System Back, Cupertino switches)?
+
+- **Adaptive navigation via Window Size Classes:** Bottom Navigation bar (`3–5` destinations) on compact width; Navigation Rail or Drawer on medium/expanded widths (tablets, desktop windows, foldables). Never ship a stretched phone bottom bar on a tablet.
+- **Predictive System Back:** Always honor the OS Back button and predictive edge-back gesture; never trap flows or hijack System Back.
+- **Edge-to-edge & window insets:** Handle status bar, navigation bar, display cutout, and IME keyboard insets cleanly so controls or inputs never hide under system bars or the soft keyboard.
+- **Top bar & single FAB:** Use Top App Bar for screen title/context and at most **one Floating Action Button (FAB)** for the single primary screen action (never stack multiple FABs or spend a FAB on secondary settings).
+- **Touch targets:** `48×48 dp` minimum for every touch target with at least `8 dp` clearance between targets.
+- **Typography:** Map all text to the **Material 3 Type Scale** (`Display`, `Headline`, `Title`, `Body`, `Label` in `large`/`medium`/`small`) using **`sp` units** (never fixed `px`/`dp` for text) so system font-scale settings apply smoothly. Default to `Roboto` or theme a brand face systematically across roles.
+- **Material Color Roles & Elevation:** Use semantic roles (`primary`, `onPrimary`, `surface`, `surfaceVariant`, `secondaryContainer`, `outline`, `error`), design Dark Theme explicitly as a first-class scheme (never quick-invert), support **Dynamic Color** (Android 12+) with a static fallback, and convey depth with **tonal surface elevation** rather than arbitrary CSS-style drop shadows.
+- **Components & Motion:** Use Material buttons (`filled`/`tonal`/`outlined`/`text`), switches, chips, bottom sheets, Material dialogs (only for interrupting decisions), and **Snackbars** (actionable transient feedback — prefer over passive toasts). Apply Material motion patterns (container transform, shared-axis, fade-through) and honor **Remove animations** with crossfades/instant cuts.
+- **Verification (Emulator / Device):** Capture shipped device classes via `adb [-s <serial>] exec-out screencap -p > <path>`. Test Dark theme (`adb shell cmd uimode night yes`) and accessibility font scaling (`adb shell settings put system font_scale 1.3` — save prior values first and restore afterward).
+
+---
+
+## 3. Cross-Platform Adaptation & Native Audit Matrix
+
+| Concept | iOS (HIG) | Android (Material 3) |
+|---|---|---|
+| Top-level sections | Bottom Tab Bar -> iPad Sidebar | Nav Bar -> Rail / Drawer (Window Size Class) |
+| Back navigation | Edge-swipe back + leading chevron | Predictive System Back gesture + bar back |
+| Controls | Switch, Segmented Control, System Picker | Material Switch, Segmented Button / Chips, Pickers |
+| Transient / Action prompts | Action Sheet, Sheet, Alert | Bottom Sheet, Snackbar, Material Dialog |
+| Icons & Type | SF Symbols, SF Pro, Dynamic Type (`pt` text styles) | Material Symbols, Roboto, `sp` roles |
+| Color & Depth | Semantic system colors + Materials | Material Color Roles + Tonal Elevation |
+| Motion | Push slide, Sheet rise, Reduce Motion crossfade | Container transform, Shared-axis, Fade-through |
+
+- **Phone -> Tablet / Foldable / Multitasking:** Restructure with split views / master-detail lists, multi-column grids, and popovers instead of stretching single-column phone layouts. Drive layout strictly from **size classes / window size classes** (never device-model checks or orientation locks) so Split View, multi-window, and unfolded foldables work naturally.
+- **Web -> Native:** Reconform, never reflow. Replace HTML nav/buttons/hover tooltips with native navigation, touch-first controls, safe areas, and `Dynamic Type` / `sp`.
+- **Native 5-Dimension Audit:** Score from source + device captures across **(1) Accessibility** (`VoiceOver`/`TalkBack` labels, reading order, `Dynamic Type`/`sp`, `44pt`/`48dp` targets, Reduce Motion), **(2) Performance** (`FlatList`/`LazyColumn` list virtualization, launch work, memoized renders/recompositions, image caching/resizing), **(3) Appearance & Theming** (no raw hexes bypassing semantic roles, both light/dark tested), **(4) Platform Conformance** (intact back gestures, safe-area/IME insets, native controls/icons), and **(5) Adaptivity** (size-class layouts, landscape, split-screen, foldable hinge).
+
+---
+
+Part of Allcode `ui-design`. Adapted from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) ([Apache-2.0](../../../../licenses/impeccable-APACHE-2.0.txt)), whose iOS/Android platform rules were distilled from `ehmo/platform-design-skills` (MIT).

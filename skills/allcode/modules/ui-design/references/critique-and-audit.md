@@ -12,7 +12,30 @@ Inspect rendered views across desktop (`1440px`), tablet (`768px`), and mobile (
 | **2. Visual Director / Craft & Slop** | Audit against [signs.md](signs.md) and the 7-Axis Blueprint ([axes.md](axes.md)). Flag AI-default indigo/trust gradients, left-accent rounded cards, raw hex sprawl, unmotivated shadows, headline/typography collisions, and cookie-cutter section cadence. |
 | **3. Accessibility & Form Auditor** | Audit against [accessibility-forms.md](accessibility-forms.md). Check `>= 4.5:1` / `>= 3:1` contrast (including every inverted surface/CTA `--accent-ink`), visible `<label>`s, `:focus-visible` rings, `44×44px` touch targets, `Escape`/keyboard traversal, and non-blocking inline form validation. |
 | **4. States, Responsive & Motion Critic** | Audit against [states-responsive.md](states-responsive.md) and [motion-engineering.md](motion-engineering.md). Verify all 8 states (`default`, pointer-gated `hover`, `active`, `focus-visible`, `disabled`, `loading`, `empty`, `error`), `overflow-x: clip` zero horizontal overflow, `minmax(0, 1fr)` grid blowouts, and compositor-only motion honoring `prefers-reduced-motion`. |
-| **5. Copy & Asset Integrity** | Flag invented statistics, placeholder `"Feature One"` / lorem text, exclamation hype, trailing label periods, external hotspot image CDNs likely to 404, distorted aspect ratios, or `loading="lazy"` on hero LCP images. |
+| **5. Copy & Asset Integrity** | Flag invented statistics, placeholder `"Feature One"` / lorem text, exclamation hype, `"X theater"` / aphoristic cadence spam, repeated identical labels inside one card, external hotspot image CDNs likely to 404, broken/empty `<img>` tags, or `loading="lazy"` on hero LCP images. |
+
+## Cognitive Load, Nielsen Heuristics & Persona Stress Tests
+
+When performing a deep UX critique (especially on web apps, flows, onboarding, or dense workflows), pair the Five Lenses with structured evaluation:
+
+- **Cognitive Load & Working Memory (`<= 4` rule):** Reduce **Extraneous Load** ruthlessly (confusing nav, jargon barriers, competing walls of options, memory bridges requiring recall from prior steps, inconsistent patterns, forced multi-tasking, context switches). Check 8 load criteria: single focus, chunking (`<= 4` items/group), proximity grouping, visual hierarchy, one decision at a time, minimal choices (`<= 4` visible options at any decision point; `5–7` warn, `8+` fail), zero memory bridge, and progressive disclosure. (`0–1` fails = low load, `2–3` = moderate, `4+` = critical.)
+- **Nielsen 10 Heuristics (`0–4` per heuristic, `/40` total; mark inapplicable items `n/a` on *Persuade*/*Experience* and renormalize percentage):** (1) Visibility of system status, (2) Match system & real world, (3) User control & freedom (undo/cancel/Esc), (4) Consistency & standards, (5) Error prevention, (6) Recognition rather than recall, (7) Flexibility & efficiency, (8) Aesthetic & minimalist design, (9) Error diagnosis & recovery, (10) Help & documentation. Bands: `90%+` Excellent, `70–89%` Good, `50–69%` Acceptable, `30–49%` Poor, `<30%` Critical.
+- **Diagnostic Personas (pick 2–3 relevant to the surface and walk the primary flow):**
+  - *Alex (Impatient Power User):* Looks for keyboard shortcuts, Esc dismiss, skip-onboarding, batch flows (`<60s` core task).
+  - *Jordan (Confused First-Timer):* Needs obvious first action in `5s`, text-labeled icons, plain language without jargon, clear undo/back.
+  - *Sam (Accessibility-Dependent):* Keyboard-only `Tab` traversal, `:focus-visible`, screen-reader labels/live regions, `>= 4.5:1` contrast, `200%` zoom, non-color status cues.
+  - *Riley (Deliberate Stress Tester):* Probes `0`/`1000` items, `100+` char strings, emoji/RTL, mid-flow refresh, non-destructive errors.
+  - *Casey (Distracted Mobile User):* Thumb-zone primary actions, `44×44` targets, preserved state across interruptions, `autofill`/`inputmode` shortcuts.
+
+## Code-Level Technical Audit (`0–4` per dimension, `/20` total)
+
+Score code quality separately from visual taste across 5 measurable dimensions:
+1. **Accessibility (`0–4`):** WCAG contrast (`>= 4.5:1` / `>= 3:1`), `prefers-reduced-motion` non-destructive state preservation, ARIA/semantic HTML, keyboard focus, form labels.
+2. **Performance (`0–4`):** Zero layout thrashing, GPU-composited animations, bounded `will-change`/blur/filter layers, lazy below-fold media, bundle/memoization hygiene.
+3. **Theming (`0–4`):** Tokenized palette (`:root`), first-class light/dark composition (never mechanical invert), zero raw hex sprawl.
+4. **Responsive & Touch (`0–4`):** Zero horizontal overflow (`overflow-x: clip`), WCAG 2.5.8 `24px` spacing circle / `44px` touch targets, intact touch drag/cancel handlers (`touch-action`), RTL logical properties scoped strictly to `dir="rtl"` without breaking `left: 50%; translateX(-50%)`.
+5. **Implementation Integrity (`0–4`):** `lint-ui.mjs` clean + zero systemic drift from `DESIGN.md` or product truth.
+*(For native iOS/Android audits, use the 5 native dimensions in [native-platforms.md](native-platforms.md). On desktop webview apps like Electron/WebView2, audit via CDP with window visible on screen so computed contrast reads accurately.)*
 
 ### Automated Pre-Check
 Run `lint-ui.mjs` by its absolute path before or alongside visual inspection:
@@ -45,4 +68,4 @@ When verifying a recreation against a live URL, Figma spec, or reference screens
 
 ---
 
-Part of Allcode `ui-design`: multi-lens critique, severity classification, and clone-audit workflow adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.
+Part of Allcode `ui-design`: multi-lens critique, severity classification, cognitive-load/Nielsen/persona rubrics, 5-dimension technical audit, and clone-audit workflow adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.

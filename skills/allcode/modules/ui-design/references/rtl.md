@@ -6,8 +6,8 @@ Most RTL slop is not decoration. It is a left to right screen with the words swa
 
 ## Direction
 
-- The root carries `dir="rtl"` and the right `lang`, like `<html lang="ar" dir="rtl">`. Without them the browser aligns text left, picks the wrong fallback fonts and breaks punctuation at the ends of lines. For embedded opposite-direction subtrees, set both `dir` and `lang` (`<section dir="ltr" lang="en">`). For user-generated text of unknown direction, set `dir="auto"`.
-- Use logical properties everywhere, so the layout flips by itself: `margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `text-align: start`, `border-start-start-radius`. In Tailwind v4.2+, use `ms-*`, `me-*`, `ps-*`, `pe-*`, `mbs-*`, `mbe-*`, `pbs-*`, `pbe-*`, `inset-s-*`, `inset-e-*` (note: `start-*`/`end-*` were deprecated in v4.2 in favor of `inset-s-*`/`inset-e-*`), `text-start`, and `rounded-s-*`. A hard `left` or `right`, `ml-*`, `mr-*` or `text-left` is a bug waiting for the other direction.
+- The root carries `dir="rtl"` and the right `lang`, like `<html lang="ar" dir="rtl">`. Without them the browser aligns text left, picks the wrong fallback fonts and breaks punctuation at the ends of lines. (`lang` alone does NOT set browser direction — browsers read `dir`, so treat an RTL-script `lang` like `ar`/`fa`/`ur`/`he` without `dir` as a bug.) For embedded opposite-direction subtrees, set both `dir` and `lang` (`<section dir="ltr" lang="en">`). For user-generated text of unknown direction, set `dir="auto"`.
+- Use logical properties everywhere, so the layout flips by itself: `margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `text-align: start`, `border-start-start-radius`. In Tailwind v4.2+, use `ms-*`, `me-*`, `ps-*`, `pe-*`, `mbs-*`, `mbe-*`, `pbs-*`, `pbe-*`, `inset-s-*`, `inset-e-*` (note: `start-*`/`end-*` were deprecated in v4.2 in favor of `inset-s-*`/`inset-e-*`), `text-start`, and `rounded-s-*`. A hard `left` or `right`, `ml-*`, `mr-*` or `text-left` is a bug waiting for the other direction — EXCEPT direction-agnostic centering like `left: 50%; transform: translateX(-50%)` (changing `left` to `inset-inline-start` there breaks centering because `translateX` stays physical). Whenever using a `[dir="rtl"]` override (e.g. `[dir="rtl"] .x { margin-right: 1rem }`), clear the conflicting base property (`margin-left: 0`) so both do not apply at once.
 - The whole screen mirrors. The sidebar moves to the right, the logo sits at the top right, the primary action of a pair comes first from the right, and a back arrow points right.
 - Progress bars, sliders and steppers fill from the right.
 - Do not flip with `transform: scaleX(-1)` on whole containers. It mirrors the text inside too.
@@ -39,7 +39,8 @@ Most RTL slop is not decoration. It is a left to right screen with the words swa
 ## Numbers
 
 - Choose Western digits (0 to 9) or Arabic-Indic digits (٠ to ٩) for the whole screen and never mix them. Western digits are common in North Africa and in technical products. Arabic-Indic digits suit the Gulf, Egypt and anything traditional or religious. Persian uses its own forms (۰ to ۹).
-- Format with `Intl.NumberFormat("ar-EG")`, `"ar-SA"` or `"ar"` with `numberingSystem: "latn"`, instead of building strings by hand.
+- Format with `Intl.NumberFormat("ar-EG")`, `"ar-SA"`, `"fa-IR"`, or `"ar"` with `numberingSystem: "latn"`, instead of building strings by hand, and format local calendars explicitly when needed (`new Intl.DateTimeFormat("fa-IR")` for Solar Hijri/Jalali; `"ar-SA-u-ca-islamic"` for Islamic Hijri).
+- **Arabic-script text handling (Arabic, Persian, Urdu, Pashto, Kurdish):** Preserve Zero-Width Non-Joiner (`U+200C`) in inputs/sanitizers (Persian/Kurdish compound words depend on it — stripping it corrupts meaning), and fold Yeh (`ی` `U+06CC` vs `ي` `U+064A`) and Kaf (`ک` `U+06A9` vs `ك` `U+0643`) equivalents during search/validation while keeping original storage intact.
 - Numbers still use `tabular-nums`, and figures in a column align to the end of the column, which is the left edge in RTL.
 
 ## Type
@@ -119,4 +120,4 @@ The direction, icon, mixed text and number rules above hold for Hebrew. Type, pu
 
 ---
 
-Part of Allcode `ui-design`, adapted from `heydamir/unslop` (Damir Sokolovsky, CC BY 4.0) with Tailwind v4.2, UAX #9, and native mobile RTL additions from `nexu-io/open-design` (Apache-2.0).
+Part of Allcode `ui-design`, adapted from `heydamir/unslop` (Damir Sokolovsky, CC BY 4.0) with Tailwind v4.2, UAX #9, native mobile RTL, and Arabic-script ZWNJ/Yeh-Kaf/calendar additions from `nexu-io/open-design` and `pbakaus/impeccable` (Apache-2.0).

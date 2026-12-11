@@ -11,7 +11,7 @@ Every shipped interface — prototype, product screen, marketing page, or delive
   - Always expose `:focus-visible` with a high-contrast ring (`>= 2px` outline or dual-contrast box-shadow, offset `2px`). Never write `outline: none` without a clear replacement.
   - Follow WAI-ARIA Authoring Practices for composites: `Escape` closes modals/popovers/drawers and restores focus to the invoking trigger; `Arrow` keys move within tablists, menubars, radiogroups, and listboxes using roving `tabindex="0"` / `-1`; expose `aria-expanded`, `aria-controls`, `aria-haspopup`, and `aria-selected` accurately.
   - Multi-section navigation shells include a skip link (`<a href="#main" class="skip-link">Skip to content</a>`) visible on focus.
-- **Touch targets & reduced motion:** Touch controls expose `>= 44×44px` hit targets (`>= 24×24px` hard floor with surrounding clearance); use hit-area padding or `::after` expansion around small icon glyphs instead of inflating icon size. Respect `@media (prefers-reduced-motion: reduce)`.
+- **Touch targets & reduced motion:** Touch controls expose `>= 44×44px` hit targets (`>= 24×24px` WCAG 2.5.8 floor, passing spacing only when a `24px` circle centered on the target overlaps no other target or undersized circle); use hit-area padding or `::after` expansion around small icon glyphs instead of inflating icon size. Under `@media (prefers-reduced-motion: reduce)`, keep an **intentional alternative** that preserves state changes, focus feedback, and hierarchy (e.g., fast opacity/color transitions) — never apply a global `transition-duration: 0.01ms !important` kill that erases meaningful feedback.
 - **Landmarks & heading order:** One `<h1>` per page/view (unless separate `<section class="slide">` decks), sequential `h2`/`h3` outline without skipped levels used purely for styling.
 
 ## Form Validation & Input Mechanics
@@ -32,4 +32,4 @@ Every shipped interface — prototype, product screen, marketing page, or delive
 
 ---
 
-Part of Allcode `ui-design`: accessibility, APG keyboard, and form validation engineering adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.
+Part of Allcode `ui-design`: accessibility, APG keyboard, and form validation engineering adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.

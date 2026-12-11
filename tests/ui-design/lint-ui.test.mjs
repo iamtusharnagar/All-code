@@ -136,6 +136,42 @@ test("catches responsive hazards, outline suppression without focus-visible, emo
   assert.ok(deckIds.includes("slide-rhythm"));
 });
 
+test("catches impeccable-derived gradient text, broken images, dark glow, organic clips, undersized text, marquee, justify, stripes, and buzzwords", () => {
+  const html = `<style>
+    .title { -webkit-background-clip: text; color: transparent; }
+    .glow { box-shadow: 0 0 24px rgba(139, 92, 246, 0.55); }
+    .blob { clip-path: polygon(10% 0%, 30% 15%, 60% 5%, 85% 20%, 95% 50%, 80% 85%, 45% 95%, 10% 80%); }
+    .tiny { font-size: 9px; text-align: justify; }
+    .bg { background: repeating-linear-gradient(45deg, #222, #222 4px, #111 4px, #111 8px); }
+    .ok-shadow { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); }
+  </style>
+  <img alt="missing src" />
+  <marquee>Breaking news</marquee>
+  <p>Supercharge productivity without security theater.</p>`;
+
+  const found = ids(lintUi(html));
+  for (const id of [
+    "gradient-text",
+    "broken-image",
+    "dark-glow",
+    "organic-clip-path",
+    "undersized-ui-text",
+    "marquee",
+    "justified-text",
+    "repeating-stripes",
+    "ai-slop-copy",
+  ]) {
+    assert.ok(found.includes(id), `expected finding ${id}, got: ${found.join(", ")}`);
+  }
+
+  const okCases = `<style>
+    .card { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); }
+    .sr-only { font-size: 1px; }
+    .progress-bar { background: repeating-linear-gradient(45deg, #333 0 8px, #444 8px 16px); }
+  </style><img src="./assets/hero.webp" alt="Product" />`;
+  assert.deepEqual(lintUi(okCases), []);
+});
+
 test("CLI runs --json and respects --fail-on exit codes", () => {
   const dir = join(tmpdir(), `allcode-lint-ui-${process.pid}-${Date.now()}`);
   mkdirSync(dir, { recursive: true });

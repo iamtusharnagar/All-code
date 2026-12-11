@@ -4,7 +4,7 @@
  * Usage:
  *   node lint-ui.mjs <file-or-dir>... [--fail-on P0|P1|P2] [--json]
  *
- * Adapted from nexu-io/open-design (Apache-2.0).
+ * Adapted from nexu-io/open-design and pbakaus/impeccable (Apache-2.0).
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -53,6 +53,12 @@ const FILLER_PATTERNS = [
   /\bdolor\s+sit\s+amet\b/i,
   /\bplaceholder\s+text\b/i,
   /\bsample\s+content\b/i,
+];
+
+const AI_SLOP_COPY_PATTERNS = [
+  /\b(supercharge|world-class|enterprise-grade|cutting-edge|next-generation|revolutionize|game-changing)\b/i,
+  /\b(?:security|innovation|compliance|quality|design|ai|productivity)\s+theater\b/i,
+  /\bnot\s+(?:a|an|just)\s+[a-z]{2,20}\.\s+(?:a|an)\s+[a-z]{2,20}\./i,
 ];
 
 const GLOBAL_THEME_ATTRIBUTES = new Set([
@@ -227,6 +233,56 @@ export function lintUi(rawSource, options = {}) {
       fix: "Scroll the local scroller container explicitly with container.scrollTo({ left, top, behavior: 'smooth' }).",
       snippet: "scrollIntoView(",
     });
+  }
+
+  // P0: gradient text (background-clip: text / bg-clip-text)
+  if (
+    /(?:-webkit-)?background-clip\s*:\s*text\b/i.test(normalizedSource) ||
+    /\bbg-clip-text\b/.test(bodyHtml)
+  ) {
+    out.push({
+      severity: "P0",
+      id: "gradient-text",
+      message: "Gradient text clipping detected (background-clip: text / bg-clip-text).",
+      fix: "Use solid primary or accent text color with clear weight and size hierarchy.",
+      snippet: "background-clip: text",
+    });
+  }
+
+  // P0: broken or empty <img> tags
+  if (bodyHtml) {
+    for (const imgMatch of bodyHtml.matchAll(/<img\b([^>]*)>/gi)) {
+      const attrs = imgMatch[1] ?? "";
+      const hasSrcset = /\bsrcset\s*=/i.test(attrs);
+      const srcAttr = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|(\{[^}]*\}))/i.exec(attrs);
+      const srcVal = srcAttr ? (srcAttr[1] ?? srcAttr[2] ?? srcAttr[3] ?? "").trim() : null;
+      if (!hasSrcset && (srcVal === null || srcVal === "" || srcVal === "#")) {
+        out.push({
+          severity: "P0",
+          id: "broken-image",
+          message: "Image tag has a missing, empty, or `#` src attribute.",
+          fix: "Provide a valid local/verified image asset or remove the <img> element.",
+          snippet: clip(imgMatch[0]),
+        });
+        break;
+      }
+    }
+  }
+
+  // P0: zero-offset colored glow halo in box-shadow
+  for (const rule of iterInnermostCssRules(normalizedSource)) {
+    const decls = parseDeclarations(rule.body);
+    const bs = findLastDecl(decls, "box-shadow");
+    if (bs && hasColoredZeroOffsetGlow(bs.value)) {
+      out.push({
+        severity: "P0",
+        id: "dark-glow",
+        message: `Selector \`${rule.selector.slice(0, 60)}\` uses a zero-offset chromatic glow shadow.`,
+        fix: "Use neutral elevation shadows or crisp hairline borders instead of neon halos.",
+        snippet: clip(`${rule.selector} { box-shadow: ${bs.value} }`),
+      });
+      break;
+    }
   }
 
   // P0: overflow-x: hidden on html/body breaks position: sticky
@@ -482,6 +538,105 @@ export function lintUi(rawSource, options = {}) {
     }
   }
 
+  // P1: AI marketing buzzwords / theater framing / aphoristic cadence
+  if (bodyHtml) {
+    const visibleText = bodyHtml.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, " ");
+    for (const re of AI_SLOP_COPY_PATTERNS) {
+      const m = re.exec(visibleText);
+      if (m) {
+        out.push({
+          severity: "P1",
+          id: "ai-slop-copy",
+          message: `Generic AI buzzword or cliché cadence detected: "${m[0].trim()}".`,
+          fix: "Replace with plain, product-specific language naming real user outcomes.",
+          snippet: clip(m[0]),
+        });
+        break;
+      }
+    }
+  }
+
+  // P1: organic contours approximated via multi-vertex clip-path polygon/path
+  for (const rule of iterInnermostCssRules(combinedCss)) {
+    const decls = parseDeclarations(rule.body);
+    const cp = findLastDecl(decls, "clip-path");
+    if (!cp) continue;
+    const isPath = /\bpath\s*\(/i.test(cp.value);
+    const poly = /\bpolygon\s*\(([^)]+)\)/i.exec(cp.value);
+    const vertexCount = poly ? poly[1].split(",").filter((s) => s.trim().length > 0).length : 0;
+    if (isPath || vertexCount >= 8) {
+      out.push({
+        severity: "P1",
+        id: "organic-clip-path",
+        message: `Selector \`${rule.selector.slice(0, 60)}\` approximates an organic contour with CSS clip-path.`,
+        fix: "Ship a cut-out raster / alpha matte for organic shapes; keep clip-path for simple geometry.",
+        snippet: clip(`${rule.selector} { clip-path: ${cp.value} }`),
+      });
+      break;
+    }
+  }
+
+  // P1: undersized functional UI text (< 11px)
+  for (const rule of iterInnermostCssRules(combinedCss)) {
+    if (/\b(?:sr-only|visually-hidden|sup|sub)\b/i.test(rule.selector)) continue;
+    const decls = parseDeclarations(rule.body);
+    const fs = findLastDecl(decls, "font-size");
+    if (!fs) continue;
+    const m = /^(\d*\.?\d+)\s*(px|rem)\b/i.exec(fs.value.trim());
+    if (!m) continue;
+    const px = m[2].toLowerCase() === "rem" ? parseFloat(m[1]) * ROOT_FONT_PX : parseFloat(m[1]);
+    if (px > 0 && px < 11) {
+      out.push({
+        severity: "P1",
+        id: "undersized-ui-text",
+        message: `Selector \`${rule.selector.slice(0, 60)}\` sets font-size ${fs.value} (< 11px floor).`,
+        fix: "Raise functional UI text to >= 11px (body 14–16px; non-interactive legal fine print >= 10px).",
+        snippet: clip(`${rule.selector} { font-size: ${fs.value} }`),
+      });
+      break;
+    }
+  }
+
+  // P1: auto-scrolling marquees & justified body copy
+  if ((bodyHtml && /<marquee\b/i.test(bodyHtml)) || /\banimation(?:-name)?\s*:\s*[^;]*\bmarquee\b/i.test(combinedCss)) {
+    out.push({
+      severity: "P1",
+      id: "marquee",
+      message: "Continuous auto-scrolling marquee detected.",
+      fix: "Let users read and scan at their own pace with static or manually scrollable layout.",
+      snippet: "marquee",
+    });
+  }
+  for (const rule of iterInnermostCssRules(combinedCss)) {
+    const decls = parseDeclarations(rule.body);
+    const ta = findLastDecl(decls, "text-align");
+    if (ta && /^justify\b/i.test(ta.value)) {
+      out.push({
+        severity: "P1",
+        id: "justified-text",
+        message: `Selector \`${rule.selector.slice(0, 60)}\` uses text-align: justify (causes word-space rivers).`,
+        fix: "Use text-align: start / left unless typesetting wide hyphenated print blocks.",
+        snippet: clip(`${rule.selector} { text-align: ${ta.value} }`),
+      });
+      break;
+    }
+  }
+
+  // P2: decorative repeating-gradient stripes on non-chart/progress containers
+  for (const rule of iterInnermostCssRules(combinedCss)) {
+    if (/\b(?:progress|meter|chart-bar|legend|swatch)\b/i.test(rule.selector)) continue;
+    if (/repeating-(?:linear|radial|conic)-gradient\s*\(/i.test(rule.body)) {
+      out.push({
+        severity: "P2",
+        id: "repeating-stripes",
+        message: `Selector \`${rule.selector.slice(0, 60)}\` uses repeating gradient stripes as surface decoration.`,
+        fix: "Use a plain surface token or deliberate product structure instead of CSS stripe filler.",
+        snippet: clip(`${rule.selector} { ${rule.body.trim()} }`),
+      });
+      break;
+    }
+  }
+
   return out;
 }
 
@@ -503,10 +658,31 @@ function findGradientContaining(source, predicate) {
 
 function normalizeRgbFunctions(text) {
   return text.replace(
-    /\brgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*[\d.]+\s*)?\)/gi,
-    (_m, r, g, b) =>
-      `#${[r, g, b].map((n) => Math.max(0, Math.min(255, Number(n))).toString(16).padStart(2, "0")).join("")}`,
+    /\brgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([\d.]+)\s*)?\)/gi,
+    (full, r, g, b, a) => {
+      if (a !== undefined && parseFloat(a) <= 0.15) return full;
+      return `#${[r, g, b].map((n) => Math.max(0, Math.min(255, Number(n))).toString(16).padStart(2, "0")).join("")}`;
+    },
   );
+}
+
+function hasColoredZeroOffsetGlow(shadowValue) {
+  if (!shadowValue || /^(?:none|inherit|initial|unset)$/i.test(shadowValue.trim())) return false;
+  for (const layer of shadowValue.split(",")) {
+    const t = layer.trim();
+    if (!t || /\binset\b/i.test(t)) continue;
+    const lengths = [...t.matchAll(/(?:^|\s)(-?\d*\.?\d+)(?:px|rem|em)?(?=\s|$)/gi)].map((m) => parseFloat(m[1]));
+    if (lengths.length < 3 || lengths[0] !== 0 || lengths[1] !== 0 || lengths[2] < 6) continue;
+    const hexMatch = /#([0-9a-fA-F]{6})\b/.exec(t);
+    if (hexMatch) {
+      const hex = hexMatch[1];
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      if (Math.max(r, g, b) - Math.min(r, g, b) >= 40) return true;
+    }
+  }
+  return false;
 }
 
 function detectBlueCyanTrustGradient(source) {

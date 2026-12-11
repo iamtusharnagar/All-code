@@ -65,3 +65,30 @@ Bundled MIT notices retained from upstream `nexu-io/open-design` sources:
 - Copyright (c) 2026 Hallmark contributors (anti-fingerprint, 8-state, responsive rules)
 - Copyright (c) 2026 Emil Kowalski (`emilkowalski/skills` animation engineering)
 - Copyright (c) 2026 Matthew Blode (`mblode/agent-skills` animation reference)
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 & Bundled MIT Credits — `pbakaus/impeccable`):
+
+`skills/allcode/modules/ui-design/` (including `surface-modes.md`,
+`native-platforms.md`, `refinement-tactics.md`, cognitive-load/Nielsen/persona
+critique rubrics, 5-dimension technical audit, UX copy & onboarding playbooks,
+`DESIGN.md` spec & 3+ extraction rule, OKLCH chroma-at-extremes guidance,
+hover-target stability, optical trim, RTL ZWNJ/Yeh-Kaf rules, and extended
+checks in `lint-ui.mjs`) and `tests/ui-design/lint-ui.test.mjs` contain material
+adapted from `pbakaus/impeccable` (https://github.com/pbakaus/impeccable),
+Copyright 2025 Paul Bakaus, licensed under the Apache License, Version 2.0. Full
+text of the Apache License, Version 2.0 is provided at
+`licenses/impeccable-APACHE-2.0.txt`.
+
+Modifications made in Allcode:
+- Distilled surface visitor modes, native iOS/Android platform guides, craft
+  interventions (`bolder`, `quieter`, `distill`, `clarify`, `onboard`, `delight`,
+  `overdrive`), Nielsen/persona critique rubrics, and `DESIGN.md` conventions into
+  modular `ui-design` reference files compatible with single-command `/allcode`.
+- Adapted zero-dependency HTML/CSS antipattern checks into `lint-ui.mjs` without
+  external Rust/WASM binaries or telemetry dependencies.
+
+Bundled MIT notice retained from upstream `pbakaus/impeccable` `NOTICE.md`:
+- `ehmo/platform-design-skills` (https://github.com/ehmo/platform-design-skills) —
+  Apple Human Interface Guidelines and Material Design 3 rules (`native-platforms.md`).

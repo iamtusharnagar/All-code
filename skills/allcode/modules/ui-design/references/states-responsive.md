@@ -20,19 +20,25 @@ Every UI screen must implement all eight runtime states explicitly and enforce o
 ## Responsive & Overflow Hard Floors
 
 1. **Horizontal overflow lock (`overflow-x: clip`):** Set `overflow-x: clip` (NEVER `overflow-x: hidden`) on root containers when preventing horizontal bleed — `overflow-x: hidden` breaks `position: sticky` in CSS! Never write raw `width: 100vw` without scrollbar-gutter compensation (`width: 100%` or `100dvw`).
-2. **Grid & flex blowout prevention:** Always define flexible grid tracks with `minmax(0, 1fr)` (not bare `1fr`), set `min-width: 0` on grid/flex children carrying variable content, and apply `overflow-wrap: anywhere` on dynamic links, paths, code spans, or user handles.
-3. **Line-height box floor (`min-height: 1lh`):** Never lock single-line labels, badges, inputs, or compact cards to a tight pixel `height`; use `min-height: 1lh` plus padding so multi-line wraps, script fallbacks, and user font-size scaling never clip descenders or overflow.
-4. **Sticky layering & anchor offsets:** Define `--banner-height`, `--z-sticky-nav`, `--z-banner`, `--z-popover`, and `--z-modal` cleanly ([tokens.md](tokens.md)). Set `scroll-padding-top` on `html` above sticky headers; collapse stacked mobile banners/headers so fixed chrome never steals more than ~15–18% of `375px` viewport height.
+2. **Grid & flex blowout prevention:** Always define flexible grid tracks with `minmax(0, 1fr)` (not bare `1fr`), set `min-width: 0` and `min-height: 0` on grid/flex children carrying variable content, and apply `overflow-wrap: anywhere` on dynamic links, paths, code spans, or user handles.
+3. **Line-height box floor (`min-height: 1lh`):** Never lock single-line labels, badges, inputs, or compact cards to a tight pixel `height`; use `min-height: 1lh` plus padding so multi-line wraps, script fallbacks, 30–40% localization expansion (e.g., German), and user font-size scaling never clip descenders or overflow.
+4. **Sticky layering & overlay containment:** Define `--banner-height`, `--z-sticky-nav`, `--z-banner`, `--z-popover`, and `--z-modal` cleanly ([tokens.md](tokens.md)). Set `scroll-padding-top` on `html` above sticky headers; collapse stacked mobile banners/headers so fixed chrome never steals more than ~15–18% of `375px` viewport height. Never clip positioned dropdowns/popovers inside `overflow: hidden`/`auto` ancestors — use `<dialog>`, Popover API, `position: fixed`, or portals. Ensure cards inside horizontal scrollers keep symmetric edge padding rather than sitting flush against the scroller clip edge.
 5. **Intrinsic media sizing:** Give images/video containers explicit `aspect-ratio` (or `width` & `height` attributes) with `max-width: 100%; height: auto; object-fit: cover;` so layout settles cleanly before decode. Load hero/LCP assets eagerly with `fetchpriority="high"`; lazy-load below-fold media.
 6. **Table & dense panel adaptation:** At narrow viewports (`<= 768px`), keep primary actions pinned cleanly, collapse secondary nav links into a single accessible drawer/menu button (`>= 44×44px`), and either stack dense comparison rows into keyed cards or contain wide tables in a `overflow-x: auto` container with clear scroll affordance.
+
+## Interrupted Touch Gestures & Production Hardening
+
+- **Touch gesture integrity:** Custom sliders, drag surfaces, and horizontal strips MUST handle `pointercancel`, `lostpointercapture`, window `blur`, and multi-finger collisions cleanly — keeping the first pointer active or resetting drag state without getting stuck, and setting `touch-action` so scrolling perpendicular to the control scrolls the page instead of swallowing touch scroll. Verify primary drag and scroll-across behavior with real touch synthesis (not resized screenshots alone, noting whether verified via emulated viewport, Chromium/WebKit touch synthesis, or hardware).
+- **Resilience & scale hardening:** Test `100+` character strings, emojis, Arabic/Persian/RTL/CJK, `1000+` row lists (paginate or virtualize), slow/offline/4xx/5xx/429 responses preserving user input, double-submit prevention, and clean teardown of timers/listeners/`AbortController` subscriptions on unmount.
+- **Print & HTML email adaptation:** On print views (`@media print`), drop nav/chrome, expand truncated links/URLs, preserve black-and-white contrast, and set page breaks cleanly; for transactional HTML email, target `<=600px` single-column inline CSS without relying on `:hover`.
 
 ## Viewport Verification Gate
 
 Before marking responsive UI complete, inspect renders or DOM bounds at `375px` (mobile), `768–1024px` (tablet), and `1440px` (desktop):
 - `document.documentElement.scrollWidth <= window.innerWidth` across all viewports.
-- Zero text overlapping sticky chrome, clipped vertically, or dropped below `12px` body / `11px` micro-meta floor.
+- Zero text overlapping sticky chrome, clipped vertically, or dropped below `12px` body / `11px` functional UI text floor (`10px` non-interactive legal fine print only).
 - Sticky controls, menus, drawers, and modals remain reachable and keyboard-escapable at all breakpoints.
 
 ---
 
-Part of Allcode `ui-design`: 8-state coverage and responsive invariants adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.
+Part of Allcode `ui-design`: 8-state coverage and responsive invariants adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.

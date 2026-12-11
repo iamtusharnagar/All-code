@@ -37,8 +37,9 @@ When merging a new Hero into Allcode:
    - `skills/allcode/SKILL.md` AND every `skills/allcode/modules/*/SKILL.md` MUST stay **under 20,000 bytes** (move deep details/examples into `references/`).
    - NEVER place `CREATION-LOG.md` or `test-*.md` inside `skills/` (put skill tests/scenarios under `tests/<module>/`).
 7. **ALWAYS keep skills harness-neutral.** Do not hardcode one platform's proprietary tool names in core module steps; put platform tool mappings under `skills/allcode/references/tools/`.
-8. **ALWAYS verify claims from real files you read** — never guess what a file says, and keep final replies concise (only changed files, test results, and commit/push details).
+8. **ALWAYS verify claims from real files you read** — never guess what a file says, and keep final replies concise.
 9. **AUTOMATIC REBRAND + COMMIT + PUSH AFTER EVERY MERGE:** After every approved merge or rebranding change, normalize all names/references to `allcode` / `All-code`, pass all verification checks, and **commit and push** to `origin` (`iamtusharnagar/All-code`).
+10. **PLAIN-WORDS SUMMARY OF WHAT WAS ADDED AND REMOVED:** In every final reply after a merge or update, always include a short **What was added** and **What was removed** summary using the simplest everyday words and zero technical jargon (no coding terms, file paths, CSS/tool names, or scoring tables inside that summary). State plainly what new behaviors or abilities Allcode gained and what old or competing rules/parts were removed or left out (or say clearly if nothing was removed).
 
 ---
 
@@ -115,7 +116,7 @@ Run the repo verification checks (with Git Bash on Windows or `bash` on Unix):
 Once all checks pass:
 1. Review `git status` and `git diff` to ensure zero unintended files or secrets are staged.
 2. `git add` the changes, `git commit` with a clear message summarizing the Hero merged / rebrand applied, and `git push origin main` (or current tracking branch) to `https://github.com/iamtusharnagar/All-code`.
-3. Reply briefly with only the verified changed paths, checks passed, commit hash, and remote URL — no evaluation breakdown or lengthy explanation.
+3. Reply briefly with a plain-words **What was added** and **What was removed** summary (simplest everyday words, zero technical jargon per Hard Rule 10), followed by only the verified commit hash, checks passed, and remote URL — no evaluation breakdown, scorecards, or lengthy explanation.
 
 ---
 

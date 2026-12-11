@@ -9,11 +9,13 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Surface-flip ink-on-ink (an inverted dark section, toast, or CTA fill inheriting light-mode dark ink or vice versa) → pair every surface flip with its matching contrast foreground (`--accent-ink`, `>= 4.5:1`)
 - Gradient text in headings, numbers or the logo → solid primary text color
 - Colored glows, like `shadow-[0_0_20px_rgba(139,92,246,0.5)]`, `drop-shadow` on emoji or glowing pills → remove, depth from surface steps and hairlines
-- Radial color washes or blurred blobs behind content → remove
+- Radial color washes, decorative spotlight halos, or blurred blobs behind content → remove and ground the surface directly
+- Repeating-gradient stripes or two-axis grid-line CSS backgrounds without an actual canvas, map, or blueprint → plain or authentic material surface
+- Neutral gray text placed on saturated colored surfaces (washed-out contrast) → tint secondary ink from the surface hue or high-contrast foreground
 - Neon or high contrast colored borders → hairline at 6 to 10% opacity
 - Many near identical tints of the same hue for text, like five lavenders → three text roles from one neutral ramp
 - Every element highlighted, so nothing stands out → one accent used once or twice per screen
-- Glass cards with a white inner highlight and a colored shadow → plain raised surface with a hairline
+- Glass cards with a white inner highlight and a colored shadow → plain raised surface with a hairline; commit to border OR diffuse shadow across a card row instead of pairing both by habit
 
 ## Type
 
@@ -21,7 +23,9 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Uppercase labels with wide tracking, like `NAVIGATION` or `PAID THIS MONTH` → sentence case at normal or slightly open tracking
 - Too many sizes and weights on one screen → a few sizes from the scale, weights 400 and 500
 - Numbers in mixed formats, like `$48,210` next to `$124,860.40`, or `07` → one format, tabular figures
-- Negative letter spacing on small text → zero or slightly positive
+- Negative letter spacing on small text, or crushed display tracking (`< -0.07em` reading / `< -0.09em` display) → zero or slightly positive on body; optical display tracking only
+- Undersized functional UI text (`< 11px` in nav, buttons, labels, footers, micro-labels) → keep functional text `>= 11px` (legal fine print `>= 10px`) and body copy `14–16px`
+- Oversized italic serif hero headlines (`Fraunces`/`Playfair`/`Newsreader` italic) used by autopilot, or justified narrow columns without `hyphens: auto` → intentional roman/sans voice or genuine editorial context; left/start align body copy
 - Italic used for emphasis → color or weight instead
 
 ## Icons
@@ -46,9 +50,10 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Exclamation marks and `!!` → plain statement
 - Changes without a reference, like `+12%!!` or `3 less!!` → `+12% vs last month`, `3 fewer vs last month`
 - Wordy placeholders, like `Search anything...` → `Search`
-- Hype words, like supercharge, seamless, unlock, magic, revolutionize → what the thing actually does
+- Hype words, like supercharge, seamless, unlock, magic, revolutionize, streamline, empower, world-class, enterprise-grade, cutting-edge, next-generation → what the thing actually does
+- Aphoristic AI cadence (`"X. No Y."` / `"Not a tool. A platform."` repeated across sections), `"X theater"` cliché framing, or em-dash saturation → plain, direct statements
 - Trailing periods on labels and buttons → none
-- Fake looking data, like `$123,456` or `[X]` → plausible numbers
+- Fake looking data, like `$123,456` or `[X]`, or repeated identical boilerplate text across multiple slots inside one card → plausible domain data; say each fact once where it belongs
 
 ## Components
 
@@ -59,7 +64,9 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Every chart or stack in several shades of the accent, so nothing leads → neutral steps with the accent only on the one thing that matters
 - Sparklines, tallies or mini bars added to every stat card → the number, its label and its change
 - Left-accent stripe cards (`border-left: 3–4px` paired with rounded corners `> 4px`) → distinct card anatomy, hairline border, or typographic spacing
+- Icon tiles (`rounded-square` badge containers) stacked above every card heading → place icons inline beside headings or omit decorative containers
 - Eyebrow pill or tag stacked above every heading/card title → lead with the heading itself; reserve micro-kickers for genuine structural metadata
+- Positioned dropdowns/tooltips clipped inside `overflow: hidden` ancestors, or cards sitting flush against a horizontal scroller edge → portal/Popover API/`position: fixed` escape; symmetric scroller inset
 - Equal cards side by side, each with the same chart or layout → one main chart, compact stats, varied widths
 - Logo as a gradient tile with a sparkle and a gradient wordmark → product name as text plus a simple flat mark
 - Logo mark as a glossy orb, a gradient ball or a glowing dot → a flat glyph in one solid color, or the wordmark alone
@@ -82,15 +89,17 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Glossy 3D blobs, orbs, liquid chrome shapes or a purple nebula as the hero visual → the product itself or one concrete metaphor for what it does
 - Stock robots, glowing brains, circuit lines or holograms for anything AI → remove, or show what the AI actually produces
 - Text, fake buttons or a fake logo baked into an image → real text in the page, a clean image without text
-- Fake SVG-redrawn UI/browser chrome pretending to be the live app → render real interactive HTML/CSS components or genuine captured screenshots
-- An image that does not blend into the page, with a hard edge and a different black → background matched to the page and a soft mask at the edges
+- Fake SVG-redrawn UI/browser chrome pretending to be the live app, or large inline `<svg>` scenes built from piles of primitive `<rect>`/`<circle>` clip art → render real interactive HTML/CSS components or genuine raster assets
+- Multi-vertex `clip-path` polygons approximating organic contours, or rasters buried at near-zero opacity under opaque gradient washes → derive an alpha matte or let produced materials show cleanly
+- Broken/empty `<img>` tags (`src=""` or `#`) or images that do not blend into the page → verified local/resolved assets matched to page ground with soft mask
 - Hero or LCP visual with `loading="lazy"` or distorted aspect ratio → load LCP eagerly with `fetchpriority="high"` and honor intrinsic proportions
 - A visual on every section → one visual where it helps, usually only the hero
 
 ## Motion
 
-- `animate-pulse`, `animate-ping` or breathing glows on things that are not live → static
-- `transition-all` and `hover:scale` on cards and buttons → color or surface step on hover, a tiny scale down on press
+- `animate-pulse`, `animate-ping`, decorative blinking cursors, or continuous auto-scrolling marquees on static content → static unless live/editable
+- Content hidden at rest (`opacity: 0` / `visibility: hidden` gated on JS scroll reveals) → keep content visible by default and progressively enhance entrances
+- `transition-all` and `hover:scale` on cards and buttons → color or surface step on hover, keep outer hit area stationary while animating child layer, tiny press scale down
 - Bouncy springs and overshoot on simple UI → one ease-out curve
 - Everything flying in on load from different directions → one short fade and rise with a small stagger
 - Parallax, floating loops and elements that move on scroll → static layout
@@ -126,4 +135,4 @@ These are not slop, but they are what a cleaned up screen falls back to when nob
 
 ---
 
-Part of Allcode `ui-design`: base audit adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); engineering & anti-fingerprint checks adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.
+Part of Allcode `ui-design`: base audit adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); engineering, anti-fingerprint, and detector slop signals adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.

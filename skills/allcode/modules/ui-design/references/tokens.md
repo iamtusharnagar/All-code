@@ -59,7 +59,8 @@ Semantic colors, toned to sit inside any ramp: positive #4cc38a on dark and #16a
 - Keep a real brand color. A violet to blue, blue to cyan, or any other hue-to-hue glow gradient is slop, not a brand color, unless the user says otherwise. Avoid unchosen Tailwind indigo (`#6366f1`, `#4f46e5`) when no brand mandates it.
 - Without a brand color, take it from the world. Warm worlds suit amber, coral or ember orange. Cool worlds suit cobalt, teal or a clear sky blue. Natural worlds suit moss or sage. Avoid the purple to blue family unless the brand really is purple.
 - Pair `--accent` with an explicit `--accent-ink` foreground token so filled buttons, badges, and selected states always reach `4.5:1` contrast (dark ink on amber/mint/bright accents; light ink on deep hues). Accent used as text on light surfaces uses a darker ink-safe variant.
-- Define all color and surface tokens once at `:root` (or semantic theme scopes); avoid sprinkling raw hex codes through components.
+- When generating extended OKLCH tonal ramps (dark ~15% to light ~95% lightness), lower chroma smoothly toward white and black extremes instead of keeping constant chroma across the ramp, and prefer explicit tokens over chains of translucent overlays whose contrast shifts on underlying backgrounds. On colored surfaces, tint secondary text from that surface hue or `--fg` instead of neutral gray.
+- Define all color and surface tokens once at `:root` (or semantic theme scopes); avoid sprinkling raw hex codes through components. Also theme browser surfaces (`::selection`, `caret-color`, `scrollbar-color`, `text-underline-offset`, `:focus-visible`) from palette tokens rather than shipping unstyled browser defaults.
 - The accent covers a few percent of the screen, like the primary action, the selection and one key figure.
 
 ## Buttons
@@ -99,7 +100,7 @@ For Korean, Japanese and Chinese, the families, weights and line heights are in 
 | Page title | 28 to 36 | 1.15 | 400 to 500 |
 | Hero headline | 56 to 72 desktop, 36 to 44 mobile | 1.02 to 1.08 | 400 to 500 |
 
-Letter spacing is 0 for anything under 16px, slightly positive like 0.01em is fine for small muted text. Display text from 40px can go to -0.02em, and from 56px to -0.03em.
+Letter spacing is 0 for anything under 16px, slightly positive like 0.01em is fine for small muted text. Display text from 40px can go to -0.02em, and from 56px to -0.03em (hard floor `-0.04em`; never crush past `-0.07em` reading / `-0.09em` display). Default headings to `text-wrap: balance` and body prose to `text-wrap: pretty`.
 
 ## Radius
 
@@ -157,4 +158,4 @@ Default easing is a strong ease-out; pair dedicated curves by role instead of CS
 
 ---
 
-Part of Allcode `ui-design`: baseline token system adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); contrast-ink, stacking, and motion curve tokens adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.
+Part of Allcode `ui-design`: baseline token system adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); contrast-ink, stacking, OKLCH ramp, browser-surface, and motion curve tokens adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.

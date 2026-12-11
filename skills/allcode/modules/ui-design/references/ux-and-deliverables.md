@@ -20,11 +20,25 @@ Write a concise **Reference Design Contract** before editing HTML/CSS:
 3. **Nav & Spatial Rhythm:** Header height, chrome link budget, section max-width, vertical cadence, edge geometry (`0px`, crisp hairline, or nested `border-radius`).
 4. **Content Slot Budgets:** Approximate word/line count per heading, subhead, card body, and CTA so copy matches the target layout density instead of breaking grid heights.
 
-### Extracting an Existing Brand (`DESIGN.md` Snapshot)
-Never invent brand hexes or fonts from memory. Inspect computed styles, CSS custom properties (`:root`), SVGs, or provided screenshots directly to capture:
-- Core surface ramp, accent + `--accent-ink`, semantic status tokens
-- Exact primary + secondary + monospace fonts (noting fallbacks)
-- Corner radii, elevation rules (flat/hairline vs shadow), and clear Do/Don't guardrails.
+### Extracting an Existing Brand (`DESIGN.md` Spec & 3+ Extraction Rule)
+Never invent brand hexes or fonts from memory. Inspect in priority order: (1) CSS custom properties (`--color-`, `--font-`, `--spacing-`, `--radius-`, `--shadow-`, `--ease-`), (2) Tailwind theme config, (3) CSS-in-JS/JSON token files, (4) core primitives (buttons, cards, inputs, nav, dialogs), (5) root stylesheet, and (6) live computed styles. If `DESIGN.md` already exists, review it with the user before replacing it.
+
+Write `DESIGN.md` following the canonical format:
+- **YAML Frontmatter (normative tokens only):** Allow ONLY top-level `colors`, `typography`, `rounded`, `spacing`, and `components` (components may reference `{colors.primary}`, max 8 props: `backgroundColor`, `textColor`, `typography`, `rounded`, `padding`, `size`, `height`, `width`; keep shadows/motion/breakpoints in prose or sidecar JSON). Keep existing project scale keys rather than inventing unused tokens.
+- **Canonical Sections (omit empty ones):** `## Overview` (Creative North Star metaphor + aesthetic rules), `## Colors`, `## Typography`, `## Layout`, `## Elevation & Depth`, `## Shapes`, `## Components`, and `## Do's and Don'ts`.
+- **3+ Usage Extraction Rule:** Only promote a pattern or value to a shared component/token when used **3+ times with matching intent** — avoid premature abstraction or merging buttons whose intent differs.
+
+## UX Copy Clarification & Onboarding Playbooks
+
+### UX Copy Clarification (`clarify`)
+- **Actions & Navigation:** Pair a specific verb + object (`Delete project`, not `Yes`/`OK`/`Submit`). For destructive actions, prefer safe undo where recoverable; when confirming, name both object and consequence on the prompt and button.
+- **3-Part Actionable Errors:** State **(1) what failed**, **(2) why** (when known and helpful, never raw codes), and **(3) how to recover** — preserving user input, never mocking payment/privacy/deletion loss.
+- **5 Distinct Empty States:** Tailor copy and actions for *(a) First use* (what appears here, why it matters, primary CTA + template option), *(b) User cleared* (light touch, easy recreate), *(c) No results* (suggest broader query / clear-filters button), *(d) No permissions* (why blocked + how to request access), and *(e) Error* (what failed + retry).
+- **Localization-Safe Strings:** Author complete translatable sentences (never concatenate sentence fragments), parameterize numbers/dates via `Intl`, maintain one product terminology glossary, and match screen-reader names to visible labels.
+
+### Onboarding & Time-to-Aha (`onboard`)
+- **Get to first value fast:** Onboarding proves why the product is worth the user's time rather than touring every button. Let experienced users skip (`Skip` / `Explore on my own`), collect minimal required setup upfront, and teach secondary features contextually in empty states or `3–7` step interactive flows with sample data.
+- **Namespace dismissal storage:** Key `localStorage` flags by account/user ID + version (e.g., `onboarding-completed:v1:<userId>`) so shared browsers never hide first-run guidance for a new account.
 
 ## Deliverable-Specific Structural Rules
 
@@ -49,4 +63,4 @@ Never invent brand hexes or fonts from memory. Inspect computed styles, CSS cust
 
 ---
 
-Part of Allcode `ui-design`: UX laws, pre-flight contracts, and deliverable playbooks adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), Apache-2.0.
+Part of Allcode `ui-design`: UX laws, pre-flight contracts, `DESIGN.md` spec, UX copy/onboarding playbooks, and deliverable playbooks adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.

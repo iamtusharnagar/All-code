@@ -21,7 +21,7 @@ Read the matching module file(s) from **`modules/`** relative to this `SKILL.md`
 | User Intent | Read & Follow Module(s) (in order) |
 |---|---|
 | **Build something new / add feature / change behavior** | 1. `modules/brainstorming/SKILL.md`<br>2. `modules/writing-plans/SKILL.md`<br>3. `modules/using-git-worktrees/SKILL.md` (when isolation helps)<br>4. `modules/subagent-driven-development/SKILL.md` or `modules/executing-plans/SKILL.md`<br>*(Apply `modules/ui-design/SKILL.md` for UI/frontend screens and `modules/lean-coding/SKILL.md` for minimal, reuse-first implementation)* |
-| **Design, polish, critique, audit, or unslop UI / prototypes / decks** | `modules/ui-design/SKILL.md` *(run `modules/brainstorming/SKILL.md` first if product scope or requirements are still open)* |
+| **Design, polish, critique, audit, or unslop web/native UI, prototypes, or decks** | `modules/ui-design/SKILL.md` *(run `modules/brainstorming/SKILL.md` first if product scope or requirements are still open)* |
 | **Fix a bug / failing test / error / unexpected behavior** | 1. `modules/systematic-debugging/SKILL.md`<br>2. `modules/test-driven-development/SKILL.md` |
 | **Implement a task, simplify/refactor, or write code / tests** | 1. `modules/test-driven-development/SKILL.md`<br>2. `modules/lean-coding/SKILL.md` *(use `lean-coding` alone only for trivial static edits with no branches)* |
 | **Run an already-written plan** | `modules/subagent-driven-development/SKILL.md` (with subagents) or `modules/executing-plans/SKILL.md` (inline) |

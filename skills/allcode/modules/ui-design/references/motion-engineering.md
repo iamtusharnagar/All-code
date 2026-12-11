@@ -10,7 +10,7 @@ Use this guide when motion goes beyond simple micro-hover feedback — choreogra
   - Popovers, menus, tooltips: `160–220ms` (with `transform-origin` anchored to the trigger edge/corner, never viewport center).
   - Sheets, panels, view entrances: `300–500ms` max (`6–12px` rise distance, `40–60ms` stagger capped at `<= 6` items).
   - **Asymmetric exit:** Exits run faster than entrances (`~0.7–0.75×` entry duration) so dismissing feels instant.
-- **Compositor-only properties:** Animate ONLY `transform` (`translate3d`, `scale`, `rotate`), `opacity`, `clip-path`, and restrained `filter`. Never transition `width`, `height`, `top`, `left`, `margin`, `padding`, `border-width`, or `all`. Wait-free cancellation (CSS transitions or retargetable springs) ensures clicking mid-animation never snaps awkwardly.
+- **Compositor-only properties:** Animate ONLY `transform` (`translate3d`, `scale`, `rotate`), `opacity`, `clip-path`, and restrained `filter`. Never transition `width`, `height`, `top`, `left`, `margin`, `padding`, `border-width`, or `all`. Keep hovered parent hit areas stationary and move an inner child layer (`.card:hover .card-surface { transform: translateY(-2px); }`) so cursor-edge elements never flicker; wait-free cancellation ensures clicking mid-animation never snaps awkwardly. Apply `transition-delay` on `:hover` only so pointer exit stays instant.
 
 ## Curves & Spring Physics
 
@@ -36,12 +36,13 @@ Use this guide when motion goes beyond simple micro-hover feedback — choreogra
 - **Resolution-independent path draw:** Set `pathLength="1"` on the SVG `<path>` with `stroke-dasharray: 1; stroke-dashoffset: 1;` and animate `stroke-dashoffset` to `0` (`vector-effect="non-scaling-stroke"` when viewBox scales).
 - **Mandatory `prefers-reduced-motion` guard:** Wrap spatial keyframes, transforms, stagger delays, and scroll reveals in `@media (prefers-reduced-motion: no-preference)` or override inside `@media (prefers-reduced-motion: reduce)` with fast `opacity`-only transitions (`<= 150ms`) and `animation: none` on decorative movement. Preserve progress/spinner clarity.
 
-## Performance & Symptom Triage
+## Performance, Continuity & Symptom Triage
 
-- **Janky frame rate:** Inspect for non-composited layout properties (`height`, `left`, `margin`), unlayered `box-shadow` spread animations (fade a pre-rendered `::after` pseudo-element's `opacity` instead), forced synchronous reflows inside `requestAnimationFrame` (batch all DOM reads before DOM writes), or excessive `will-change` layers (`> 8–10` elements exhausts GPU tiles — add sparingly or only while animating).
+- **Janky frame rate:** Inspect for non-composited layout properties (`height`, `left`, `margin`), unlayered `box-shadow` spread animations (fade a pre-rendered `::after` pseudo-element's `opacity` instead), unbounded blur/filter/shadow paint areas, forced synchronous reflows inside `requestAnimationFrame` (batch all DOM reads before DOM writes), or excessive `will-change` layers (`> 8–10` elements exhausts GPU tiles — add sparingly or only while animating).
+- **Five continuity failure shapes to catch on transitions/View Transitions:** (1) `entrance-replay` (existing content replaying enter keyframes), (2) `crossfade-dip` (old+new opacities summing below `0.95` or clipping over opaque layers), (3) `orphan-linger` (exiting/entering piece outliving surrounding transition), (4) `end-paint-swap` (top layer snapping at transition end), and (5) `start-jump` / `end-jump` (shadow or border snapping on/off at boundary frames).
 - **Text jitter / snap at end:** Avoid animating font weight/size directly; keep scaling around crisp integer ratios or promote the active container briefly during transform.
 - **Sticky touch hover:** Gate hover animations strictly with `@media (hover: hover) and (pointer: fine)`.
 
 ---
 
-Part of Allcode `ui-design`: motion physics, gesture mechanics, SVG animation, and compositor performance adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) (Apache-2.0) and MIT motion skills by Emil Kowalski (`emilkowalski/skills`) & Matthew Blode (`mblode/agent-skills`).
+Part of Allcode `ui-design`: motion physics, gesture mechanics, continuity checks, and compositor performance adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0) plus MIT motion skills by Emil Kowalski (`emilkowalski/skills`) & Matthew Blode (`mblode/agent-skills`).
