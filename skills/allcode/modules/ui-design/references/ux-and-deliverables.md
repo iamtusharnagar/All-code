@@ -61,6 +61,10 @@ Write `DESIGN.md` following the canonical format:
 - **Wireframes first when structuring flows:** Strip color accents and polished photography while validating information architecture, hierarchy, and edge states; add concise numbered callout badges explaining interaction triggers, error recovery, and responsive collapses.
 - **Visual design specs / reports:** Provide structured print-safe margins, crisp section typography, `tabular-nums` on every metrics table, and anchor links for long multi-section briefs.
 
+### 5. Social, Ad & Print Banners
+- **Safe zones & hierarchy:** Keep logo, message, and CTA inside the central `70–80%` safe zone (`50–100px` inset from edges; YouTube channel art `1546×423px` safe zone inside `2560×1440px`). Use at most `2` typefaces (`>= 32px` headline, `>= 16px` body), `>= 4.5:1` contrast, `< 20%` text area on paid social ads, and `1` clear bottom-right CTA (`>= 44px` height).
+- **Standard pixel sizes:** IG Post `1080×1080` (`1:1`), IG Carousel `1080×1350` (`4:5`), IG/TikTok Story `1080×1920` (`9:16`), LinkedIn Post `1200×627` / Cover `1584×396` (`4:1`), X/Twitter Header `1500×500` (`3:1`) / Post `1200×675` (`16:9`), Facebook Post `1200×630` / Cover `820×312`, YouTube Thumb `1280×720` (`16:9`), Google Display `300×250` / `728×90` / `320×50`, Print `300 DPI` (`150 DPI` large format), CMYK, `3–5mm` bleed.
+
 ---
 
-Part of Allcode `ui-design`: UX laws, pre-flight contracts, `DESIGN.md` spec, UX copy/onboarding playbooks, and deliverable playbooks adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.
+Part of Allcode `ui-design`: UX laws, pre-flight contracts, `DESIGN.md` spec, UX copy/onboarding playbooks, and deliverable playbooks adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (Apache-2.0 / MIT).

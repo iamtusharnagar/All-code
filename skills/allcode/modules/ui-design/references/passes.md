@@ -84,7 +84,7 @@ Finish each pass across the entire screen before starting the next. Exact starti
 - Use one accent color inside a chart for the focal point (current period, target line, growing tier) and neutral ramp steps for context; use multiple hues only when separating distinct series, keeping one dominant.
 - Stat cards show numbers cleanly: label, primary figure, and contextual change — no decorative sparklines, mini bars, or filler icons. A card may include a real rendered object only when it directly embodies the metric (e.g., payment card next to spend, paid receipt next to revenue).
 - Vary grid proportions (e.g., 3–4 compact stat cards above one wide chart + narrow table) rather than uniform equal-width cards everywhere.
-- Match chart type to data: line for trends, bars for comparisons, stacked bar or ranked bar-list for shares, progress bar for single goals.
+- Match chart type to data: line for trends, bars for comparisons, stacked bar or ranked bar-list for shares, progress bar for single goals (`search.py "<data-type>" --domain chart` for all 25 chart-selection rules). Scale rendering by volume (`< 1,000` points: SVG; `>= 1,000` points: Canvas + downsampling; `> 10,000`: interval aggregation). Pair hue with line styles, marker shapes, or direct labels (never color alone) and provide a visible accessible data table / keyboard zoom+sort fallback.
 - Mark active states with a surface step and crisp hairline highlight, never gradient + glow.
 - Ensure distinct hover and visible keyboard focus states within the palette.
 - Set the logo cleanly in the main family plus a flat solid mark if one exists (no gradient tile or sparkle icon).

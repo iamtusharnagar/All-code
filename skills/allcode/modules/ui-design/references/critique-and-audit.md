@@ -37,11 +37,13 @@ Score code quality separately from visual taste across 5 measurable dimensions:
 5. **Implementation Integrity (`0–4`):** `lint-ui.mjs` clean + zero systemic drift from `DESIGN.md` or product truth.
 *(For native iOS/Android audits, use the 5 native dimensions in [native-platforms.md](native-platforms.md). On desktop webview apps like Electron/WebView2, audit via CDP with window visible on screen so computed contrast reads accurately.)*
 
-### Automated Pre-Check
-Run `lint-ui.mjs` by its absolute path before or alongside visual inspection:
+### Automated Pre-Checks (Static Lint + Live Browser Audit)
+Run static HTML/CSS linting and (when Playwright is available) live multi-viewport DOM & screenshot checks **by their absolute paths** from your project working directory:
 ```bash
 node "<module-dir>/scripts/lint-ui.mjs" <path/to/screen-or-dir>
+node "<module-dir>/scripts/design-audit.mjs" --url <http://...> --out audit-output
 ```
+`design-audit.mjs` auto-scrolls the page before full-page screenshots across `375 / 768 / 1024 / 1440` (or `--full-tiers` for `360..1920`) so scroll-reveal sections never falsely capture at `opacity: 0`, and reports horizontal overflow, unsized images, missing `alt`, `<44px` mobile targets, missing `:focus-visible` rings, nameless controls, approximate contrast gaps, and console errors. Start every reported defect with **observation -> principle -> concrete replacement fix**.
 
 ### Severity Classification & Fix Order
 Output critiques as an actionable triage table sorted by severity:
@@ -68,4 +70,4 @@ When verifying a recreation against a live URL, Figma spec, or reference screens
 
 ---
 
-Part of Allcode `ui-design`: multi-lens critique, severity classification, cognitive-load/Nielsen/persona rubrics, 5-dimension technical audit, and clone-audit workflow adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.
+Part of Allcode `ui-design`: multi-lens critique, severity classification, cognitive-load/Nielsen/persona rubrics, 5-dimension technical audit, live-browser DOM checks, and clone-audit workflow adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (Apache-2.0 / MIT).

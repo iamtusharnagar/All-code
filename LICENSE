@@ -120,3 +120,24 @@ Modifications made in Allcode:
   Forced Colors, `color-scheme` FOUC prevention, `:user-invalid`/`aria-invalid`
   timing, `prefers-reduced-motion: no-preference`, and `overflow-x: clip` rules
   into `modules/ui-design/` and `lint-ui.mjs`.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `nextlevelbuilder/ui-ux-pro-max-skill`):
+
+`skills/allcode/modules/ui-design/design-intel/`, `skills/allcode/modules/ui-design/scripts/generate-tokens.cjs`,
+`skills/allcode/modules/ui-design/scripts/design-audit.mjs`, and additions in
+`skills/allcode/modules/ui-design/` and `tests/ui-design/design-intel.test.mjs`
+contain material adapted from `nextlevelbuilder/ui-ux-pro-max-skill`
+(https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), Copyright (c) 2024
+Next Level Builder, licensed under the MIT License (`licenses/ui-ux-pro-max-MIT.txt`).
+
+Modifications made in Allcode:
+- Integrated the zero-dependency Python 3 BM25 search engine, 12-domain / 23-stack
+  curated CSV datasets, `--design-system` reasoning generator, DTCG/CSS token
+  exporter, contrast-checked preview builder, and `generate-tokens.cjs` inside
+  `skills/allcode/modules/ui-design/` under Allcode's Craft Floor and single `/allcode` workflow.
+- Harmonized emitted `MASTER.md` component CSS snippets in `design_system.py`
+  to avoid `transition: all` and bare `outline: none` without `:focus-visible`.
+- Adapted `design-audit.mjs` with resilient Playwright/Chrome lookup, Windows path
+  resolution, and Allcode viewport audit tiers.

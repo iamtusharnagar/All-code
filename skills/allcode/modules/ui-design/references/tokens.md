@@ -134,6 +134,14 @@ lucide, 16 or 18px, stroke 1.5, color of the muted or secondary text role, 8 to 
 }
 ```
 
+## Machine-Readable DTCG Token Export & Compilation
+
+- Generate W3C Design Tokens Community Group JSON (`tokens.json`) or `:root` CSS variables (`tokens.css`) directly via `<module-dir>/design-intel/scripts/search.py "<query>" --design-system --tokens dtcg|css` ([design-intel.md](design-intel.md)).
+- When authoring or editing a three-layer `tokens.json` (`primitive` -> `semantic` -> `component` plus optional `.dark` overrides), compile to CSS custom properties or Tailwind color config via `generate-tokens.cjs` **by its absolute path**:
+  ```bash
+  node "<module-dir>/scripts/generate-tokens.cjs" --config tokens.json -o tokens.css [--format css|tailwind]
+  ```
+
 ## Motion
 
 Default easing is a strong ease-out; pair dedicated curves by role instead of CSS defaults (`ease`, `linear` on UI movement):
@@ -159,4 +167,4 @@ Default easing is a strong ease-out; pair dedicated curves by role instead of CS
 
 ---
 
-Part of Allcode `ui-design`: baseline token system adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); contrast-ink, stacking, OKLCH ramp, browser-surface, Forced Colors, `color-mix(in oklab)`, and motion curve tokens adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), Apache-2.0 / CC BY 4.0.
+Part of Allcode `ui-design`: baseline token system adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); contrast-ink, stacking, OKLCH ramp, browser-surface, Forced Colors, `color-mix(in oklab)`, and motion curve tokens adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), and [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (Apache-2.0 / CC BY 4.0 / MIT).

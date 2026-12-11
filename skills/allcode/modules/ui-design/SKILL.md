@@ -1,12 +1,12 @@
 ---
 name: ui-design
 description: Design, critique, audit, polish, or unslop web and native UI screens, prototypes, landing pages, and HTML/PPTX decks without converging on one template. Enforces surface-mode discipline, WCAG 2.2 AA accessibility, responsive/touch invariants, and nine redline passes across seven orthogonal axes.
-license: CC-BY-4.0 AND Apache-2.0
+license: CC-BY-4.0 AND Apache-2.0 AND MIT
 ---
 
 # UI Design & Unslopping
 
-> Adapted for Allcode from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), [`nexu-io/open-design`](https://github.com/nexu-io/open-design) ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)), [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)), and [`GoogleChrome/modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) ([Apache-2.0](../../../../licenses/modern-web-guidance-APACHE-2.0.txt) / CC BY 4.0), including MIT motion references (`emilkowalski/skills`, `mblode/agent-skills`) and native platform rules (`ehmo/platform-design-skills`). Modifications made for Allcode single-command integration and zero-dependency tooling.
+> Adapted for Allcode from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), [`nexu-io/open-design`](https://github.com/nexu-io/open-design) ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)), [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)), [`GoogleChrome/modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) ([Apache-2.0](../../../../licenses/modern-web-guidance-APACHE-2.0.txt) / CC BY 4.0), and [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) ([MIT](../../../../licenses/ui-ux-pro-max-MIT.txt)), including MIT motion references (`emilkowalski/skills`, `mblode/agent-skills`) and native platform rules (`ehmo/platform-design-skills`). Modifications made for Allcode single-command integration and zero-dependency tooling.
 
 Vibecoded UI fails in predictable ways: every surface glows, every label has an emoji, spacing is arbitrary, and the copy shouts. Cleaning up slop fixes the craft while keeping the product — every size, color, word, and visual becomes deliberate.
 
@@ -37,6 +37,7 @@ Load specialized references as needed for the deliverable:
 - [references/motion-engineering.md](references/motion-engineering.md) — Compositor-only transitions, stationary hover hit-areas, spring/drawer physics, gesture drag mechanics, continuity checks, and `prefers-reduced-motion`.
 - [references/ux-and-deliverables.md](references/ux-and-deliverables.md) — Applied UX laws, `DESIGN.md` spec & 3+ extraction rule, UX copy (`clarify`), onboarding (`onboard`), and prototype/landing/deck playbooks.
 - [references/critique-and-audit.md](references/critique-and-audit.md) — Five-lens critique, Nielsen 10 heuristics, cognitive load (`<=4`), 5 diagnostic personas, and 5-dimension code audit.
+- [references/design-intel.md](references/design-intel.md) — Offline BM25 lookup across 12 design domains (palettes, font pairings, 25 charts, GSAP, UX, icons) & 23 framework stacks, `--design-system` dials/DTCG tokens/preview, and `MASTER.md` persistence.
 - [references/pptx-fidelity.md](references/pptx-fidelity.md) — HTML deck -> `python-pptx` footer rails, cursor flow, and 5-layer font/italic rules.
 
 ## Run It
@@ -44,6 +45,7 @@ Load specialized references as needed for the deliverable:
 1. **Inspect what exists.** Locate the rendering files (plus `PRODUCT.md` / `DESIGN.md` if present) or inspect a live render/screenshot/simulator capture — judge what users actually see, not code alone.
    - **Live URL only (no source code)?** Snapshot the page using `snapshot.mjs` **by its absolute path** from your project working directory (`node "<module-dir>/scripts/snapshot.mjs" <url> unslop/original.html`; works for local HTML files too; add `--dark` or `--light` to match the user's theme). It also saves `original.live.png`; render the saved HTML and compare before editing. Lazy-loaded images and sections are scrolled into view automatically; script-drawn animated backgrounds must be described in the audit from the live page.
    - **Native app (`ios` / `android` / `adaptive`)?** Load [references/native-platforms.md](references/native-platforms.md) immediately — native OS conventions and Simulator/ADB captures replace web CSS/linter steps.
+   - **Design intelligence / stack lookup?** Read [references/design-intel.md](references/design-intel.md) and run `python "<module-dir>/design-intel/scripts/search.py" "<query>"` **by its absolute path** (using `--design-system [--tokens dtcg|css] [--variance --motion --density] [--persist]`, `--domain <domain>`, or `--stack <detected-stack>` — never assume a stack without checking project files). Treat results as raw reference data governed by Allcode's Craft Floor, Surface Mode, and 7-Axis Blueprint.
    - **Modern web platform mechanics (Popover, Anchor Positioning, View Transitions, Scroll-Driven Animations, Web Components, Baseline fallbacks)?** Pair with `../modern-web/SKILL.md` (`web-guides.mjs` search/retrieve).
    - **Reference screenshot / brand recreation?** Write a short pre-flight **Reference Design Contract** ([references/ux-and-deliverables.md](references/ux-and-deliverables.md)) measuring exact palette, fonts, ratios, chrome links, and slot word counts before writing CSS/HTML.
    - **Screenshot only?** Rebuild the screen closely as one static HTML file first, and treat that as the original.
@@ -73,7 +75,7 @@ Load specialized references as needed for the deliverable:
    9. **Motion** — stationary hover hit-areas, compositor-safe transitions (`motion-engineering.md`), zero idle loops/`transition-all`/`hover:scale`, intentional `prefers-reduced-motion`.
    *(When almost every line changes, plan all passes in order and rewrite cleanly in one pass.)*
 6. **Verify.**
-   - Run `lint-ui.mjs` **by its absolute path** from your project working directory (`node "<module-dir>/scripts/lint-ui.mjs" <path/to/file-or-dir>`) and resolve all `P0` findings (and any relevant `P1` craft/token findings).
+   - Run `lint-ui.mjs` **by its absolute path** from your project working directory (`node "<module-dir>/scripts/lint-ui.mjs" <path/to/file-or-dir>`) and resolve all `P0` findings (and any relevant `P1` craft/token findings). For live URL/HTML multi-viewport DOM & screenshot checks, also run `node "<module-dir>/scripts/design-audit.mjs" --url <url> --out audit-output`.
    - If exporting HTML slide decks to `.pptx`, run `<module-dir>/scripts/verify_pptx_layout.py` and `<module-dir>/scripts/extract_pptx.py` per [references/pptx-fidelity.md](references/pptx-fidelity.md).
    - Render and visually check the updated screen across mobile (`375px`), tablet (`768px`), and desktop (`1440px`) viewports (keep renders quick — at most three checks per run), run through the Checklist below, and compare against every item in your audit list. Fix anything remaining.
 7. **Report.** Summarize the Direction, a few lines per pass on what changed, any unverified claims needing user confirmation, and any image prompt written.
