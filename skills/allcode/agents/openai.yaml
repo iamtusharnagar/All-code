@@ -1,0 +1,6 @@
+interface:
+  display_name: "Allcode"
+  short_description: "Unified coding, planning, TDD, debugging, and design framework (manual /allcode)"
+
+policy:
+  allow_implicit_invocation: false

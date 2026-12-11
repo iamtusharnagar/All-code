@@ -1,0 +1,30 @@
+{
+  "name": "allcode",
+  "version": "1.0.0",
+  "description": "Unified AI coding, engineering, and software design framework invoked manually via /allcode",
+  "type": "module",
+  "main": ".opencode/plugins/allcode.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iamtusharnagar/All-code.git"
+  },
+  "homepage": "https://github.com/iamtusharnagar/All-code",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "allcode",
+    "skills",
+    "tdd",
+    "debugging",
+    "collaboration",
+    "workflow"
+  ],
+  "pi": {
+    "extensions": [
+      "./.pi/extensions/allcode.ts"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "allcode",
+  "version": "1.0.0",
+  "description": "Unified AI coding, engineering, and software design methodology invoked manually via /allcode.",
+  "author": {
+    "name": "Tushar Nagar",
+    "url": "https://github.com/iamtusharnagar"
+  },
+  "homepage": "https://github.com/iamtusharnagar/All-code",
+  "license": "MIT",
+  "keywords": [
+    "allcode",
+    "brainstorming",
+    "subagent-driven-development",
+    "skills",
+    "planning",
+    "tdd",
+    "debugging",
+    "code-review",
+    "workflow"
+  ],
+  "skills": "./skills/",
+  "skillInstructions": "Kimi Code tool mapping for Allcode (invoked manually via /allcode):\n\n- When an Allcode module says to ask the user, ask clarifying questions, ask one question at a time, present multiple-choice options, or wait for the user's choice, call Kimi Code's `AskUserQuestion` tool.\n- For `AskUserQuestion`, provide 1 question with 2-4 concrete options when possible and suffix the recommended option with `(Recommended)`.\n- When an Allcode module refers to `TodoWrite`, use Kimi Code's `TodoList` tool.\n- When an Allcode module dispatches a subagent, use Kimi Code's `Agent` tool (`subagent_type: \"coder\"` for implementation/review, `\"explore\"` for read-only exploration, `\"plan\"` for planning).\n- When an Allcode module refers to loading another module (`modules/<name>/SKILL.md`), read that module file directly with `Read`.\n- Use Kimi Code's `Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`, `FetchURL`, `WebSearch`, and MCP tools by their actual exposed names.",
+  "interface": {
+    "displayName": "Allcode",
+    "shortDescription": "Unified planning, TDD, debugging, review, and design workflows (/allcode)",
+    "longDescription": "Invoke /allcode to guide agent work through brainstorming, implementation planning, test-driven development, systematic debugging, parallel execution, code review, and finish-the-branch workflows.",
+    "developerName": "Tushar Nagar",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/iamtusharnagar/All-code"
+  }
+}

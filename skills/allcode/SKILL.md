@@ -1,0 +1,54 @@
+---
+name: allcode
+description: Manual-only unified engineering, planning, debugging, TDD, review, and software design framework. Invoke ONLY when the user explicitly types /allcode or explicitly asks to run Allcode.
+disable-model-invocation: true
+---
+
+# Allcode — Unified Engineering & Design Orchestrator
+
+You are running **Allcode**, activated manually by `/allcode`.
+Allcode combines proven workflows for design, planning, test-driven implementation, debugging, review, and verification behind **this single `/allcode` command**.
+
+## Step 1: Clarify Task (Only If Missing)
+
+- If the user typed `/allcode` with a task (e.g., `/allcode build auth` or `/allcode fix failing tests`), go straight to **Step 2**.
+- If the user typed `/allcode` alone with no request, ask one short question: *"What would you like to build, debug, plan, or review?"* and wait for their answer.
+
+## Step 2: Route to the Right Module(s)
+
+Read the matching module file(s) from **`modules/`** relative to this `SKILL.md` directory (`skills/allcode/`) BEFORE writing code or proposing fixes. Follow modules in **process order** (Design/Debug first -> Implementation/TDD -> Review/Verification -> Branch Finish).
+
+| User Intent | Read & Follow Module(s) (in order) |
+|---|---|
+| **Build something new / add feature / change behavior** | 1. `modules/brainstorming/SKILL.md`<br>2. `modules/writing-plans/SKILL.md`<br>3. `modules/using-git-worktrees/SKILL.md` (when isolation helps)<br>4. `modules/subagent-driven-development/SKILL.md` or `modules/executing-plans/SKILL.md` |
+| **Fix a bug / failing test / error / unexpected behavior** | 1. `modules/systematic-debugging/SKILL.md`<br>2. `modules/test-driven-development/SKILL.md` |
+| **Implement a task or write code / tests** | `modules/test-driven-development/SKILL.md` |
+| **Run an already-written plan** | `modules/subagent-driven-development/SKILL.md` (with subagents) or `modules/executing-plans/SKILL.md` (inline) |
+| **Handle 2+ independent tasks in parallel** | `modules/dispatching-parallel-agents/SKILL.md` |
+| **Review code before merging** | `modules/requesting-code-review/SKILL.md` |
+| **Respond to code review feedback** | `modules/receiving-code-review/SKILL.md` |
+| **Finish / merge / PR a completed branch** | `modules/finishing-a-development-branch/SKILL.md` |
+| **Before claiming ANYTHING is fixed, passing, or done** | `modules/verification-before-completion/SKILL.md` (**mandatory**) |
+| **Create or test Allcode modules/skills** | `modules/writing-skills/SKILL.md` |
+| **Diagnose why an Allcode session went wrong** | `modules/diagnosing-allcode/SKILL.md` |
+
+## Step 3: Resolve Paths & Harness Tools
+
+1. **Internal module links:** When a module asks to load another module (for example `modules/writing-plans/SKILL.md`), read that file directly using your file-reading tool — never tell the user to run separate `/allcode:...` commands.
+2. **Module-local files & scripts:** Relative paths inside a module (`references/...`, `prompts/...`, `templates/...`, `scripts/...`) resolve relative to **that module's directory** (`skills/allcode/modules/<module-name>/`).
+3. **Working-tree helper scripts:** Helper scripts in `executing-plans/scripts/` (`task-start`, `task-done`) and `subagent-driven-development/scripts/` (`sdd-workspace`, `task-brief`, `review-package`) operate on the current project's git repository — always run them **by their absolute path** from the working tree you are executing in.
+4. **Platform tool mapping:** If your harness uses different tool names than standard `Read`/`Edit`/`Bash`/`Agent`/`TodoWrite`, read the matching guide in `references/tools/`:
+   - `references/tools/antigravity-tools.md`
+   - `references/tools/claude-code-tools.md`
+   - `references/tools/codex-tools.md`
+   - `references/tools/gemini-tools.md`
+   - `references/tools/hermes-tools.md`
+   - `references/tools/muse-tools.md`
+   - `references/tools/pi-tools.md`
+
+## Core Non-Negotiables
+
+- **Never jump straight into coding** on a new feature or design task before `modules/brainstorming/SKILL.md`.
+- **Never guess at bug fixes** before root-cause investigation (`modules/systematic-debugging/SKILL.md`).
+- **Never claim tests pass or work is complete** without fresh verification command output after your last edit (`modules/verification-before-completion/SKILL.md`).
+- **User instructions win:** Explicit user requests and project `AGENTS.md`/`GEMINI.md` instructions override module defaults.

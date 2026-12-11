@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "allcode",
+  "displayName": "Allcode",
+  "version": "1.0.0",
+  "description": "Unified AI coding, engineering, and software design plugin invoked manually via /allcode",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "allcode",
+        "path": "skills/allcode/SKILL.md"
+      }
+    ],
+    "commands": [],
+    "hooks": [],
+    "mcpServers": [],
+    "reminders": []
+  }
+}

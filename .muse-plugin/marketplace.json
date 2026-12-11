@@ -1,0 +1,20 @@
+{
+  "name": "allcode-dev",
+  "description": "Development marketplace for Allcode unified skills library",
+  "owner": {
+    "name": "Tushar Nagar",
+    "url": "https://github.com/iamtusharnagar"
+  },
+  "plugins": [
+    {
+      "name": "allcode",
+      "description": "Unified AI coding, engineering, and software design plugin invoked manually via /allcode",
+      "version": "1.0.0",
+      "source": "./",
+      "author": {
+        "name": "Tushar Nagar",
+        "url": "https://github.com/iamtusharnagar"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "allcode",
+  "version": "1.0.0",
+  "description": "Unified AI coding, engineering, and software design methodology invoked manually via /allcode.",
+  "author": {
+    "name": "Tushar Nagar",
+    "url": "https://github.com/iamtusharnagar"
+  },
+  "homepage": "https://github.com/iamtusharnagar/All-code",
+  "repository": "https://github.com/iamtusharnagar/All-code",
+  "license": "MIT",
+  "keywords": [
+    "allcode",
+    "brainstorming",
+    "subagent-driven-development",
+    "skills",
+    "planning",
+    "tdd",
+    "debugging",
+    "code-review",
+    "workflow"
+  ]
+}

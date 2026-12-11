@@ -1,0 +1,19 @@
+.worktrees/
+.private-journal/
+.claude/
+.allcode/
+.superpowers/
+.DS_Store
+node_modules/
+inspo
+triage/
+
+# Eval harness lives in its own repository, cloned into evals/ for local
+# development. It is not part of the published plugin, so ignore evals/.
+evals/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/

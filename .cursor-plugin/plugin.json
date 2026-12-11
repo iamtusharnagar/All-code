@@ -1,0 +1,24 @@
+{
+  "name": "allcode",
+  "displayName": "Allcode",
+  "description": "Unified AI coding, engineering, and software design plugin invoked manually via /allcode",
+  "version": "1.0.0",
+  "author": {
+    "name": "Tushar Nagar",
+    "url": "https://github.com/iamtusharnagar"
+  },
+  "homepage": "https://github.com/iamtusharnagar/All-code",
+  "repository": "https://github.com/iamtusharnagar/All-code",
+  "license": "MIT",
+  "keywords": [
+    "allcode",
+    "skills",
+    "tdd",
+    "debugging",
+    "collaboration",
+    "best-practices",
+    "workflows"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks-cursor.json"
+}
