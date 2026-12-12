@@ -143,3 +143,6 @@ if failures:
 
 print("PASS: Allcode structure, automatic invocation across harnesses, and branding valid")
 PY
+
+"$PY_BIN" "$SCRIPT_DIR/repo_hygiene.py" "$REPO_ROOT"
+"$PY_BIN" -m unittest "$SCRIPT_DIR/test_repo_hygiene.py"

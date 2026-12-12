@@ -154,6 +154,9 @@ The TDD cycle — failing test, minimal implementation, refactor — is what
 trivial code and human prose earn none, and a test written to satisfy
 process costs maintenance forever.
 
+- **Never weaken existing expectations to pass:** Before changing existing behavior, run covering tests first. Never rewrite or relax an existing test assertion just to make a broken run pass — leave the test intact, report which test broke and why, and confirm before changing expectations.
+- **Safe test data & failure paths:** Never place real secrets, tokens, or real user data in test fixtures, snapshots, or reports. Exercise failure paths whenever failed writes or retries could leave partial/duplicate data or report false success.
+
 ## The Mutation Check
 
 Before finishing, mentally mutate the production code; at least one test

@@ -218,3 +218,28 @@ Modifications made in Allcode:
   refactoring, migration (`expand -> migrate -> verify -> contract`), validation-only,
   and compact read-only explorer citation/spot-check rules into Allcode's canonical
   engineering modules.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `EmirhanPasa/sade-kod`):
+
+Targeted updates in `skills/allcode/modules/lean-coding/SKILL.md`,
+`skills/allcode/modules/test-driven-development/writing-good-tests.md`,
+`skills/allcode/modules/verification-before-completion/SKILL.md`,
+`skills/allcode/modules/subagent-driven-development/implementer-prompt.md`,
+and `tests/allcode-checks/repo_hygiene.py` (with `tests/allcode-checks/test_repo_hygiene.py`)
+contain material adapted from `EmirhanPasa/sade-kod`
+(https://github.com/EmirhanPasa/sade-kod), Copyright (c) 2026 Emirhan Gülümser,
+licensed under the MIT License (`licenses/sade-kod-MIT.txt`).
+
+Modifications made in Allcode:
+- Distilled the pre-edit dirty-tree check, three-case destructive/recoverable action
+  gate, surgical undo (preserving later edits), untrusted-input & approval prompt-injection
+  boundary, existing-test preservation rule, write/retry consistency, safe test-data
+  guard, and failure-path verification into Allcode's canonical engineering modules
+  under automatic/explicit Allcode invocation without adding standalone always-on rule files or duplicate
+  workflows.
+- Adapted repository secret, hidden/bidi Unicode, control-character, and GitHub Actions
+  workflow hygiene checks into `tests/allcode-checks/repo_hygiene.py`, integrated with
+  `tests/allcode-checks/test-allcode-structure.sh` (skipping binary asset blobs and
+  supporting both git-tracked checkouts and plain directories).
