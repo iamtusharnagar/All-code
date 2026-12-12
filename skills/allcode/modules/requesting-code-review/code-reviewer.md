@@ -81,10 +81,11 @@ Subagent (general-purpose):
     - Security concerns (injection, weak randomness, secrets, untrusted input checks)?
     - Integrates cleanly with surrounding code?
 
-    **Lean & reuse (YAGNI):**
-    - Delete: dead code, unused options/flags, speculative features (grep whole tree incl. tests/fixtures/dynamic refs before calling unused)
+    **Lean & reuse (YAGNI) & Surgical diffs:**
+    - Delete: dead code created by this change (newly orphaned imports, variables, helpers), unused options/flags, speculative features (grep whole tree incl. tests/fixtures/dynamic refs before calling unused)
+    - Surgical diff & style fidelity: flag drive-by edits to untouched adjacent code/comments/formatting, unrequested style or type-annotation churn, and deletion of pre-existing dead code outside task scope
     - Reuse: existing helper in the repo already does this (name its path), or standard library / platform feature / installed dep already handles it
-    - YAGNI: single-implementation interface, single-product factory, pass-through wrapper, or unneeded config
+    - YAGNI: single-use abstractions (single-implementation interface, single-product factory, pass-through wrapper), unneeded config, or 200 lines where 50 would do
     - Merge or split: near-copies that must change together, or one function mixing unrelated jobs (split by job, never by line count)
     - Respect `shortcut: <limit>, <upgrade>` comments as deliberate decisions unless expected load already crosses the named limit
 

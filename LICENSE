@@ -169,3 +169,25 @@ Modifications made in Allcode:
 - Removed upstream cloud SaaS billing prompts, proprietary MCP server calls, forced
   brand watermarks, and auto-installers so all workflows and helpers run locally
   with zero external service lock-in.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `multica-ai/andrej-karpathy-skills`):
+
+`skills/allcode/modules/lean-coding/` (including `references/behavioral-examples.md`
+and `SKILL.md` upgrades) plus aligned diff-discipline checks in
+`skills/allcode/modules/subagent-driven-development/implementer-prompt.md` and
+`skills/allcode/modules/requesting-code-review/code-reviewer.md` contain material
+adapted from `multica-ai/andrej-karpathy-skills`
+(https://github.com/multica-ai/andrej-karpathy-skills), authored by `forrestchang`
+(derived from Andrej Karpathy's LLM coding observations) and licensed under the
+MIT License.
+
+Modifications made in Allcode:
+- Synthesized the four behavioral coding principles (Think Before Coding,
+  Simplicity First, Surgical Changes, Goal-Driven Execution) and before/after
+  examples into `modules/lean-coding/` and aligned subagent/review templates
+  under manual `/allcode` invocation.
+- Preserved Allcode's non-negotiable safety floor (trust-boundary validation,
+  data-loss error handling, security, accessibility, hardware tolerances) and
+  dropped always-on `CLAUDE.md` / `.cursor/rules/` auto-injection.

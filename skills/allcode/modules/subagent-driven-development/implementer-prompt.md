@@ -69,8 +69,7 @@ Subagent (general-purpose):
       it as DONE_WITH_CONCERNS — don't split files on your own without plan guidance
     - If an existing file you're modifying is already large or tangled, work carefully
       and note it as a concern in your report
-    - In existing codebases, follow established patterns. Improve code you're touching
-      the way a good developer would, but don't restructure things outside your task.
+    - In existing codebases, match existing patterns and style (quotes, formatting, typing idioms) even if you'd write it differently. Keep edits surgical: don't rewrite adjacent untouched code, comments, or formatting, remove only imports/variables/helpers your edits orphaned, and note any pre-existing dead code instead of deleting it.
 
     ## When You're in Over Your Head
 
@@ -104,7 +103,8 @@ Subagent (general-purpose):
     - Is the code clean and maintainable?
 
     **Discipline:**
-    - Did I avoid overbuilding (YAGNI) and follow the reuse-first order (existing repo helper -> stdlib/native platform -> installed dep -> minimal code)?
+    - Did I avoid overbuilding (YAGNI) and single-use abstractions, and follow the reuse-first order (existing repo helper -> stdlib/native platform -> installed dep -> minimal code)?
+    - Does every changed line trace directly to the task (surgical diff, matching style, no drive-by edits or deleted pre-existing dead code; only self-created orphans removed)?
     - Did I keep trust-boundary validation, error handling, security, and accessibility intact?
     - Did I only build what was requested?
     - Did I follow existing patterns in the codebase?

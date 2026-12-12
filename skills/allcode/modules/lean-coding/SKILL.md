@@ -1,18 +1,29 @@
 ---
 name: lean-coding
-description: Use when writing, modifying, simplifying, or refactoring code to solve the whole task with the smallest complete change while preserving safety, validation, accessibility, and tests
+description: Use when writing, modifying, simplifying, reviewing, or refactoring code to solve the whole task with minimal surgical changes while surfacing assumptions, defining verifiable success criteria, and preserving safety, validation, accessibility, and tests
 ---
 
 # Lean Coding
 
 Solve the whole task with the least new code. The best code is the code never written — never confused with cutting safety, error handling, or completeness.
 
+**Tradeoff:** These rules bias toward caution and clarity over speed. For trivial one-line edits, use judgment.
+
 ## Before You Write
 
-1. Read the task and the code it touches.
-2. List every place the change must reach: callers, tests, fixtures, config, and exports.
-3. Check what your change could break for users: data it could destroy or expose, or callers that could stop working. That is scope; extra features are not.
-4. When working in an unfamiliar multi-folder repository, you can generate a compact symbol map of existing helpers/components in one call by running `node "<module-dir>/scripts/codebase-map.cjs"` **by its absolute path** from the working tree you are executing in.
+1. **Read & scope:** Read the task and the code it touches. List every place the change must reach: callers, tests, fixtures, config, and exports. Check what your change could break for users (data loss/exposure, broken callers). That is scope; extra features are not.
+2. **Surface assumptions & confusion:** Don't assume silently or hide uncertainty:
+   - State key assumptions explicitly; if uncertain, ask before coding.
+   - If multiple interpretations exist (e.g., latency vs. throughput vs. UX, or unclear scope/format/fields), present them with tradeoffs instead of picking one silently.
+   - If a simpler approach exists, say so and push back when warranted.
+   - If something is unclear or inconsistent, stop, name what is confusing, and ask.
+   *(When executing an already-approved spec/plan under `modules/executing-plans/SKILL.md` or `modules/subagent-driven-development/SKILL.md`, resolve minor plan defects via a ledgered ruling rather than stalling; escalate genuine ambiguities or blockers.)*
+3. **Map unfamiliar codebases:** In an unfamiliar multi-folder repository, generate a compact symbol map of existing helpers/components in one call by running `node "<module-dir>/scripts/codebase-map.cjs"` **by its absolute path** from the working tree you are executing in.
+4. **Frame verifiable success criteria:** Transform imperative tasks into checkable goals before writing code:
+   - *"Add validation"* → *"Write tests for invalid inputs, watch them fail, then make them pass"*
+   - *"Fix the bug"* → *"Write a reproducing test, watch it fail, then make it pass"*
+   - *"Refactor X"* → *"Ensure tests pass before and after"*
+   For multi-step changes without a separate plan doc, state a brief `Step → verify` checklist and loop until every check passes.
 
 ## The Solution Ladder
 
@@ -25,17 +36,25 @@ Take the first option that fully works:
 5. **Readable one-liner?** If a reader gets it at a glance, use one line (a cryptic one-liner that needs decoding is not short).
 6. **Otherwise:** Write the minimum code that works.
 
-## Implementation Rules
+## Simplicity & Implementation Rules
 
 - **Be lazy about complexity, never about completeness:** Finish every part the task needs, including callers, tests, and fixtures your change affects.
-- **Avoid speculative code:** No unrequested abstraction, wrapper, type conversion, option, config knob, boilerplate, or "for later" scaffolding. Keep values in the form the platform already gives you. Deletion beats addition. Preserve the codebase's existing layers, interfaces, and conventions.
-- **Shortest readable diff wins:** Once you know everything the change must reach, prefer the smallest clear diff.
-- **Comment only the non-obvious *why*:** One line, explaining why the code cannot show it.
+- **No speculative code or single-use abstractions:** No unrequested features, abstractions for single-use code (wrappers, ABCs, single-product factories), unrequested flexibility/config knobs, type conversions, boilerplate, or "for later" scaffolding. Avoid speculative error handling for impossible internal states (invariants already enforced at the boundary by trusted callers), while **never** cutting trust-boundary validation or data-loss guards. Keep values in the form the platform already gives you. Deletion beats addition.
+- **Senior-engineer simplification check:** If you wrote 200 lines where 50 would solve the task cleanly, rewrite it. Ask yourself: *"Would a senior engineer say this is overcomplicated?"* If yes, simplify before finishing.
 - **Fix shared root causes once:** Before editing a bug, grep every caller of the function you touch and fix the shared code once instead of patching one caller (see `modules/systematic-debugging/SKILL.md`).
 - **Preserve safety across refactors:** Code you move or merge keeps all error handling and validation.
 - **Prefer edge-case correctness:** Between options of equal size, pick the one correct on edge cases (watch for parser-vs-validator traps that accept partial or malformed input).
+- **Comment only the non-obvious *why*:** One line, explaining why the code cannot show it.
 - **Mark intentional limits:** A shortcut with a known limit gets a code comment in this exact form so `modules/shortcut-debt/SKILL.md` can track it:
   `shortcut: <the limit>, <when to upgrade>`
+
+## Surgical Changes
+
+Touch only what you must; clean up only your own mess.
+
+- **Traceability test:** Every changed line should trace directly to the user's request (or callers/tests affected by it).
+- **Match existing style & avoid drive-by edits:** Preserve the codebase's existing layers, interfaces, and conventions. Match surrounding style (quotes, formatting, typing annotations, return idioms) even if you'd write it differently. Do **not** "improve" adjacent untouched code, rewrite unrelated comments/docstrings, or refactor things that aren't broken. *(During an explicit refactoring task or TDD `REFACTOR` pass, keep cleanups strictly inside the target scope and still match local style.)*
+- **Clean up only your own orphans:** Remove imports, variables, or functions that **your** changes made unused. Do **not** delete pre-existing dead code unless asked — mention it in your closing note instead.
 
 ## Never Cut
 
@@ -50,6 +69,7 @@ Never simplify away:
 ## Tests, Verification, and Scoping
 
 - **Tests & verification:** For non-trivial logic (a branch, a loop, a parser, money or security logic, or a new script/app), follow `modules/test-driven-development/SKILL.md` (failing test first, minimal code to pass) and `modules/verification-before-completion/SKILL.md` (fresh command verification before claiming done). Trivial static edits with no branches need no extra test ceremony.
+- **Concrete examples:** See `references/behavioral-examples.md` for before/after comparisons of surfacing assumptions, avoiding over-abstraction, keeping diffs surgical, and framing verifiable goals.
 - **Optional scoping modifiers** (when the user explicitly requests `lite` or `ultra` rigor):
   - **`lite`:** Build what was asked, and name the smaller alternative in one line.
   - **`full` (default):** Apply the full ladder and rules above.
@@ -57,5 +77,5 @@ Never simplify away:
 
 ## End-of-Reply Honesty Footer
 
-- End implementation replies with 1–2 concise lines stating what you skipped or did not check, and any risk the user must know.
+- End implementation replies with 1–2 concise lines stating what you skipped or did not check, any unrelated dead code you noticed (left untouched), and any risk the user must know.
 - Never invent unmeasured per-repo savings numbers (such as "saved X lines" compared to an unbuilt version); only report concrete counts from commands, diffs, or `modules/shortcut-debt/SKILL.md`.
