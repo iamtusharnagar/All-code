@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "allcode",
   "displayName": "Allcode",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Unified AI coding, engineering, and software design plugin invoked automatically (or via /allcode)",
   "compat": {
     "source": "native",

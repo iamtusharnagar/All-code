@@ -17,7 +17,7 @@ python "<module-dir>/design-intel/scripts/search.py" "<need + feeling + stack>" 
 python "<module-dir>/design-intel/scripts/search.py" "<what the person is doing>" --domain technique
 ```
 
-- `library`: 46 cards. What each one is great at, when to avoid it, licence, known problems, where to look, and its **Signature Look** (the giveaway that says a page came from it).
+- `library`: 47 cards. What each one is great at, when to avoid it, licence, known problems, where to look, and its **Signature Look** (the giveaway that says a page came from it).
 - `technique`: 38 ideas in plain words, never code. Why it feels good, what to **leave open** for this project, what goes wrong, and the calm version for people who ask for less motion.
 - For a ready GSAP recipe use `--domain gsap`. Timing, curves, and allowed properties always come from [motion-engineering.md](motion-engineering.md), not from a library's demo.
 
@@ -44,17 +44,46 @@ Put the choice in the Direction so it can be questioned:
 |---|---|
 | `use-directly` | Fonts and icons. Use them unchanged, one icon set per project. Choose by fit, not habit: Lucide and Inter need a reason like anything else. |
 | `plain-base` | Machinery with no look of its own: unstyled behavior for hard controls (calendars, menus, comboboxes, dialogs) and engines for motion or 3D. Install it only when the browser's own elements or a small CSS transition cannot do the job, and only one of each kind. Everything people see is yours. |
-| `study-only` | Look, learn, close it. Do not install it, paste from it, or keep its class names, numbers, sample copy, or layout. |
+| `study-only` | Component kits, animated parts, and other brands' looks. Look, learn, close it. Do not install it, paste from it, or keep its class names, numbers, sample copy, or layout. |
 
 Licences still count. Keep notices for anything installed, obey the limits on the card (some bar resale, some font licences bar editing the files), and treat unclear terms as study-only. When a library is `study-only` but the project already runs on it, use it normally and restyle it.
 
 Fix what the teacher got wrong. Many beautiful demos use boxes that only work with a mouse, or ignore people who ask for less motion. Your version needs real buttons, keyboard, visible focus, touch, and the calm version. Check that the idea itself survives on a phone: most demos are only shown on a wide screen, and an idea that scrolls out of sight is not there.
 
+## When Someone Says "Make It Feel Like X"
+
+First decide which of two things they mean. If it is **their own brand**, or they clearly ask to match a look exactly, follow it closely (Reference Design Contract). Otherwise they are naming a *feeling*, so:
+
+1. Look at the real site. For the measurements, open that one file from the collection on the `brand looks` card (`--domain library "feel like <name>"`). Never load the whole collection.
+2. Say why it works in one sentence **with no color codes, font names, or sizes in it**. *"Almost no color, so strong contrast does the pointing."* If the sentence needs the numbers, it is the costume, not the idea.
+3. Take that one idea into this product's own Direction. Its colors, typeface, corners, and layout come from the product's World, not from X.
+
+Never save another brand's file as the project's `DESIGN.md`, and never blend several brands into an average. Do not use their logos, names, or words.
+
+## What Everyone Already Does
+
+Counted from the home pages of 409 well-known sites, mostly technology and design (measured October to December 2026):
+
+| Very common | Sites |
+|---|---|
+| White or nearly white page | 286 (70%) |
+| Corners of 4 to 12px, or fully round controls | 296 (72%) |
+| One typeface for both headings and text | 233 of 397 (59%) |
+| Headings with letters pulled tight | 221 (54%) |
+| Soft drop shadows for depth | 173 (42%) |
+| Blue as the main color (the next color, red, is 9%) | 138 (34%) |
+| White page *and* blue main color together | 109 (27%) |
+| Inter (no other chosen typeface passes 4%) | 80 (20%) |
+
+Rare: a colored page ground (29, 7%) and square corners (18, 4%).
+
+Use it as a mirror, not a rulebook. Common is not wrong: a work tool may be white and blue because people read it all day. But when a Direction lands on **four or more** of these and the reasons do not come from the product, it is the average page. Change the one or two that people will notice most. Do not flip everything just to be different, and do not reach for the rare list as a shortcut, or that becomes the next template.
+
 ## Copy Check
 
 Do this on the rendered page, next to the sources you opened:
 
-- **The name test.** Would someone who knows these libraries say *"oh, that's from X"*? Compare with the Signature Look on each card you studied, and with the three most common defaults: shadcn/ui, Magic UI, Aceternity UI.
+- **The name test.** Would someone who knows these libraries say *"oh, that's from X"*? Ask the same about brands: *"that's just Linear in green"* fails too. Compare with the Signature Look on each card you studied, and with the three most common defaults: shadcn/ui, Magic UI, Aceternity UI.
 - **The swap test.** Put the source's demo beside yours. If only the colors and words differ, it is a copy. Change the mechanism's material, shape, or place in the page, not just its paint.
 - **The code test.** No pasted blocks, leftover class names, or the same string of magic numbers.
 - **The reason test.** Remove the idea for a moment. If the page loses nothing, leave it out.
@@ -71,4 +100,4 @@ Each card carries a Verified At date. If what you open disagrees with a card (mo
 
 ---
 
-Part of Allcode `ui-design`. Ideas were studied from the public demos, documentation, and source of the libraries named on the cards and rewritten in Allcode's own words. No library code, assets, or copy is included. Library names belong to their owners, and none of them endorse Allcode.
+Part of Allcode `ui-design`. Ideas were studied from the public demos, documentation, and source of the libraries named on the cards and rewritten in Allcode's own words. No library code, assets, or copy is included. Library names belong to their owners, and none of them endorse Allcode. The counts under What Everyone Already Does were worked out by Allcode from the DESIGN.md library by [Sitepeel](https://sitepeel.dev) ([source](https://github.com/Josephbadigar/design-md), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); none of its files are included.

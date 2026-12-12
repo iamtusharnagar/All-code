@@ -221,6 +221,17 @@ Modifications made in Allcode:
 
 ---
 
+Third-Party Attribution & License Notice (CC BY 4.0 — `Josephbadigar/design-md`):
+
+The counts under "What Everyone Already Does" in
+`skills/allcode/modules/ui-design/references/library-study.md` were calculated by
+Allcode from the DESIGN.md library by Sitepeel (https://sitepeel.dev,
+https://github.com/Josephbadigar/design-md), licensed under the Creative Commons
+Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/).
+None of the library's files, brand colors, or brand measurements are included.
+
+---
+
 Third-Party Attribution & License Notice (MIT — `EmirhanPasa/sade-kod`):
 
 Targeted updates in `skills/allcode/modules/lean-coding/SKILL.md`,

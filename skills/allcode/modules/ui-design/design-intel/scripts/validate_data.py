@@ -77,6 +77,7 @@ LIBRARY_USE_MODES = {
     "effects": {"plain-base"},
     "icons": {"use-directly"},
     "fonts": {"use-directly"},
+    "brand looks": {"study-only"},
 }
 # Technique cards hold ideas in plain words; any of these means code was pasted in.
 TECHNIQUE_CODE_MARKERS = re.compile(

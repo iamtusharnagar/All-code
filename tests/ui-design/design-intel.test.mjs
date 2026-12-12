@@ -155,6 +155,18 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
   }
 });
 
+test("asking to feel like a famous site finds the brand-looks card, which stays study-only and credited", () => {
+  const [top] = searchJson("make it feel like Linear", "library");
+  assert.equal(top.Shelf, "brand looks");
+  assert.equal(top["Use Mode"], "study-only");
+  assert.match(top.License, /CC BY 4\.0.*Sitepeel/);
+
+  const guide = readFileSync(join(uiDesignDir, "references", "library-study.md"), "utf8");
+  for (const needed of ["Make It Feel Like X", "What Everyone Already Does", "https://sitepeel.dev"]) {
+    assert.ok(guide.includes(needed), `library-study.md should cover ${needed}`);
+  }
+});
+
 test("technique cards answer everyday needs with an idea, open choices, and a calm version", () => {
   for (const [need, expected] of [
     ["delete danger button", "Hold to confirm"],

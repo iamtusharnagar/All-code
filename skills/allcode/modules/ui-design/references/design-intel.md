@@ -35,7 +35,7 @@ python "<module-dir>/design-intel/scripts/search.py" "<query>" --stack <stack>
 | `gsap` | 20 | Subtle / Standard / Complex GSAP snippets & perf guards | `"stagger list grid" --domain gsap` |
 | `react` | 44 | React / Next.js rendering, memoization, bundle perf | `"rerender memo list" --domain react` |
 | `web` | 32 | Native/app interface & safe-area ergonomics | `"touch target safe area" --domain web` |
-| `library` | 46 | Design libraries to study: strengths, licence, gaps, giveaway look ([library-study.md](library-study.md)) | `"enterprise dense table" --domain library -n 5` |
+| `library` | 47 | Design libraries and brand looks to study: strengths, licence, gaps, giveaway look ([library-study.md](library-study.md)) | `"enterprise dense table" --domain library -n 5` |
 | `technique` | 38 | Interaction ideas in plain words, to remake rather than copy | `"delete danger button" --domain technique` |
 
 ## 23 Supported Stacks (`--stack`)

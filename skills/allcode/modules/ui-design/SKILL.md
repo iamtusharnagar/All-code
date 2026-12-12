@@ -38,7 +38,7 @@ Load specialized references as needed for the deliverable:
 - [references/ux-and-deliverables.md](references/ux-and-deliverables.md) — Applied UX laws, `DESIGN.md` spec & 3+ extraction rule, UX copy (`clarify`), onboarding (`onboard`), and prototype/landing/deck playbooks.
 - [references/critique-and-audit.md](references/critique-and-audit.md) — Five-lens critique, Nielsen 10 heuristics, cognitive load (`<=4`), 5 diagnostic personas, and 5-dimension code audit.
 - [references/design-intel.md](references/design-intel.md) — Offline BM25 lookup across 14 design domains (palettes, font pairings, 25 charts, GSAP, UX, icons, libraries, techniques) & 23 framework stacks, `--design-system` dials/DTCG tokens/preview, and `MASTER.md` persistence.
-- [references/library-study.md](references/library-study.md) — Learn from 46 UI, motion, effect, icon & font libraries without cloning: runner-up rule, own version, copy check.
+- [references/library-study.md](references/library-study.md) — Learn from 47 UI, motion, effect, icon, font & brand-look sources without cloning: runner-up rule, "feel like X", what everyone already does, copy check.
 - [references/pptx-fidelity.md](references/pptx-fidelity.md) — HTML deck -> `python-pptx` footer rails, cursor flow, and 5-layer font/italic rules.
 
 ## Run It
