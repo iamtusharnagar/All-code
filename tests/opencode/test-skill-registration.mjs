@@ -42,8 +42,8 @@ for (const skill of added) {
   } else if (!fs.existsSync(skill.path)) {
     failures.push(`skill "${skill.id}": path does not exist on disk: ${skill.path}`);
   }
-  if (skill.autoinvoke !== false) {
-    failures.push(`skill "${skill.id}": expected autoinvoke: false in manual mode, got ${JSON.stringify(skill.autoinvoke)}`);
+  if (skill.autoinvoke === false) {
+    failures.push(`skill "${skill.id}": expected autoinvoke enabled, got ${JSON.stringify(skill.autoinvoke)}`);
   }
   if ('location' in skill) {
     failures.push(`skill "${skill.id}": payload still carries pre-2.0.4 field "location"`);

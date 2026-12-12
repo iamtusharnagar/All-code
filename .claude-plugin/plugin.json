@@ -1,6 +1,6 @@
 {
   "name": "allcode",
-  "description": "Unified AI coding, engineering, and software design plugin invoked manually with /allcode",
+  "description": "Unified AI coding, engineering, and software design plugin invoked automatically (or via /allcode)",
   "version": "1.0.0",
   "author": {
     "name": "Tushar Nagar",

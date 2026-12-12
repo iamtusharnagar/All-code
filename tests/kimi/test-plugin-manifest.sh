@@ -5,7 +5,12 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 MANIFEST="$REPO_ROOT/.kimi-plugin/plugin.json"
 
-python3 - "$MANIFEST" <<'PY'
+PY_BIN="python3"
+if ! command -v python3 >/dev/null 2>&1 || ! python3 -c "import sys" >/dev/null 2>&1; then
+  PY_BIN="python"
+fi
+
+"$PY_BIN" - "$MANIFEST" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -23,8 +28,7 @@ def assert_present(text, needle, label):
 
 assert_equal(manifest.get("name"), "allcode", "plugin name")
 assert_equal(manifest.get("skills"), "./skills/", "skills path")
-if "sessionStart" in manifest:
-    raise AssertionError("Kimi manifest must not define sessionStart in manual /allcode mode")
+assert_equal(manifest.get("sessionStart"), {"skill": "allcode"}, "sessionStart")
 
 instructions = manifest.get("skillInstructions")
 if not isinstance(instructions, str) or not instructions.strip():

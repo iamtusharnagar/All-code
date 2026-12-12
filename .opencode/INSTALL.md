@@ -26,4 +26,4 @@ For a local V2 installation, point `"plugins"` at the cloned repository director
 
 ## Usage
 
-Allcode runs in **manual mode** — invoke `/allcode` (or load `allcode` via OpenCode's `skill` tool) whenever you want to apply Allcode workflows.
+Allcode activates **automatically** on coding, planning, debugging, review, and design tasks (and you can also invoke `/allcode` or load `allcode` via OpenCode's `skill` tool explicitly).

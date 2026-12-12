@@ -3,7 +3,7 @@
 
 ## Merge Proof (Required for Hero Merges / Skill Changes)
 - [ ] Followed the 2-Pillar Proof System and Merge Decision Matrix in `AGENTS.md`
-- [ ] Confirmed `skills/` contains ONLY `skills/allcode/` (`disable-model-invocation: true`, manual `/allcode` only)
+- [ ] Confirmed `skills/` contains ONLY `skills/allcode/` (automatic invocation enabled, no `disable-model-invocation: true`)
 - [ ] Verified `skills/allcode/SKILL.md` and every `skills/allcode/modules/*/SKILL.md` is under 20,000 bytes
 
 ## Verification Results

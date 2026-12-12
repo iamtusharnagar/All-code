@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the native Antigravity plugin for Allcode (manual /allcode entrypoint).
+# Validate the native Antigravity plugin for Allcode (auto-invoked + /allcode).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -7,7 +7,12 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 echo "test-plugin-manifest: checking Antigravity plugin"
 
-python3 - "$REPO_ROOT" <<'PY'
+PY_BIN="python3"
+if ! command -v python3 >/dev/null 2>&1 || ! python3 -c "import sys" >/dev/null 2>&1; then
+  PY_BIN="python"
+fi
+
+"$PY_BIN" - "$REPO_ROOT" <<'PY'
 import json
 import re
 import struct
@@ -72,10 +77,16 @@ skill_md = (root / "skills" / "allcode" / "SKILL.md").read_text(encoding="utf-8"
 frontmatter = re.match(r"---\r?\n(.*?)\r?\n---\r?\n", skill_md, re.DOTALL)
 if not frontmatter:
     fail("skills/allcode/SKILL.md missing frontmatter")
-if not re.search(r"^disable-model-invocation:\s*true\s*$", frontmatter.group(1), re.MULTILINE):
-    fail("skills/allcode/SKILL.md must declare disable-model-invocation: true")
+if re.search(r"^disable-model-invocation:\s*true\s*$", frontmatter.group(1), re.MULTILINE):
+    fail("skills/allcode/SKILL.md must NOT declare disable-model-invocation: true")
 
-for stray in ["plugin.json", "hooks.json", "rules"]:
+rules_agents = root / "rules" / "AGENTS.md"
+if not rules_agents.is_file():
+    fail("rules/AGENTS.md must exist for Antigravity always-on automatic invocation")
+if "skills/allcode/SKILL.md" not in rules_agents.read_text(encoding="utf-8"):
+    fail("rules/AGENTS.md must reference skills/allcode/SKILL.md")
+
+for stray in ["plugin.json", "hooks.json"]:
     if (root / stray).exists():
         fail(f"root {stray} must not exist")
 PY

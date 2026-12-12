@@ -24,7 +24,7 @@ When a skill mentions "your instructions file", on Muse this is **`CLAUDE.md`** 
 
 ## Skill & module invocation
 
-Muse has native skill support via `muse skills`. Allcode is invoked manually via `/allcode` (`skills/allcode/SKILL.md`), which routes internally to modules under `skills/allcode/modules/<module-name>/SKILL.md` — read the routed module's `SKILL.md` directly and follow its instructions.
+Muse has native skill support via `muse skills`. Allcode invokes automatically via its `SessionStart` hook and `allcode` skill (`skills/allcode/SKILL.md`, also invocable via `/allcode`), which routes internally to modules under `skills/allcode/modules/<module-name>/SKILL.md` — read the routed module's `SKILL.md` directly and follow its instructions.
 
 ## Subagent dispatch
 

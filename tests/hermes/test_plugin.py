@@ -16,10 +16,19 @@ def _load_plugin():
 
 
 class TestPluginRegistration:
-    def test_register_attaches_no_auto_bootstrap_hooks(self, mock_ctx):
+    def test_register_attaches_pre_llm_call_bootstrap_hook(self, mock_ctx):
         plugin = _load_plugin()
         plugin.register(mock_ctx)
-        assert mock_ctx._hooks == {}
+        assert "pre_llm_call" in mock_ctx._hooks
+        hook = mock_ctx._hooks["pre_llm_call"]
+
+        first_turn = hook(is_first_turn=True, platform="cli")
+        assert first_turn is not None
+        assert plugin.BOOTSTRAP_MARKER in first_turn["context"]
+        assert "<EXTREMELY_IMPORTANT>" in first_turn["context"]
+
+        assert hook(is_first_turn=False, platform="cli") is None
+        assert hook(is_first_turn=True, platform="subagent") is None
 
     def test_register_registers_allcode_skill_as_path(self, mock_ctx):
         plugin = _load_plugin()

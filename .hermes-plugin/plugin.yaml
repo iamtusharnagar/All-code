@@ -1,4 +1,4 @@
 name: allcode
 version: 1.0.0
-description: Allcode unified skills framework (manual /allcode invocation) for Hermes Agent
+description: Allcode unified skills framework (automatic invocation, also /allcode) for Hermes Agent
 author: iamtusharnagar

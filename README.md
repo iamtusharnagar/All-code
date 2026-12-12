@@ -1,14 +1,14 @@
 # All-code (`allcode`)
 
-**All-code** is an open-source, multi-harness AI coding, software engineering, and software design plugin built by synthesizing the strongest proven practices from top AI agent frameworks into **one conflict-free command: `/allcode`**.
+**All-code** is an open-source, multi-harness AI coding, software engineering, and software design plugin built by synthesizing the strongest proven practices from top AI agent frameworks into **one unified, automatically invoked skill (`allcode`, also reachable via `/allcode`)**.
 
 ---
 
 ## Philosophy: One Unified Hero
 
 Instead of dumping conflicting skills or flooding your command menu with dozens of sub-commands, All-code merges the best capabilities across top repositories into one cohesive system:
-- **Single manual entrypoint (`/allcode`):** Stays completely out of your way during normal conversation and only activates when you explicitly type `/allcode`.
-- **No command clutter:** No separate `/superpowers:brainstorm`, `/superpowers:plan`, or `/superpowers:debug` commands — `/allcode` automatically routes your request internally through the right workflow modules.
+- **Automatic invocation by default (`allcode` / `/allcode`):** Activates automatically on coding, engineering, planning, debugging, review, audit, and design tasks across supported harnesses, while `/allcode` also remains available as an explicit entrypoint.
+- **No command clutter:** No separate `/superpowers:brainstorm`, `/superpowers:plan`, or `/superpowers:debug` commands — Allcode automatically routes your request internally through the right workflow modules (with `token-efficiency` kept opt-in until requested).
 - **Best-of-breed synthesis:** Overlapping practices are compared rigorously against real evidence and practical engineering checks, keeping only the strongest unified workflow (see [AGENTS.md](AGENTS.md)).
 
 ### Integrated Heroes
@@ -27,13 +27,13 @@ Instead of dumping conflicting skills or flooding your command menu with dozens 
 
 ## Usage
 
-Type **`/allcode`** followed by what you want to build, fix, plan, or review:
+Describe your engineering, coding, debugging, review, or design task normally — Allcode activates automatically (or type **`/allcode`** explicitly):
 
-- `/allcode design and build user authentication`
-- `/allcode investigate why the checkout test is failing`
-- `/allcode review my current branch before merging`
-- `/allcode audit this repository for bugs, security risks, or bloat`
-- `/allcode unslop and redesign this dashboard`
+- `design and build user authentication`
+- `investigate why the checkout test is failing`
+- `review my current branch before merging`
+- `audit this repository for bugs, security risks, or bloat`
+- `unslop and redesign this dashboard`
 
 ---
 
@@ -73,10 +73,16 @@ This repository ships native manifests for Cursor (`.cursor-plugin/`), Devin (`.
 ## Repository Structure
 
 ```text
+rules/
+└── AGENTS.md               # Always-on rule pointer for Antigravity
+hooks/
+├── hooks.json              # SessionStart bootstrap for Claude Code & Copilot CLI
+├── hooks-cursor.json       # sessionStart bootstrap for Cursor
+└── session-start           # Cross-platform SessionStart injector
 skills/
 └── allcode/
-    ├── SKILL.md            # Single manual /allcode router
-    ├── agents/openai.yaml  # Codex manual-invocation policy
+    ├── SKILL.md            # Unified auto-invoked router (also /allcode)
+    ├── agents/openai.yaml  # Codex auto-invocation policy
     ├── references/tools/   # Per-harness tool mappings
     └── modules/            # Internal workflow modules (hidden from command menu)
 ```

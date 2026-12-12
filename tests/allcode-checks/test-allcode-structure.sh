@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validate Allcode repository invariants:
 # 1. Single exposed skill under skills/ (only skills/allcode/)
-# 2. Manual-only invocation flags across SKILL.md, openai.yaml, hooks, and manifests
+# 2. Automatic invocation flags, rules, and hooks across SKILL.md, openai.yaml, hooks, and manifests
 # 3. Zero stale superpowers:/obra/superpowers branding in shipped files
 set -euo pipefail
 
@@ -31,7 +31,7 @@ skills_root = root / "skills"
 top_dirs = sorted(p.name for p in skills_root.iterdir() if p.is_dir())
 check(top_dirs == ["allcode"], f"skills/ must contain ONLY ['allcode'], found {top_dirs}")
 
-# 2. skills/allcode/SKILL.md manual-only frontmatter
+# 2. skills/allcode/SKILL.md automatic invocation frontmatter
 skill_md = skills_root / "allcode" / "SKILL.md"
 check(skill_md.is_file(), "skills/allcode/SKILL.md missing")
 if skill_md.is_file():
@@ -42,30 +42,68 @@ if skill_md.is_file():
         fm = fm_match.group(1)
         check(re.search(r"^name:\s*allcode\s*$", fm, re.MULTILINE) is not None,
               "skills/allcode/SKILL.md frontmatter must set name: allcode")
-        check(re.search(r"^disable-model-invocation:\s*true\s*$", fm, re.MULTILINE) is not None,
-              "skills/allcode/SKILL.md frontmatter must set disable-model-invocation: true")
+        check(re.search(r"^disable-model-invocation:\s*true\s*$", fm, re.MULTILINE) is None,
+              "skills/allcode/SKILL.md must NOT set disable-model-invocation: true in auto-invoke mode")
 
-# 3. Codex manual policy
+# 3. Codex automatic invocation policy
 openai_yaml = skills_root / "allcode" / "agents" / "openai.yaml"
 check(openai_yaml.is_file(), "skills/allcode/agents/openai.yaml missing")
 if openai_yaml.is_file():
-    check("allow_implicit_invocation: false" in openai_yaml.read_text(encoding="utf-8"),
-          "skills/allcode/agents/openai.yaml must set allow_implicit_invocation: false")
+    yaml_text = openai_yaml.read_text(encoding="utf-8")
+    check("allow_implicit_invocation: true" in yaml_text,
+          "skills/allcode/agents/openai.yaml must set allow_implicit_invocation: true")
+    check("allow_implicit_invocation: false" not in yaml_text,
+          "skills/allcode/agents/openai.yaml must not set allow_implicit_invocation: false")
 
-# 4. Hooks must be empty (no SessionStart auto-hijacking)
-for rel in ["hooks/hooks.json", "hooks/hooks-cursor.json"]:
-    p = root / rel
-    check(p.is_file(), f"{rel} missing")
-    if p.is_file():
-        data = json.loads(p.read_text(encoding="utf-8"))
-        check(data.get("hooks") == {}, f"{rel} must have empty hooks {{}} for manual mode")
+# 4. Always-on rule for Antigravity & GEMINI.md auto-loading
+rules_agents = root / "rules" / "AGENTS.md"
+check(rules_agents.is_file(), "rules/AGENTS.md missing for Antigravity automatic invocation")
+if rules_agents.is_file():
+    rules_text = rules_agents.read_text(encoding="utf-8")
+    check(len(rules_text.encode("utf-8")) < 24000, "rules/AGENTS.md must stay under 24,000 bytes")
+    check("skills/allcode/SKILL.md" in rules_text,
+          "rules/AGENTS.md must reference skills/allcode/SKILL.md")
 
-check(not (root / "hooks" / "session-start").exists(),
-      "hooks/session-start must not exist in manual-only mode")
+gemini_md = root / "GEMINI.md"
+check(gemini_md.is_file(), "GEMINI.md missing")
+if gemini_md.is_file():
+    gemini_text = gemini_md.read_text(encoding="utf-8")
+    check("@./skills/allcode/SKILL.md" in gemini_text,
+          "GEMINI.md must include @./skills/allcode/SKILL.md")
+    check("Manual Mode" not in gemini_text and "stays dormant" not in gemini_text,
+          "GEMINI.md must not instruct dormant/manual-only mode")
 
-# 5. No stale superpowers:/obra/superpowers branding in shipped files/manifests
+# 5. SessionStart hooks & Kimi/Muse bootstrap
+hooks_json = root / "hooks" / "hooks.json"
+check(hooks_json.is_file(), "hooks/hooks.json missing")
+if hooks_json.is_file():
+    data = json.loads(hooks_json.read_text(encoding="utf-8"))
+    check(bool(data.get("hooks", {}).get("SessionStart")),
+          "hooks/hooks.json must register SessionStart hook")
+
+hooks_cursor = root / "hooks" / "hooks-cursor.json"
+check(hooks_cursor.is_file(), "hooks/hooks-cursor.json missing")
+if hooks_cursor.is_file():
+    data = json.loads(hooks_cursor.read_text(encoding="utf-8"))
+    check(bool(data.get("hooks", {}).get("sessionStart")),
+          "hooks/hooks-cursor.json must register sessionStart hook")
+
+check((root / "hooks" / "session-start").is_file(),
+      "hooks/session-start must exist for SessionStart auto-bootstrap")
+
+kimi_manifest = json.loads((root / ".kimi-plugin" / "plugin.json").read_text(encoding="utf-8"))
+check(kimi_manifest.get("sessionStart") == {"skill": "allcode"},
+      ".kimi-plugin/plugin.json must set sessionStart.skill to 'allcode'")
+
+muse_manifest = json.loads((root / ".muse-plugin" / "plugin.json").read_text(encoding="utf-8"))
+check(any(h.get("event") == "SessionStart" for h in muse_manifest.get("capabilities", {}).get("hooks", [])),
+      ".muse-plugin/plugin.json must register SessionStart hook")
+
+# 6. No stale superpowers:/obra/superpowers branding in shipped files/manifests
 scan_paths = [
     root / "skills",
+    root / "rules",
+    root / "hooks",
     root / ".antigravity-plugin",
     root / ".claude-plugin",
     root / ".codex-plugin",
@@ -103,5 +141,5 @@ if failures:
         print(f"FAIL: {item}", file=sys.stderr)
     sys.exit(1)
 
-print("PASS: Allcode structure, manual /allcode mode, and branding valid")
+print("PASS: Allcode structure, automatic invocation across harnesses, and branding valid")
 PY

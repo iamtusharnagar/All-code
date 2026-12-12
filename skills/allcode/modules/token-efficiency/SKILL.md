@@ -1,6 +1,6 @@
 ---
 name: token-efficiency
-description: Use ONLY when explicitly requested under /allcode — switches replies to terse/ultra mode, writes compact Conventional Commits or one-line code reviews, or safely compresses instruction/markdown files (CLAUDE.md, AGENTS.md, notes) with out-of-tree backups and structural validation.
+description: Use ONLY when explicitly requested — switches replies to terse/ultra mode, writes compact Conventional Commits or one-line code reviews, or safely compresses instruction/markdown files (CLAUDE.md, AGENTS.md, notes) with out-of-tree backups and structural validation.
 ---
 
 # Token Efficiency & Terse Output

@@ -2,12 +2,12 @@
   "name": "allcode",
   "displayName": "Allcode",
   "version": "1.0.0",
-  "description": "Unified AI coding, engineering, UI/UX design, motion video, and browser game plugin invoked via /allcode.",
+  "description": "Unified AI coding, engineering, UI/UX design, motion video, and browser game plugin that invokes automatically (or via /allcode).",
   "logo": "assets/antigravity-logo.png",
   "suggestedPrompts": [
-    "/allcode help me design and build a feature",
-    "/allcode find the root cause of this bug",
-    "/allcode review this branch before merging"
+    "Help me design and build a new feature",
+    "Find the root cause of this failing test",
+    "Review this branch before merging"
   ],
   "category": "Developer Tools",
   "keywords": [

@@ -37,9 +37,25 @@ test('package.json declares a pi package for allcode with skills and extension r
   assert.deepEqual(pkg.pi.extensions, ['./.pi/extensions/allcode.ts']);
 });
 
-test('extension keeps Pi manual-only without injecting bootstrap hooks', async () => {
+test('extension registers session and context hooks for automatic bootstrap', async () => {
   const { handlers } = await loadExtension();
-  assert.equal(handlers.size, 0, 'manual /allcode mode must not register auto-injection hooks');
+  assert.ok(handlers.has('session_start'));
+  assert.ok(handlers.has('session_compact'));
+  assert.ok(handlers.has('context'));
+
+  const contextHandler = handlers.get('context')[0];
+  const result = await contextHandler({
+    messages: [
+      { role: 'compactionSummary', content: 'Summary' },
+      { role: 'user', content: [{ type: 'text', text: 'Build a feature' }] },
+    ],
+  });
+  assert.equal(result.messages[0].role, 'compactionSummary');
+  assert.equal(result.messages[1].role, 'user');
+  assert.ok(result.messages[1].content[0].text.includes('allcode bootstrap for pi'));
+
+  const secondPass = await contextHandler({ messages: result.messages });
+  assert.equal(secondPass, undefined, 'does not double-inject bootstrap');
 });
 
 test('pi tools reference documents pi-specific mappings', async () => {

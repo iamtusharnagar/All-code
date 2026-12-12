@@ -1,7 +1,7 @@
 {
   "name": "allcode",
   "version": "1.0.0",
-  "description": "Unified AI coding, engineering, and software design methodology invoked manually via /allcode.",
+  "description": "Unified AI coding, engineering, and software design methodology invoked automatically (or via /allcode).",
   "author": {
     "name": "Tushar Nagar",
     "url": "https://github.com/iamtusharnagar"
@@ -36,8 +36,8 @@
   "hooks": {},
   "interface": {
     "displayName": "Allcode",
-    "shortDescription": "Unified planning, TDD, debugging, review, and design workflows (/allcode)",
-    "longDescription": "Invoke /allcode to guide agent work through brainstorming, implementation planning, test-driven development, systematic debugging, parallel execution, code review, and finish-the-branch workflows.",
+    "shortDescription": "Unified planning, TDD, debugging, review, and design workflows",
+    "longDescription": "Automatically guides agent work (or invoke /allcode) through brainstorming, implementation planning, test-driven development, systematic debugging, parallel execution, code review, and finish-the-branch workflows.",
     "developerName": "Tushar Nagar",
     "category": "Developer Tools",
     "capabilities": [
@@ -46,8 +46,8 @@
       "Write"
     ],
     "defaultPrompt": [
-      "/allcode I have an idea I want to build.",
-      "/allcode Help me debug a failing test."
+      "I have an idea I want to build.",
+      "Help me debug a failing test."
     ],
     "websiteURL": "https://github.com/iamtusharnagar/All-code",
     "privacyPolicyURL": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",

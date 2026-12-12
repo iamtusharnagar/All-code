@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 const [, , inputPath] = process.argv;
 assert.ok(inputPath, 'pass the plugin module path');
 const pluginURL = pathToFileURL(fs.realpathSync(inputPath));
-const marker = '<EXTREMELY_IMPORTANT>\nYou have superpowers.';
+const marker = '<EXTREMELY_IMPORTANT>\nYou have Allcode active.';
 let generation = 0;
 
 async function captureHooks(fetchSession) {

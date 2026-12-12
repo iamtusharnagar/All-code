@@ -346,7 +346,7 @@ assert_command_output \
     "session-start reached through a backslash path still reads the skill" \
     "nested" \
     "" \
-    "Error reading using-superpowers skill" \
+    "Error reading allcode skill" \
     "$backslash_home" \
     CLAUDE_PLUGIN_ROOT="$REPO_ROOT" \
     "$bash_bin" -c 'cd "$1" && exec "$2" "$3"' _ "$backslash_cwd" "$bash_bin" "$backslash_hook"

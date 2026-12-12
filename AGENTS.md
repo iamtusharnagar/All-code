@@ -24,11 +24,11 @@ When merging a new Hero into Allcode:
 
 ## 2. Hard Rules (Never Violate)
 
-1. **SINGLE COMMAND ONLY (`/allcode`) — MANUAL INVOCATION ONLY:**
-   - `skills/` MUST contain **ONLY ONE** top-level skill directory: `skills/allcode/` (`name: allcode`, `disable-model-invocation: true`).
+1. **SINGLE UNIFIED SKILL (`allcode`) — AUTOMATIC INVOCATION BY DEFAULT:**
+   - `skills/` MUST contain **ONLY ONE** top-level skill directory: `skills/allcode/` (`name: allcode`, with automatic model invocation enabled — NEVER set `disable-model-invocation: true` or `allow_implicit_invocation: false`).
    - **NEVER** create additional top-level folders under `skills/` (do NOT expose `/allcode:brainstorm`, `/allcode:plan`, etc.).
    - All internal workflows and future Hero abilities MUST live inside `skills/allcode/modules/<module-name>/` (or `skills/allcode/references/`) and be routed from `skills/allcode/SKILL.md`.
-   - **NEVER** add always-on `SessionStart`, `pre_llm_call`, or `GEMINI.md` auto-bootstrap prompt injection. Allcode stays dormant until the user explicitly invokes `/allcode`.
+   - **AUTOMATIC INVOCATION ACROSS HARNESSES:** Every supported harness MUST enable automatic invocation/bootstrap by default (`skills/allcode/SKILL.md` auto-invocation, `rules/AGENTS.md`, `GEMINI.md`, `hooks/hooks.json`, `hooks/hooks-cursor.json`, `hooks/session-start`, `.kimi-plugin/plugin.json` `sessionStart`, `.opencode/plugins/allcode.js` session hooks, `.pi/extensions/allcode.ts` context hooks, `.hermes-plugin/__init__.py` `pre_llm_call` hook, `.muse-plugin/plugin.json` `SessionStart` hook, and `skills/allcode/agents/openai.yaml` `allow_implicit_invocation: true`). Explicit `/allcode` also remains supported, and `modules/token-efficiency/` stays opt-in unless requested.
 2. **NEVER blindly copy-paste a repo** into `skills/` or dump duplicate rules.
 3. **NEVER judge by marketing or README hype.** Only judge by reading the actual skill/prompt/rule/test files from both sides.
 4. **NEVER delete, overwrite, or downgrade an existing Allcode module silently without internal verification.** As the sole decision maker, evaluate every change rigorously against Section 3 behind the scenes, then execute the best synthesis directly without asking the user or presenting an evaluation.
@@ -55,7 +55,7 @@ Before recommending any merge, read the actual files on both sides and answer tw
    - **Concrete steps:** Does it give clear, ordered steps instead of vague advice?
    - **Mistake & safety guards:** Does it stop common AI shortcuts, edge cases, and unsafe edits?
    - **Real depth without bloat:** Does it add genuine technique while staying concise (`SKILL.md` under 20,000 bytes)?
-   - **Clean fit with Allcode:** Does it work inside manual `/allcode` without contradicting existing modules?
+   - **Clean fit with Allcode:** Does it work inside automatic `allcode` without contradicting existing modules?
 
 > **Silent Execution Rule:** Perform all evaluation internally. **Do NOT output evaluation tables, scorecards, detailed comparisons, or walkthrough explanations to the user, and do NOT pause to ask questions or wait for approval.** Act as the sole decision maker.
 
@@ -70,7 +70,7 @@ For each distinct ability or component in the Candidate repo, decide internally:
 | **`Add`** | Allcode doesn't have this capability yet, and it is practical, concrete, and genuinely useful. | Add under `skills/allcode/modules/<name>/` (or `references/`), wire into `skills/allcode/SKILL.md`, and keep `< 20,000` bytes. |
 | **`Replace`** | Overlaps an existing Allcode module, and the Candidate is strictly better across the board without losing any existing safeguards. | Replace the weaker module with the Candidate's approach (adapted to Allcode). |
 | **`Combine`** | Overlaps an existing Allcode module where both sides have real strengths (e.g., Allcode has stronger tests/gates; Candidate has sharper tactics). | Merge the Candidate's unique strengths into Allcode's module, remove duplicates, and keep `< 20,000` bytes. |
-| **`Skip`** | Existing Allcode module is already equal or better, OR the Candidate is vague filler, unverified hype, platform-locked bloat, or violates manual `/allcode` rules. | Do **not** copy it in. |
+| **`Skip`** | Existing Allcode module is already equal or better, OR the Candidate is vague filler, unverified hype, platform-locked bloat, or violates `allcode` single-skill / automatic-invocation rules. | Do **not** copy it in. |
 
 **Tie-Breaker Rule:** If two approaches are roughly tied or unclear, keep **Allcode's existing battle-tested version** by default (never break working behavior for novelty).
 
@@ -106,7 +106,7 @@ Group the Candidate's abilities internally, compare each against Allcode using S
 
 ### Step 5 — Verify Before Finishing
 Run the repo verification checks (with Git Bash on Windows or `bash` on Unix):
-1. `tests/allcode-checks/test-allcode-structure.sh` (verifies single `skills/allcode/` skill, manual-only flags, zero stale `superpowers:` branding in shipped files, and valid manifests).
+1. `tests/allcode-checks/test-allcode-structure.sh` (verifies single `skills/allcode/` skill, automatic invocation flags/hooks across harnesses, zero stale `superpowers:` branding in shipped files, and valid manifests).
 2. `tests/skill-size/test-skill-size.sh` (verifies `skills/allcode/SKILL.md` and every `modules/*/SKILL.md` is under 20,000 bytes).
 3. `tests/skill-layout/test-no-dev-files-in-skills.sh` (verifies no dev/test files inside `skills/`).
 4. `tests/sdd-helper-paths/test-sdd-helper-paths.sh` (verifies helper script invocation phrasing).

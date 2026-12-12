@@ -1,0 +1,111 @@
+#!/bin/sh
+# SessionStart hook for allcode plugin
+
+set -eu
+
+# Determine plugin root directory without external binaries (works with empty PATH)
+case "$0" in
+  */*|*\\*) SCRIPT_DIR="${0%[/\\]*}" ;;
+  *) SCRIPT_DIR="." ;;
+esac
+PLUGIN_ROOT="${SCRIPT_DIR}/.."
+
+nl='
+'
+tab='	'
+if [ -n "${BASH_VERSION:-}" ]; then
+  # shellcheck disable=SC3045 # bash builtin avoids a subshell fork
+  printf -v cr '\r'
+else
+  cr=$(printf '\r' 2>/dev/null || true)
+fi
+
+skill_md="${PLUGIN_ROOT}/skills/allcode/SKILL.md"
+allcode_content="Error reading allcode skill"
+if [ -r "$skill_md" ]; then
+  if [ -n "${BASH_VERSION:-}" ]; then
+    # shellcheck disable=SC3045 # bash builtin reads the whole file in one call
+    IFS= read -r -d '' allcode_content < "$skill_md" || true
+  else
+    allcode_content=""
+    first_line=1
+    while IFS= read -r line || [ -n "$line" ]; do
+      if [ "$first_line" -eq 1 ]; then
+        allcode_content=$line
+        first_line=0
+      else
+        allcode_content="${allcode_content}${nl}${line}"
+      fi
+    done < "$skill_md"
+  fi
+  while :; do
+    case "$allcode_content" in
+      *"$nl") allcode_content=${allcode_content%"$nl"} ;;
+      *) break ;;
+    esac
+  done
+fi
+
+case "${BASH_VERSION:-}" in
+  [4-9].*|[1-9][0-9].*)
+    # shellcheck disable=SC3060
+    escape_for_json() {
+      s=$1
+      s="${s//\\/\\\\}"
+      s="${s//\"/\\\"}"
+      [ -z "$cr" ] || s="${s//"$cr"/\\r}"
+      s="${s//"$nl"/\\n}"
+      s="${s//"$tab"/\\t}"
+      allcode_escaped=$s
+    }
+    ;;
+  *)
+    replace_all() {
+      rest=$1
+      out=""
+      while :; do
+        case "$rest" in
+          *"$2"*)
+            out="${out}${rest%%"$2"*}$3"
+            rest=${rest#*"$2"}
+            ;;
+          *)
+            escaped="${out}${rest}"
+            break
+            ;;
+        esac
+      done
+    }
+
+    escape_for_json() {
+      escaped=$1
+      replace_all "$escaped" '\' '\\'
+      replace_all "$escaped" '"' '\"'
+      [ -z "$cr" ] || replace_all "$escaped" "$cr" '\r'
+      replace_all "$escaped" "$nl" '\n'
+      replace_all "$escaped" "$tab" '\t'
+      allcode_escaped=$escaped
+    }
+    ;;
+esac
+
+escape_for_json "$allcode_content"
+session_context="<EXTREMELY_IMPORTANT>\nYou have Allcode active.\n\n**Below is the full content of your 'allcode' router skill - it is ALREADY LOADED and invokes automatically whenever tasks match (or via /allcode). Read routed modules directly from skills/allcode/modules/<module-name>/SKILL.md, and keep modules/token-efficiency/ opt-in unless explicitly requested:**\n\n${allcode_escaped}\n</EXTREMELY_IMPORTANT>"
+
+emit_json() {
+  trap '' PIPE
+  # shellcheck disable=SC2059 # every caller passes a literal format string
+  printf "$@" 2>/dev/null || true
+}
+
+if [ -n "${CURSOR_PLUGIN_ROOT:-}" ]; then
+  emit_json '{\n  "additional_context": "%s"\n}\n' "$session_context"
+elif [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -z "${COPILOT_CLI:-}" ] && [ -z "${MUSE_PLUGIN_ROOT:-}" ]; then
+  emit_json '{\n  "hookSpecificOutput": {\n    "hookEventName": "SessionStart",\n    "additionalContext": "%s"\n  }\n}\n' "$session_context"
+elif [ -n "${MUSE_PLUGIN_ROOT:-}" ]; then
+  emit_json '{\n  "hookSpecificOutput": {\n    "hookEventName": "SessionStart",\n    "additionalContext": "%s"\n  }\n}\n' "$session_context"
+else
+  emit_json '{\n  "additionalContext": "%s"\n}\n' "$session_context"
+fi
+
+exit 0

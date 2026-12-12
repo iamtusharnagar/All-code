@@ -3,7 +3,7 @@
   "name": "allcode",
   "displayName": "Allcode",
   "version": "1.0.0",
-  "description": "Unified AI coding, engineering, and software design plugin invoked manually via /allcode",
+  "description": "Unified AI coding, engineering, and software design plugin invoked automatically (or via /allcode)",
   "compat": {
     "source": "native",
     "manifestDir": ".muse-plugin"
@@ -16,7 +16,17 @@
       }
     ],
     "commands": [],
-    "hooks": [],
+    "hooks": [
+      {
+        "id": "session-start",
+        "event": "SessionStart",
+        "command": [
+          "bash",
+          "hooks/session-start"
+        ],
+        "timeoutMs": 5000
+      }
+    ],
     "mcpServers": [],
     "reminders": []
   }

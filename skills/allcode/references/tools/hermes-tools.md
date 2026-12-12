@@ -25,7 +25,7 @@ When a skill mentions "your instructions file," on Hermes Agent this is **`AGENT
 ## Invoking Allcode modules
 
 Hermes Agent has a `skills` toolset with `skill_view` and `skills_list` tools.
-Allcode exposes the single manual `/allcode` skill (`skill_view("allcode")`).
+Allcode activates automatically when tasks match (and can also be invoked via `/allcode` or `skill_view("allcode")`).
 To read an internal Allcode module directly, read its file:
 
 ```

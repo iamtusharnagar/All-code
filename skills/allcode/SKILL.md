@@ -1,18 +1,21 @@
 ---
 name: allcode
-description: Manual-only unified engineering, planning, debugging, TDD, lean coding, review, repo audit, and UI/software design framework. Invoke ONLY when the user explicitly types /allcode or explicitly asks to run Allcode.
-disable-model-invocation: true
+description: Unified software engineering, planning, debugging, TDD, lean coding, code review, repo audit, modern web, UI/UX design, motion video, browser game, Chrome extension, and verification framework. Invoke automatically before building features, designing UI, debugging errors, writing tests, refactoring, reviewing code, auditing repos, or claiming completion (or via /allcode).
 ---
 
 # Allcode — Unified Engineering & Design Orchestrator
 
-You are running **Allcode**, activated manually by `/allcode`.
-Allcode combines proven workflows for design, planning, test-driven implementation, debugging, review, and verification behind **this single `/allcode` command**.
+<SUBAGENT-STOP>
+If you were dispatched as a subagent to execute a specific scoped task brief, follow your task brief directly instead of restarting top-level brainstorming or planning.
+</SUBAGENT-STOP>
+
+You are running **Allcode**, which invokes automatically whenever engineering, coding, debugging, planning, review, audit, or design tasks match (and can also be invoked explicitly via `/allcode`).
+Allcode combines proven workflows for design, planning, test-driven implementation, debugging, review, and verification behind **this single unified skill**.
 
 ## Step 1: Clarify Task (Only If Missing)
 
-- If the user typed `/allcode` with a task (e.g., `/allcode build auth` or `/allcode fix failing tests`), go straight to **Step 2**.
-- If the user typed `/allcode` alone with no request, ask one short question: *"What would you like to build, debug, plan, or review?"* and wait for their answer.
+- If the user gave a task (in a normal prompt or with `/allcode`, e.g., `build auth` or `/allcode fix failing tests`), go straight to **Step 2**.
+- Only if the user typed `/allcode` alone with no request, ask one short question: *"What would you like to build, debug, plan, or review?"* and wait for their answer.
 
 ## Step 2: Route to the Right Module(s)
 
@@ -28,7 +31,7 @@ Read the matching module file(s) from **`modules/`** relative to this `SKILL.md`
 | **Build, polish, or verify 2D, 3D (Three.js), or 9:16 Playable Ad browser games** | `modules/browser-game/SKILL.md` *(Fast/Full tracks, whitebox-first loop, 3C contracts, WebAudio SFX/BGM, Playable Ad 390x844 & WeChat/TapTap packaging; pair with `modules/ui-design/SKILL.md` for HUD/menu craft)* |
 | **Fix a bug / failing test / error / unexpected behavior** | 1. `modules/systematic-debugging/SKILL.md`<br>2. `modules/test-driven-development/SKILL.md` |
 | **Implement a task, simplify/refactor safely, migrate schema/API/config, or write code / tests** | 1. `modules/test-driven-development/SKILL.md`<br>2. `modules/lean-coding/SKILL.md` *(surfaces assumptions, enforces surgical minimal diffs, safe refactoring, expand/migrate/verify/contract transitions & verifiable goals; use `lean-coding` alone only for trivial static edits with no branches)* |
-| **Use opt-in terse/ultra replies, draft terse Conventional Commits, format one-line PR reviews, or compress markdown/instruction files** | `modules/token-efficiency/SKILL.md` *(strictly opt-in via `/allcode`; preserves code, URLs, paths, negations, and numbers with out-of-tree backups & `validate.py`)* |
+| **Use opt-in terse/ultra replies, draft terse Conventional Commits, format one-line PR reviews, or compress markdown/instruction files** | `modules/token-efficiency/SKILL.md` *(opt-in ONLY when explicitly requested; preserves code, URLs, paths, negations, and numbers with out-of-tree backups & `validate.py`)* |
 | **Run an already-written plan** | `modules/subagent-driven-development/SKILL.md` (with subagents) or `modules/executing-plans/SKILL.md` (inline) |
 | **Handle 2+ independent tasks in parallel** | `modules/dispatching-parallel-agents/SKILL.md` |
 | **Review code, a diff, or a PR before merging** | `modules/requesting-code-review/SKILL.md` |
