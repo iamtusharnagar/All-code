@@ -1,6 +1,6 @@
 {
   "name": "allcode",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Unified AI coding, engineering, and software design framework invoked automatically (or via /allcode)",
   "type": "module",
   "main": ".opencode/plugins/allcode.js",
