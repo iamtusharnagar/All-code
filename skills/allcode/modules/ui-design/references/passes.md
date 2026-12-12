@@ -32,7 +32,7 @@ Finish each pass across the entire screen before starting the next. Exact starti
 
 ## 3. Icons
 
-- Replace every UI/decorative emoji with a crisp line icon from one consistent set (use the project's existing icon library, otherwise `lucide`).
+- Replace every UI/decorative emoji with a crisp line icon from one consistent set (use the project's existing icon library, otherwise choose the set that fits the Direction via `--domain library`, [library-study.md](library-study.md)).
 - Standardize size and stroke across the screen: `16px` or `18px` with `1.5` stroke weight.
 - Icons inherit their text role color (usually secondary or muted) — never assign arbitrary per-icon colors.
 - Give icon containers uniform width across sibling rows and a fixed `8–10px` gap to labels so text columns align cleanly.

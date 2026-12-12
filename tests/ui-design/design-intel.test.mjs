@@ -26,10 +26,10 @@ function findPython() {
 
 const PYTHON = findPython();
 
-test("design-intel validate_data.py passes all 12 domain files, 23 stacks, and reasoning contracts", () => {
+test("design-intel validate_data.py passes all 14 domain files, 23 stacks, and reasoning contracts", () => {
   const res = spawnSync(PYTHON, [validateScript], { encoding: "utf8" });
   assert.equal(res.status, 0, res.stderr || res.stdout);
-  assert.match(res.stdout, /OK: validated 12 domain files, 23 stack files, and ui-reasoning\.csv/);
+  assert.match(res.stdout, /OK: validated 14 domain files, 23 stack files, and ui-reasoning\.csv/);
 });
 
 test("search.py supports --design-system with dials, DTCG/CSS tokens, persistence, preview, and lint-clean MASTER.md CSS", () => {
@@ -128,6 +128,98 @@ test("search.py resolves domain queries (chart, ux, rtl) and stack queries (flut
     const stackData = JSON.parse(stackRes.stdout);
     assert.ok(stackData.count >= 1, `expected results for stack ${stack}`);
   }
+});
+
+function searchJson(query, domain, ...extra) {
+  const res = spawnSync(PYTHON, [searchScript, query, "--domain", domain, "--json", ...extra], {
+    encoding: "utf8",
+  });
+  assert.equal(res.status, 0, res.stderr || res.stdout);
+  return JSON.parse(res.stdout).results;
+}
+
+test("library cards match the need, carry licence/giveaway facts, and keep restricted libraries study-only", () => {
+  assert.ok(searchJson("enterprise dense table admin", "library").some((r) => r.Library === "Ant Design"));
+  assert.ok(
+    searchJson("which icon library", "library", "-n", "5").every(
+      (r) => r.Shelf === "icons" && r["Use Mode"] === "use-directly"
+    )
+  );
+  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI"]) {
+    const card = searchJson(name, "library", "-n", "10").find((r) => r.Library === name);
+    assert.ok(card, `missing card for ${name}`);
+    assert.equal(card["Use Mode"], "study-only", `${name} must stay study-only`);
+    for (const field of ["License", "Known Gaps", "Signature Look", "Where To Look"]) {
+      assert.ok(card[field], `${name} needs ${field}`);
+    }
+  }
+});
+
+test("technique cards answer everyday needs with an idea, open choices, and a calm version", () => {
+  for (const [need, expected] of [
+    ["delete danger button", "Hold to confirm"],
+    ["bottom sheet mobile", "Sheet you can throw"],
+    ["price changes counter", "Rolling digits"],
+    ["pricing period switch tabs", "Sliding highlight"],
+  ]) {
+    const [top] = searchJson(need, "technique");
+    assert.equal(top.Technique, expected, need);
+    for (const field of ["The Idea", "Leave Open", "Careful", "Calm Version", "Studied From"]) {
+      assert.ok(top[field], `${expected} needs ${field}`);
+    }
+  }
+});
+
+test("validate_data.py rejects pasted code, unknown sources, and loosened use modes in design cards", () => {
+  const probe = `
+import sys
+sys.path.insert(0, sys.argv[1])
+import validate_data as v
+_, libs = v._read_rows(v.DATA_DIR / "libraries.csv")
+_, techs = v._read_rows(v.DATA_DIR / "techniques.csv")
+clean = []
+v._check_library_contract(libs, techs, clean)
+assert clean == [], clean
+def problems(lib_change=None, tech_change=None):
+    l, t = [dict(r) for r in libs], [dict(r) for r in techs]
+    if lib_change:
+        next(r for r in l if r["Library"] == "React Bits").update(lib_change)
+    if tech_change:
+        t[0].update(tech_change)
+    found = []
+    v._check_library_contract(l, t, found)
+    return " ".join(found)
+assert "not contain code" in problems(tech_change={"The Idea": "<div className='x'>"})
+assert "not contain code" in problems(tech_change={"The Idea": "transition uses cubic-bezier"})
+assert "unknown library" in problems(tech_change={"Studied From": "Nowhere Kit"})
+assert "Use Mode" in problems(lib_change={"Use Mode": "use-directly"})
+assert "License must be non-empty" in problems(lib_change={"License": ""})
+assert "https URL" in problems(lib_change={"Where To Look": "reactbits.dev"})
+print("ok")
+`;
+  const res = spawnSync(PYTHON, ["-c", probe, designIntelScripts], { encoding: "utf8" });
+  assert.equal(res.status, 0, res.stderr || res.stdout);
+  assert.match(res.stdout, /ok/);
+});
+
+test("ui-design routes to the library study guide and every card keeps its promise there", () => {
+  const skill = readFileSync(join(uiDesignDir, "SKILL.md"), "utf8");
+  const guide = readFileSync(join(uiDesignDir, "references", "library-study.md"), "utf8");
+  assert.match(skill, /references\/library-study\.md/);
+  for (const needed of ["Beat the runner-up", "Copy Check", "use-directly", "plain-base", "study-only"]) {
+    assert.ok(guide.includes(needed), `library-study.md should cover ${needed}`);
+  }
+  const count = (file) =>
+    Number(
+      spawnSync(
+        PYTHON,
+        ["-c", "import csv,sys;print(sum(1 for _ in csv.DictReader(open(sys.argv[1],encoding='utf-8'))))",
+          join(uiDesignDir, "design-intel", "data", file)],
+        { encoding: "utf8" }
+      ).stdout
+    );
+  assert.ok(guide.includes(`\`library\`: ${count("libraries.csv")} cards`), "library count is stale");
+  assert.ok(guide.includes(`\`technique\`: ${count("techniques.csv")} ideas`), "technique count is stale");
 });
 
 test("generate-tokens.cjs compiles 3-layer DTCG JSON with dark overrides to CSS and Tailwind config", () => {

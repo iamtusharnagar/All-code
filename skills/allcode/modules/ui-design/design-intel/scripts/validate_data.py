@@ -69,6 +69,20 @@ LANDING_QUANTIFIED_CLAIM = re.compile(
     r"\b(?:increases?|reduces?)\s+(?:engagement|conversion|returns?)\b",
     re.I,
 )
+LIBRARY_USE_MODES = {
+    "behavior base": {"plain-base"},
+    "styled ui": {"study-only"},
+    "animated parts": {"study-only"},
+    "animation engine": {"plain-base"},
+    "effects": {"plain-base"},
+    "icons": {"use-directly"},
+    "fonts": {"use-directly"},
+}
+# Technique cards hold ideas in plain words; any of these means code was pasted in.
+TECHNIQUE_CODE_MARKERS = re.compile(
+    r"[{}`]|=>|</?[a-z][\w-]*[ >]|\b(?:className|useState|cubic-bezier|stiffness|damping|layoutId)\b",
+    re.I,
+)
 CHART_RISKS = {"risk:low", "risk:conditional", "risk:high"}
 ICON_ROLES = {"decorative", "meaningful", "interactive", "guideline"}
 ICON_CONTEXTS = {"decorative", "meaningful", "interactive"}
@@ -774,6 +788,49 @@ def _check_landing_claims(rows, problems):
             )
 
 
+def _check_library_contract(libraries, techniques, problems):
+    """Libraries are teachers, not shops: every card needs terms, a giveaway look
+    and a source; every technique is a worded idea traced to a known library."""
+    names = set()
+    for row in libraries:
+        identity = f"[library:{row.get('Library') or row.get('No', '?')}]"
+        for column, value in row.items():
+            if not (value or "").strip():
+                problems.append(f"{identity} {column} must be non-empty")
+        name = row.get("Library", "").strip().casefold()
+        if name in names:
+            problems.append(f"{identity} duplicate library")
+        names.add(name)
+        allowed = LIBRARY_USE_MODES.get(row.get("Shelf"))
+        if allowed is None:
+            problems.append(f"{identity} unknown Shelf '{row.get('Shelf')}'")
+        elif row.get("Use Mode") not in allowed:
+            problems.append(f"{identity} Use Mode must be one of {sorted(allowed)}")
+        parsed = urlsplit(row.get("Where To Look", ""))
+        if parsed.scheme != "https" or not parsed.hostname:
+            problems.append(f"{identity} Where To Look must be an https URL")
+        if not _valid_date(row.get("Verified At", "")):
+            problems.append(f"{identity} requires ISO Verified At")
+
+    seen = set()
+    for row in techniques:
+        identity = f"[technique:{row.get('Technique') or row.get('No', '?')}]"
+        for column, value in row.items():
+            if not (value or "").strip():
+                problems.append(f"{identity} {column} must be non-empty")
+            elif TECHNIQUE_CODE_MARKERS.search(value):
+                problems.append(f"{identity} {column} must describe the idea, not contain code")
+        name = row.get("Technique", "").strip().casefold()
+        if name in seen:
+            problems.append(f"{identity} duplicate technique")
+        seen.add(name)
+        for source in _split(row.get("Studied From", ""), ";"):
+            if source.strip().casefold() not in names:
+                problems.append(f"{identity} Studied From unknown library '{source.strip()}'")
+        if not _valid_date(row.get("Verified At", "")):
+            problems.append(f"{identity} requires ISO Verified At")
+
+
 def _check_core_data_contract(domain_rows, problems):
     _check_color_contract(domain_rows.get("color", []), problems)
     _check_chart_contract(domain_rows.get("chart", []), problems)
@@ -784,6 +841,8 @@ def _check_core_data_contract(domain_rows, problems):
     _check_app_interface_contract(domain_rows.get("web", []), problems)
     _check_react_contract(domain_rows.get("react", []), problems)
     _check_landing_claims(domain_rows.get("landing", []), problems)
+    _check_library_contract(
+        domain_rows.get("library", []), domain_rows.get("technique", []), problems)
 
 
 def _valid_provenance_source(source, source_index, identity, problems):

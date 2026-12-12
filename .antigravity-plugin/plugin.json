@@ -1,7 +1,7 @@
 {
   "name": "allcode",
   "displayName": "Allcode",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Unified AI coding, engineering, UI/UX design, motion video, and browser game plugin that invokes automatically (or via /allcode).",
   "logo": "assets/antigravity-logo.png",
   "suggestedPrompts": [

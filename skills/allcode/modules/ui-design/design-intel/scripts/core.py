@@ -85,6 +85,16 @@ CSV_CONFIG = {
         "file": "google-fonts.csv",
         "search_cols": ["Family", "Category", "Stroke", "Classifications", "Keywords", "Subsets", "Designers"],
         "output_cols": ["Family", "Category", "Stroke", "Classifications", "Styles", "Variable Axes", "Subsets", "Designers", "Popularity Rank", "Google Fonts URL"]
+    },
+    "library": {
+        "file": "libraries.csv",
+        "search_cols": ["Library", "Shelf", "Keywords", "Good At", "Feeling", "Works With"],
+        "output_cols": ["Library", "Shelf", "Use Mode", "Good At", "Feeling", "Avoid When", "Works With", "License", "Known Gaps", "Signature Look", "Where To Look", "Verified At"]
+    },
+    "technique": {
+        "file": "techniques.csv",
+        "search_cols": ["Technique", "Group", "Keywords", "Feels Like", "Good For"],
+        "output_cols": ["Technique", "Group", "Feels Like", "The Idea", "Leave Open", "Careful", "Calm Version", "Good For", "Not For", "Studied From"]
     }
 }
 
@@ -244,6 +254,7 @@ _DOMAIN_QUERY_REWRITES = {
               "useeffect": "effects"},
     "web": {"aria": "accessibility", "outline": "focus",
             "semantic": None, "autocomplete": "input", "preconnect": None},
+    "technique": {"micro-interaction": None, "microinteraction": None},
 }
 
 
@@ -767,7 +778,9 @@ def _domain_keywords():
         "icons": ["icon", "icons", "lucide", "phosphor", "heroicons", "symbol", "glyph", "pictogram", "svg icon"],
         "gsap": ["gsap", "quickto", "scrolltrigger", "stagger", "magnetic cursor", "parallax", "page transition", "scroll reveal", "scroll-triggered", "scrollytelling", "flip plugin", "splittext", "shimmer", "skeleton loader"],
         "react": ["react", "next.js", "nextjs", "suspense", "memo", "usecallback", "useeffect", "rerender", "bundle", "waterfall", "barrel", "dynamic import", "rsc", "server component"],
-        "web": ["aria", "focus", "outline", "semantic", "virtualize", "autocomplete", "form", "input type", "preconnect", "drag reorder", "single pointer", "touch target", "native accessibility"]
+        "web": ["aria", "focus", "outline", "semantic", "virtualize", "autocomplete", "form", "input type", "preconnect", "drag reorder", "single pointer", "touch target", "native accessibility"],
+        "library": ["component library", "ui library", "animation library", "icon library", "font library", "ui kit", "component kit", "headless", "unstyled"],
+        "technique": ["micro-interaction", "microinteraction", "interaction idea", "motion idea"]
     }
     _DOMAIN_KEYWORDS_SIGNATURE = signature
     return _DOMAIN_KEYWORDS
@@ -805,7 +818,7 @@ def _rewrite_query_for_domain(query, domain, index):
 # deterministic instead of depending on dict/hash ordering.
 _DOMAIN_TIEBREAK_ORDER = [
     "ux", "product", "style", "color", "typography", "google-fonts",
-    "chart", "landing", "icons", "gsap", "react", "web",
+    "chart", "landing", "icons", "gsap", "react", "web", "library", "technique",
 ]
 _DOMAIN_TIEBREAK_RANK = {
     domain: rank for rank, domain in enumerate(_DOMAIN_TIEBREAK_ORDER)

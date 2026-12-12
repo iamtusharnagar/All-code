@@ -19,7 +19,7 @@ python "<module-dir>/design-intel/scripts/search.py" "<query>" --stack <stack>
 2. **One intent, 2–5 meaningful terms:** e.g. `"error summary validation" --domain ux` or `"time series threshold" --domain chart`.
 3. **Verify & retry once:** Check that returned categories/rows fit the product and platform. If output is empty or off-topic, retry once with narrower terms or an explicit `--domain`/`--stack`. Never fabricate or persist unverified search hits; if retry still returns 0 rows, state explicitly that general craft defaults are used.
 
-## 12 Curated Domains (`--domain`)
+## 14 Curated Domains (`--domain`)
 
 | Domain | Records | Use For | Example Query |
 |---|---|---|---|
@@ -35,6 +35,8 @@ python "<module-dir>/design-intel/scripts/search.py" "<query>" --stack <stack>
 | `gsap` | 20 | Subtle / Standard / Complex GSAP snippets & perf guards | `"stagger list grid" --domain gsap` |
 | `react` | 44 | React / Next.js rendering, memoization, bundle perf | `"rerender memo list" --domain react` |
 | `web` | 32 | Native/app interface & safe-area ergonomics | `"touch target safe area" --domain web` |
+| `library` | 46 | Design libraries to study: strengths, licence, gaps, giveaway look ([library-study.md](library-study.md)) | `"enterprise dense table" --domain library -n 5` |
+| `technique` | 38 | Interaction ideas in plain words, to remake rather than copy | `"delete danger button" --domain technique` |
 
 ## 23 Supported Stacks (`--stack`)
 
@@ -73,4 +75,4 @@ Add `--rtl` (`all`, `full`, `partial`, `caveats`) on `--domain style` or `--doma
 
 ---
 
-Part of Allcode `ui-design`. Offline BM25 design intelligence engine and 12-domain / 23-stack datasets adapted from [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) ([MIT](../../../../licenses/ui-ux-pro-max-MIT.txt)).
+Part of Allcode `ui-design`. Offline BM25 design intelligence engine and its original 12-domain / 23-stack datasets adapted from [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) ([MIT](../../../../licenses/ui-ux-pro-max-MIT.txt)). The `library` and `technique` domains are original Allcode research.

@@ -116,7 +116,7 @@ Nested radius: inner = outer − padding, never below 4. A 16px card with 8px pa
 
 ## Icons
 
-lucide, 16 or 18px, stroke 1.5, color of the muted or secondary text role, 8 to 10px gap to the label.
+One set for the whole project (chosen by fit, [library-study.md](library-study.md)), 16 or 18px, stroke 1.5, color of the muted or secondary text role, 8 to 10px gap to the label.
 
 ## Depth & Z-Index Scale
 
