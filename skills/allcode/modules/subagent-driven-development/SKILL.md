@@ -246,6 +246,8 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 [references/handling-reports.md](references/handling-reports.md) and follow
 it, every time you get one.
 
+When a subagent reports an absence claim (`No match.`, `No issues.`, `"unchanged"`) or cites specific line ranges, perform one targeted spot-check on the relevant file or diff before acting on it.
+
 If the implementer asks questions — before starting or mid-task — answer
 clearly and completely, provide additional context if needed, and don't
 rush it into implementation.

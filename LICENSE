@@ -191,3 +191,30 @@ Modifications made in Allcode:
 - Preserved Allcode's non-negotiable safety floor (trust-boundary validation,
   data-loss error handling, security, accessibility, hardware tolerances) and
   dropped always-on `CLAUDE.md` / `.cursor/rules/` auto-injection.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 & MIT — `JuliusBrussee/caveman`):
+
+`skills/allcode/modules/token-efficiency/` (including `SKILL.md`, `scripts/`
+compression, detection, validation, and benchmark helpers), `tests/token-efficiency/`,
+and targeted refactoring/migration, verification, and compact explorer updates in
+`skills/allcode/modules/lean-coding/`, `skills/allcode/modules/verification-before-completion/`,
+`skills/allcode/modules/dispatching-parallel-agents/`, and
+`skills/allcode/modules/subagent-driven-development/` contain material adapted from
+`JuliusBrussee/caveman` (https://github.com/JuliusBrussee/caveman), Copyright 2026
+Julius Brussee, licensed under the Apache License, Version 2.0
+(`licenses/caveman-APACHE-2.0.txt`), with pre-3.0 skill contributions retained under
+the MIT License (`licenses/caveman-MIT.txt`).
+
+Modifications made in Allcode:
+- Synthesized opt-in ASD-STE100-grounded terse/ultra output discipline, terse
+  Conventional Commits, compact one-line review format, and validated markdown/prose
+  compression scripts into one manual-only `modules/token-efficiency/` module under
+  `/allcode` (with zero always-on `SessionStart` / `UserPromptSubmit` hooks, zero
+  telemetry, zero proxy daemons, and zero external SaaS/binary dependencies).
+- Rebranded CLI/backup/environment identifiers cleanly to Allcode (`allcode-compress`
+  / `ALLCODE_COMPRESS_*`, retaining legacy `CAVEMAN_COMPRESS_*` fallback) and adapted
+  refactoring, migration (`expand -> migrate -> verify -> contract`), validation-only,
+  and compact read-only explorer citation/spot-check rules into Allcode's canonical
+  engineering modules.

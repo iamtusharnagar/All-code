@@ -89,7 +89,7 @@ When agents return:
 Good agent prompts are:
 1. **Focused** - One clear problem domain
 2. **Self-contained** - All context needed to understand the problem
-3. **Specific about output** - What should the agent return?
+3. **Specific about output** - What should the agent return? For read-only code-location tasks ("where is X defined / what calls Y"), instruct the subagent to return compact `path:START-END  symbol — short note` citations only for line ranges it actually read (or `No match.` if empty), keeping prose out of main context.
 
 ```markdown
 Fix the 3 failing tests in src/agents/agent-tool-abort.test.ts:
@@ -162,6 +162,7 @@ Agent 3 → Fix tool-approval-race-conditions.test.ts
 
 After agents return:
 1. **Review each summary** - Understand what changed
-2. **Check for conflicts** - Did agents edit same code?
-3. **Run full suite** - Verify all fixes work together
-4. **Spot check** - Agents can make systematic errors
+2. **Spot-check absence claims & citations** - Never accept or reject a subagent's absence claim (`No match.`, `No issues.`, `unchanged`) or line citation without one targeted check of the relevant file, search scope, or diff
+3. **Check for conflicts** - Did agents edit same code?
+4. **Run full suite** - Verify all fixes work together
+5. **Spot check** - Agents can make systematic errors

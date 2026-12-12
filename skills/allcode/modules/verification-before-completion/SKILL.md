@@ -35,6 +35,8 @@ BEFORE claiming any status or expressing satisfaction:
 Skip any step = lying, not verifying
 ```
 
+**Validation-only runs:** When asked only to verify or check existing work, run the smallest sufficient proof set (focused checks before wider gates) and stop once criteria pass. Distinguish `pass`, `fail`, `unavailable`, and `blocked` exactly, and do **not** edit product code or add unrequested polish, cleanup, or unrelated tests unless fixes were requested.
+
 ## Common Failures
 
 | Claim | Requires | Not Sufficient |

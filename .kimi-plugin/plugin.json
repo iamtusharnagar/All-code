@@ -27,6 +27,8 @@
     "motion-video",
     "browser-game",
     "playable-ads",
+    "token-efficiency",
+    "compression",
     "workflow"
   ],
   "skills": "./skills/",

@@ -5,7 +5,7 @@ description: Use when writing, modifying, simplifying, reviewing, or refactoring
 
 # Lean Coding
 
-Solve the whole task with the least new code. The best code is the code never written — never confused with cutting safety, error handling, or completeness.
+Solve the whole task cleanly across the right ownership boundaries. The best code is the code never written — never confused with cutting safety, error handling, clarity, or completeness.
 
 **Tradeoff:** These rules bias toward caution and clarity over speed. For trivial one-line edits, use judgment.
 
@@ -40,7 +40,9 @@ Take the first option that fully works:
 
 - **Be lazy about complexity, never about completeness:** Finish every part the task needs, including callers, tests, and fixtures your change affects.
 - **No speculative code or single-use abstractions:** No unrequested features, abstractions for single-use code (wrappers, ABCs, single-product factories), unrequested flexibility/config knobs, type conversions, boilerplate, or "for later" scaffolding. Avoid speculative error handling for impossible internal states (invariants already enforced at the boundary by trusted callers), while **never** cutting trust-boundary validation or data-loss guards. Keep values in the form the platform already gives you. Deletion beats addition.
+- **Optimize total system complexity & ownership, not lines changed:** Never force a multi-layer change into a cramped single-file patch, duplicated guard, or misplaced logic just to minimize line count. Deliver coherent changes in the layer that owns the invariant.
 - **Senior-engineer simplification check:** If you wrote 200 lines where 50 would solve the task cleanly, rewrite it. Ask yourself: *"Would a senior engineer say this is overcomplicated?"* If yes, simplify before finishing.
+- **Safe refactoring & migrations:** For structural refactors (establish baseline proof first, separate from feature edits, move one ownership boundary at a time keeping intermediate states buildable) and schema/API/protocol/config transitions (`expand → migrate → verify → contract`, forward + rollback paths, mixed-version safety, idempotent retries, no implicit destructive contraction), read `references/refactoring-and-migrations.md`.
 - **Fix shared root causes once:** Before editing a bug, grep every caller of the function you touch and fix the shared code once instead of patching one caller (see `modules/systematic-debugging/SKILL.md`).
 - **Preserve safety across refactors:** Code you move or merge keeps all error handling and validation.
 - **Prefer edge-case correctness:** Between options of equal size, pick the one correct on edge cases (watch for parser-vs-validator traps that accept partial or malformed input).
