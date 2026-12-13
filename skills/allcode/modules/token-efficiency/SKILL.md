@@ -7,7 +7,7 @@ description: Use ONLY when explicitly requested — switches replies to terse/ul
 
 Compress prose, commits, reviews, or markdown instruction files while keeping every technical fact, safety boundary, and exact literal intact.
 
-**Opt-in only:** Never enable terse output unrequested, and never force fake broken grammar or caricature. If the user says `normal mode` or `stop terse`, revert immediately to normal prose in one line.
+**Opt-in only:** Never enable terse output unrequested, and never force fake broken grammar or caricature. If the user says `normal mode` or `stop terse`, revert immediately to normal prose in one line. By default (and on all persisted human-facing artifacts outside Section 2/3/4 opt-in workflows), follow `../humanizer/SKILL.md`; even when terse chat mode is active, keep `humanizer`'s accuracy, quote protection, zero chatbot residue, and zero hype rules.
 
 **Honesty floor:** Output style only shortens generated replies — it does not shrink input context, tool payloads, or per-request billing, and on short Q&A the instruction overhead can outweigh output savings. Never invent unmeasured token or dollar savings claims.
 

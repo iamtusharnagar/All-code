@@ -31,6 +31,7 @@ Write `DESIGN.md` following the canonical format:
 ## UX Copy Clarification & Onboarding Playbooks
 
 ### UX Copy Clarification (`clarify`)
+- **English prose & anti-AI-writing baseline:** Apply `../../humanizer/SKILL.md` unconditionally to all English prose in onboarding, landing pages, empty states, and docs while respecting the UI microcopy rules below (no trailing periods on labels/buttons, RTL/CJK rules in `rtl.md`/`cjk.md`).
 - **Actions & Navigation:** Pair a specific verb + object (`Delete project`, not `Yes`/`OK`/`Submit`). For destructive actions, prefer safe undo where recoverable; when confirming, name both object and consequence on the prompt and button.
 - **3-Part Actionable Errors:** State **(1) what failed**, **(2) why** (when known and helpful, never raw codes), and **(3) how to recover** — preserving user input, never mocking payment/privacy/deletion loss.
 - **5 Distinct Empty States:** Tailor copy and actions for *(a) First use* (what appears here, why it matters, primary CTA + template option), *(b) User cleared* (light touch, easy recreate), *(c) No results* (suggest broader query / clear-filters button), *(d) No permissions* (why blocked + how to request access), and *(e) Error* (what failed + retry).

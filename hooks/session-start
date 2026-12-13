@@ -90,7 +90,7 @@ case "${BASH_VERSION:-}" in
 esac
 
 escape_for_json "$allcode_content"
-session_context="<EXTREMELY_IMPORTANT>\nYou have Allcode active.\n\n**Below is the full content of your 'allcode' router skill - it is ALREADY LOADED and invokes automatically whenever tasks match (or via /allcode). Read routed modules directly from skills/allcode/modules/<module-name>/SKILL.md, and keep modules/token-efficiency/ opt-in unless explicitly requested:**\n\n${allcode_escaped}\n</EXTREMELY_IMPORTANT>"
+session_context="<EXTREMELY_IMPORTANT>\nYou have Allcode active.\n\n**Below is the full content of your 'allcode' router skill - it is ALREADY LOADED and invokes automatically whenever tasks match (or via /allcode). Read routed modules directly from skills/allcode/modules/<module-name>/SKILL.md, always apply skills/allcode/modules/humanizer/SKILL.md unconditionally to all English prose (preserving quotes, code, paths, commands, YAML, and link targets), and keep modules/token-efficiency/ opt-in unless explicitly requested:**\n\n${allcode_escaped}\n</EXTREMELY_IMPORTANT>"
 
 emit_json() {
   trap '' PIPE

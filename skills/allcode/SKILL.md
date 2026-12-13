@@ -1,6 +1,6 @@
 ---
 name: allcode
-description: Unified software engineering, planning, debugging, TDD, lean coding, code review, repo audit, modern web, UI/UX design, motion video, browser game, Chrome extension, and verification framework. Invoke automatically before building features, designing UI, debugging errors, writing tests, refactoring, reviewing code, auditing repos, or claiming completion (or via /allcode).
+description: Unified software engineering, planning, debugging, TDD, lean coding, code review, repo audit, modern web, UI/UX design, motion video, browser game, Chrome extension, verification, and always-on prose humanizer framework. Invoke automatically before building features, designing UI, writing/editing prose, debugging errors, writing tests, refactoring, reviewing code, auditing repos, or claiming completion (or via /allcode).
 ---
 
 # Allcode — Unified Engineering & Design Orchestrator
@@ -31,6 +31,7 @@ Read the matching module file(s) from **`modules/`** relative to this `SKILL.md`
 | **Build, polish, or verify 2D, 3D (Three.js), or 9:16 Playable Ad browser games** | `modules/browser-game/SKILL.md` *(Fast/Full tracks, whitebox-first loop, 3C contracts, WebAudio SFX/BGM, Playable Ad 390x844 & WeChat/TapTap packaging; pair with `modules/ui-design/SKILL.md` for HUD/menu craft)* |
 | **Fix a bug / failing test / error / unexpected behavior** | 1. `modules/systematic-debugging/SKILL.md`<br>2. `modules/test-driven-development/SKILL.md` |
 | **Implement a task, simplify/refactor safely, migrate schema/API/config, or write code / tests** | 1. `modules/test-driven-development/SKILL.md`<br>2. `modules/lean-coding/SKILL.md` *(surfaces assumptions, enforces surgical minimal diffs, destructive/recovery & test-preservation gates, untrusted-input boundaries, safe refactoring, expand/migrate/verify/contract transitions & verifiable goals; use `lean-coding` alone only for trivial static edits with no branches)* |
+| **Write, edit, or review English prose (docs, READMEs, UX/marketing copy, emails, PR/issue text, replies)** | `modules/humanizer/SKILL.md` + `modules/humanizer/references/patterns.md` *(**always on unconditionally** — applies across every task regardless of prompt; protects quotes, facts, code, paths, YAML, and link targets)* |
 | **Use opt-in terse/ultra replies, draft terse Conventional Commits, format one-line PR reviews, or compress markdown/instruction files** | `modules/token-efficiency/SKILL.md` *(opt-in ONLY when explicitly requested; preserves code, URLs, paths, negations, and numbers with out-of-tree backups & `validate.py`)* |
 | **Run an already-written plan** | `modules/subagent-driven-development/SKILL.md` (with subagents) or `modules/executing-plans/SKILL.md` (inline) |
 | **Handle 2+ independent tasks in parallel** | `modules/dispatching-parallel-agents/SKILL.md` |
@@ -59,6 +60,7 @@ Read the matching module file(s) from **`modules/`** relative to this `SKILL.md`
 
 ## Core Non-Negotiables
 
+- **Always humanize English prose (unconditional, no exceptions):** On every task — no matter what — apply `modules/humanizer/SKILL.md` (and `modules/humanizer/references/patterns.md` when editing or reviewing prose) to all English prose you write, edit, review, or output, while preserving direct quotes, code, identifiers, paths, commands, YAML metadata, and link targets verbatim (and respecting explicit `modules/token-efficiency/` terse/compression requests when asked).
 - **Never jump straight into coding** on a new feature or architectural design task before `modules/brainstorming/SKILL.md` (or before auditing and confirming Direction in `modules/ui-design/SKILL.md` for UI redesigns/unslopping).
 - **Never guess at bug fixes** before root-cause investigation (`modules/systematic-debugging/SKILL.md`).
 - **Never claim tests pass or work is complete** without fresh verification command output after your last edit (`modules/verification-before-completion/SKILL.md`).

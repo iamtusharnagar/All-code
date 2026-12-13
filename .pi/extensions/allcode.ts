@@ -70,7 +70,7 @@ ${BOOTSTRAP_MARKER}
 
 You have Allcode active.
 
-The allcode router skill content is included below and is already loaded for this Pi session. Follow it automatically when tasks match (or when /skill:allcode is invoked). Do not try to load allcode again, and keep modules/token-efficiency/ opt-in unless explicitly requested.
+The allcode router skill content is included below and is already loaded for this Pi session. Follow it automatically when tasks match (or when /skill:allcode is invoked), and always apply modules/humanizer/SKILL.md unconditionally to all English prose (preserving quotes, code, paths, commands, YAML, and link targets). Do not try to load allcode again, and keep modules/token-efficiency/ opt-in unless explicitly requested.
 
 ${body}
 

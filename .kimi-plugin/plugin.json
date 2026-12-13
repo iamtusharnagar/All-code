@@ -1,6 +1,6 @@
 {
   "name": "allcode",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Unified AI coding, engineering, and software design methodology invoked automatically (or via /allcode).",
   "author": {
     "name": "Tushar Nagar",
@@ -27,6 +27,8 @@
     "motion-video",
     "browser-game",
     "playable-ads",
+    "humanizer",
+    "prose",
     "token-efficiency",
     "compression",
     "workflow"
@@ -35,7 +37,7 @@
   "sessionStart": {
     "skill": "allcode"
   },
-  "skillInstructions": "Kimi Code tool mapping for Allcode (invoked automatically, or via /allcode):\n\n- When an Allcode module says to ask the user, ask clarifying questions, ask one question at a time, present multiple-choice options, or wait for the user's choice, call Kimi Code's `AskUserQuestion` tool.\n- For `AskUserQuestion`, provide 1 question with 2-4 concrete options when possible and suffix the recommended option with `(Recommended)`.\n- When an Allcode module refers to `TodoWrite`, use Kimi Code's `TodoList` tool.\n- When an Allcode module dispatches a subagent, use Kimi Code's `Agent` tool (`subagent_type: \"coder\"` for implementation/review, `\"explore\"` for read-only exploration, `\"plan\"` for planning).\n- When an Allcode module refers to loading another module (`modules/<name>/SKILL.md`), read that module file directly with `Read`.\n- Use Kimi Code's `Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`, `FetchURL`, `WebSearch`, and MCP tools by their actual exposed names.",
+  "skillInstructions": "Kimi Code tool mapping for Allcode (invoked automatically, or via /allcode):\n\n- Always apply `skills/allcode/modules/humanizer/SKILL.md` unconditionally to all English prose you write, edit, review, or output (preserving direct quotes, code, paths, commands, YAML metadata, and link targets).\n- When an Allcode module says to ask the user, ask clarifying questions, ask one question at a time, present multiple-choice options, or wait for the user's choice, call Kimi Code's `AskUserQuestion` tool.\n- For `AskUserQuestion`, provide 1 question with 2-4 concrete options when possible and suffix the recommended option with `(Recommended)`.\n- When an Allcode module refers to `TodoWrite`, use Kimi Code's `TodoList` tool.\n- When an Allcode module dispatches a subagent, use Kimi Code's `Agent` tool (`subagent_type: \"coder\"` for implementation/review, `\"explore\"` for read-only exploration, `\"plan\"` for planning).\n- When an Allcode module refers to loading another module (`modules/<name>/SKILL.md`), read that module file directly with `Read`.\n- Use Kimi Code's `Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`, `FetchURL`, `WebSearch`, and MCP tools by their actual exposed names.",
   "interface": {
     "displayName": "Allcode",
     "shortDescription": "Unified planning, TDD, debugging, review, and design workflows",

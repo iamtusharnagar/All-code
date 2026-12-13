@@ -56,7 +56,7 @@ When Allcode modules request actions, substitute OpenCode equivalents:
 - Search files → \`grep\`, \`glob\`
 - Fetch a URL → \`webfetch\`
 
-Keep \`modules/token-efficiency/\` opt-in unless explicitly requested.`;
+Always apply \`modules/humanizer/SKILL.md\` unconditionally to all English prose you write, edit, review, or output (preserving quotes, code, paths, commands, YAML metadata, and link targets), and keep \`modules/token-efficiency/\` opt-in unless explicitly requested.`;
 
 export const V2_MAPPING = `**Tool Mapping for OpenCode:**
 When Allcode modules request actions, substitute OpenCode equivalents:
@@ -70,7 +70,7 @@ When Allcode modules request actions, substitute OpenCode equivalents:
 - Fetch a URL → \`webfetch\`
 - Search the web → \`websearch\`
 
-Keep \`modules/token-efficiency/\` opt-in unless explicitly requested.`;
+Always apply \`modules/humanizer/SKILL.md\` unconditionally to all English prose you write, edit, review, or output (preserving quotes, code, paths, commands, YAML metadata, and link targets), and keep \`modules/token-efficiency/\` opt-in unless explicitly requested.`;
 
 const _bootstrapCache = new Map();
 const BOOTSTRAP_MARKER = '<EXTREMELY_IMPORTANT>\nYou have Allcode active.';
@@ -89,7 +89,7 @@ const getBootstrapContent = (toolMapping) => {
 
   _bootstrapCache.set(toolMapping, `${BOOTSTRAP_MARKER}
 
-**IMPORTANT: The allcode router skill is included below and is ALREADY LOADED for this session. Follow it automatically whenever tasks match (or when /allcode is invoked). Do NOT use the skill tool to load "allcode" again.**
+**IMPORTANT: The allcode router skill is included below and is ALREADY LOADED for this session. Follow it automatically whenever tasks match (or when /allcode is invoked), and always apply \`modules/humanizer/SKILL.md\` unconditionally to all English prose. Do NOT use the skill tool to load "allcode" again.**
 
 ${content}
 

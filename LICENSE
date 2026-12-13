@@ -254,3 +254,22 @@ Modifications made in Allcode:
   workflow hygiene checks into `tests/allcode-checks/repo_hygiene.py`, integrated with
   `tests/allcode-checks/test-allcode-structure.sh` (skipping binary asset blobs and
   supporting both git-tracked checkouts and plain directories).
+
+---
+
+Third-Party Attribution & License Notice (MIT — `blader/humanizer`):
+
+`skills/allcode/modules/humanizer/`, `tests/humanizer/`, and unconditional prose-rule
+references in `skills/allcode/SKILL.md`, `rules/AGENTS.md`, `GEMINI.md`, and harness
+bootstraps contain material adapted from `blader/humanizer`
+(https://github.com/blader/humanizer), Copyright (c) 2025 Siqi Chen, licensed under the
+MIT License (`licenses/humanizer-MIT.txt`).
+
+Modifications made in Allcode:
+- Split the core editing workflow, reader/quote/voice/informal-text protections, file-editing
+  protocol, and compact 26-pattern index into `skills/allcode/modules/humanizer/SKILL.md`
+  (<20KB limit) with complete before/after/keep examples in `references/patterns.md`, and
+  relocated behavioral edit checks into `tests/humanizer/edits.md`.
+- Integrated `humanizer` as an unconditional always-on prose rule across all Allcode
+  harnesses, harmonized with `modules/ui-design/` UI microcopy and opt-in
+  `modules/token-efficiency/` boundaries.
