@@ -28,6 +28,7 @@ Subagent (general-purpose):
     ```bash
     git diff --stat [BASE_SHA]..[HEAD_SHA]
     git diff [BASE_SHA]..[HEAD_SHA]
+    git ls-files --others --exclude-standard
     ```
 
     ## The spec is a vision document
@@ -81,13 +82,14 @@ Subagent (general-purpose):
     - Security concerns (injection, weak randomness, secrets, untrusted input checks)?
     - Integrates cleanly with surrounding code?
 
-    **Lean & reuse (YAGNI) & Surgical diffs:**
+    **Lean, reuse (YAGNI), Fowler Smells & Surgical diffs:**
     - Delete: dead code created by this change (newly orphaned imports, variables, helpers), unused options/flags, speculative features (grep whole tree incl. tests/fixtures/dynamic refs before calling unused)
     - Surgical diff & style fidelity: flag drive-by edits to untouched adjacent code/comments/formatting, unrequested style or type-annotation churn, and deletion of pre-existing dead code outside task scope
     - Reuse: existing helper in the repo already does this (name its path), or standard library / platform feature / installed dep already handles it
     - YAGNI: single-use abstractions (single-implementation interface, single-product factory, pass-through wrapper), unneeded config, or 200 lines where 50 would do
     - Merge or split: near-copies that must change together, or one function mixing unrelated jobs (split by job, never by line count)
     - Respect `shortcut: <limit>, <upgrade>` comments as deliberate decisions unless expected load already crosses the named limit
+    - **Fowler code smells baseline** (always overridden by documented repo standards; skip anything automated tooling checks; report strictly as labeled judgment calls, never hard breaches): *Mysterious Name* -> rename cleanly; *Duplicated Code* -> extract shared shape; *Feature Envy* -> move method onto data it envies; *Data Clumps* -> bundle recurring params; *Primitive Obsession* -> small domain type; *Repeated Switches* -> polymorphism/map; *Shotgun Surgery* -> gather cohesive changes; *Divergent Change* -> split unrelated reasons; *Speculative Generality* -> inline unrequested hooks; *Message Chains* -> hide deep `a.b().c()` walks; *Middle Man* -> cut pass-throughs; *Refused Bequest* -> composition over partial inheritance.
 
     **Testing:**
     - Tests verify real behavior, not mocks?

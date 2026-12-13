@@ -9,6 +9,8 @@ description: Use when encountering any bug, test failure, or unexpected behavior
 
 **Core principle:** ALWAYS find root cause before attempting fixes. Symptom fixes are failure.
 
+Silently consult `GLOSSARY.md` (or `GLOSSARY-MAP.md`) and nearby `docs/adr/` files if present so domain terms match the codebase. Redact all secrets (`<REDACTED>`) in shown commands, logs, and captured artifacts, passing credentials only via environment variables.
+
 **Violating the letter of this process is violating the spirit of debugging.**
 
 ## The Iron Law
@@ -55,11 +57,11 @@ You MUST complete each phase before proceeding to the next.
    - Read stack traces completely
    - Note line numbers, file paths, error codes
 
-2. **Reproduce Consistently**
-   - Can you trigger it reliably?
-   - What are the exact steps?
-   - Does it happen every time?
-   - If not reproducible → gather more data, don't guess
+2. **Reproduce Consistently & Build a Tight Red Loop**
+   - Build one **tight, deterministic, red-capable command** asserting the exact symptom (see `references/feedback-loops.md` for 10 ordered loop patterns, 100x stress amplification for intermittent flakes, secret redaction, and `scripts/hitl-loop.template.sh` for unavoidable human-in-the-loop steps)
+   - Run it and confirm it reproduces the **user's exact failure**
+   - **Minimise:** strip inputs, callers, config, and steps one at a time while keeping the loop red until every remaining piece is load-bearing
+   - If not reproducible and no loop can be built -> stop, list what you tried, and ask for access, a redacted artifact, or temporary instrumentation — never guess
 
 3. **Check Recent Changes**
    - What changed that could cause this?
@@ -145,19 +147,18 @@ You MUST complete each phase before proceeding to the next.
 
 **Scientific method:**
 
-1. **Form Single Hypothesis**
-   - State clearly: "I think X is the root cause because Y"
-   - Write it down
-   - Be specific, not vague
+1. **Form 3–5 Ranked Falsifiable Hypotheses**
+   - Generating only one anchors on the first plausible guess; list 3–5 ranked causes with falsifiable predictions (`"If <X> is the cause, then changing <Y> removes the symptom / <Z> worsens it"`). Discard any vibe without a testable prediction.
+   - When helpful, show the ranked list briefly before testing so your human partner can re-rank or rule out known areas (proceed without stalling if unavailable).
 
-2. **Test Minimally**
-   - Make the SMALLEST possible change to test hypothesis
-   - One variable at a time
-   - Don't fix multiple things at once
+2. **Test & Instrument Minimally (One Variable at a Time)**
+   - Prefer debugger/REPL inspection first, then targeted boundary probes tagged with a unique prefix such as `[DEBUG-a4f2]` so cleanup is a single `grep` (never "log everything").
+   - **Performance regressions:** Establish a baseline measurement (timing harness, profiler, query plan) and bisect — do not scatter logs into hot paths.
+   - Make the SMALLEST possible change to test the top hypothesis. Don't fix multiple things at once.
 
 3. **Verify Before Continuing**
    - Did it work? Yes → Phase 4
-   - Didn't work? Form NEW hypothesis
+   - Didn't work? Cross it off and test the next hypothesis (or form a NEW ranked list)
    - DON'T add more fixes on top
 
 4. **When You Don't Know**
@@ -170,10 +171,9 @@ You MUST complete each phase before proceeding to the next.
 
 **Fix the root cause, not the symptom:**
 
-1. **Create Failing Test Case**
-   - Simplest possible reproduction
-   - Automated test if possible
-   - One-off test script if no framework
+1. **Create Failing Test Case at a Correct Seam**
+   - Turn the minimised repro into a failing automated test at a seam that exercises the real multi-caller/call-site bug pattern (if no sound seam exists to lock the bug down, note that architectural gap via `modules/codebase-design/SKILL.md`)
+   - One-off test script only if no framework exists; verify red against a clean tree (`git diff` if you tested a forced mutation)
    - MUST have before fixing
    - Use the `modules/test-driven-development/SKILL.md` skill for writing proper failing tests
 
@@ -184,10 +184,10 @@ You MUST complete each phase before proceeding to the next.
    - No "while I'm here" improvements
    - No bundled refactoring
 
-3. **Verify Fix**
-   - Test passes now?
-   - No other tests broken?
-   - Issue actually resolved?
+3. **Verify Fix & Clean Up**
+   - Both the regression test and original un-minimised Phase 1 feedback loop pass?
+   - Remove all `[DEBUG-...]` instrumentation (`grep` the tag) and delete throwaway harnesses
+   - No other tests broken? State the winning hypothesis in the commit or PR message so future debuggers learn
    - Use the `modules/verification-before-completion/SKILL.md` skill before claiming success
 
 4. **If Fix Doesn't Work**

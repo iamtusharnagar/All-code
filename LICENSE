@@ -301,3 +301,31 @@ Modifications made in Allcode:
   component, text-occlusion, mobile parity, and wiring-diff checks while preserving
   Allcode's non-`0.01ms` reduced-motion safeguards and Chromium `color-mix(in oklab)`
   neutral-mixing rules.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `mattpocock/skills`):
+
+`skills/allcode/modules/codebase-design/`, `domain-modeling/`, `docs-architecture/`,
+`issue-triage/`, `longform-writing/`, `primary-research/`, `prototyping/`,
+`questionnaires/`, `session-handoff/`, `session-retro/`, `setup-wizard/`, `teaching/`,
+`wayfinding/`, `workflow-automation/`, and upgrades in `brainstorming/`,
+`writing-plans/`, `subagent-driven-development/`, `systematic-debugging/`,
+`test-driven-development/`, `requesting-code-review/`,
+`finishing-a-development-branch/`, `writing-skills/`, and `humanizer/` contain
+material adapted from `mattpocock/skills`
+(https://github.com/mattpocock/skills), Copyright (c) 2026 Matt Pocock, licensed under
+the MIT License (`licenses/mattpocock-skills-MIT.txt`). PR summary visual patterns in
+`finishing-a-development-branch/references/pr-template.md` also retain upstream
+credit to Dex Horthy (`humanlayer/skills` `show-me`).
+
+Modifications made in Allcode:
+- Integrated non-overlapping engineering, architecture, domain-modeling, prototyping,
+  wayfinding, triage, wizard, retrospective, docs, teaching, writing, and factory
+  workflows into `skills/allcode/modules/` under Allcode's single auto-invoked
+  `/allcode` router and `<20,000` byte `SKILL.md` limits.
+- Synthesized design-tree grilling, vertical tracer-bullet slicing, wide-refactor
+  sequencing, 10-tier red debugging loops, mock-drift guards, two-axis Standards/Spec
+  review with Fowler smell baselines, visual PR templates, and agent-doc pruning into
+  Allcode's existing modules, replacing platform-locked Claude/setup scripts with
+  harness-neutral paths and zero-setup defaults.

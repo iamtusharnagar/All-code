@@ -7,7 +7,7 @@ description: Use when implementing any feature or bugfix, before writing impleme
 
 ## Overview
 
-Write the test first. Watch it fail. Write minimal code to pass.
+Write the test first. Watch it fail. Write minimal code to pass. Silently read `GLOSSARY.md` (or `GLOSSARY-MAP.md`) and nearby `docs/adr/` files if present so test names match project domain vocabulary.
 
 **Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
 
@@ -68,7 +68,9 @@ digraph tdd_cycle {
 }
 ```
 
-### RED - Write Failing Test
+### RED - Write Failing Test (At Agreed Seams, One Vertical Slice)
+
+Before writing tests, identify and agree on the public interface **seams** under test (noting what each catches and misses; consult `modules/codebase-design/SKILL.md` if interface depth or seam placement is unclear). Build in **vertical tracer-bullet slices** (one test -> one minimal implementation -> repeat) rather than horizontal-slicing an entire batch of imagined tests before writing code.
 
 Write one minimal test showing what should happen.
 

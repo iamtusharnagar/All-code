@@ -121,7 +121,7 @@ git push -u origin <feature-branch>
 Then create the pull/merge request against <base-branch> with the forge's
 tooling — its CLI if one is available, or the creation URL most forges
 print when you push — following the repo's PR template and conventions if
-present, and report the URL to your human partner. When drafting commit messages,
+present (otherwise use [references/pr-template.md](references/pr-template.md)), and report the URL to your human partner. When drafting commit messages,
 follow `modules/token-efficiency/SKILL.md` Section 2 (terse Conventional
 Commits; keep explanatory body for breaking changes, security fixes,
 migrations, and reverts).

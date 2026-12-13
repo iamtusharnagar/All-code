@@ -17,7 +17,7 @@ You write test cases (pressure scenarios with subagents), watch them fail (basel
 
 **REQUIRED BACKGROUND:** You MUST understand modules/test-driven-development/SKILL.md before using this skill. That skill defines the fundamental RED-GREEN-REFACTOR cycle. This skill adapts TDD to documentation.
 
-**Official guidance:** For Anthropic's official skill authoring best practices, see references/anthropic-best-practices.md. This document provides additional patterns and guidelines that complement the TDD-focused approach in this skill.
+**Official guidance:** For Anthropic's official skill authoring best practices, see references/anthropic-best-practices.md. For authoring any agent-facing document (`AGENTS.md`, `CLAUDE.md`, module files, and pointed-at docs — context pointers, information hierarchy, completion criteria, leading words, and pruning no-ops/sediment), read [references/writing-for-agents.md](references/writing-for-agents.md).
 
 ## What is a Skill?
 

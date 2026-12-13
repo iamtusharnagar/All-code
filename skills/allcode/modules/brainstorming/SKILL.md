@@ -45,8 +45,9 @@ In an existing project, or when they've given you context (a spec, a plan,
 a handoff, files they pointed at, earlier conversation), dig in before your
 first message. Read what they referred to and the code or material it
 connects to, and keep reading until you can explain how the relevant
-parts work today and what this change would touch. Never ask what the
-project or their context already answers, or reopen what they've
+parts work today and what this change would touch. Silently consult `GLOSSARY.md`
+(or `GLOSSARY-MAP.md`) and any `docs/adr/` files touching that area if present.
+Never ask what the project or their context already answers, or reopen what they've
 already decided. Also check whether existing helpers, native platform
 features, or dropping unrequested options can solve the goal with less
 or zero new code.
@@ -153,7 +154,9 @@ beats a question.
 
 **Do recon.** Once you have a bit of grounding and looking further
 would help, go look: deeper into their codebase or project, their own
-files and data, or the web. Say what you looked for and what you found.
+files and data, or the web (`../primary-research/SKILL.md` for background primary-source checks). Say what you looked for and what you found.
+
+**Design-tree grilling (when stress-testing or resolving concrete branches).** Once the "why" is clear and the remaining choices form a branching decision tree — or whenever your human partner asks to be grilled or stress-tested — switch to [references/grilling.md](references/grilling.md): ask the unblocked frontier in numbered rounds with concrete recommendations, look up every factual question yourself instead of asking, and sharpen overloaded domain terms via `../domain-modeling/SKILL.md`. For huge multi-session initiatives wrapped in fog, propose `../wayfinding/SKILL.md` before forcing a single-session spec.
 
 **Lay out the approaches.** Once you understand what they want, and
 before you write anything up, put the ways of building it in a message
@@ -185,11 +188,11 @@ options, and throwaway prototypes they can click.
 
 **Spike to feel things out.** Agentic work is waterfall, but very, very
 fast. A quick throwaway build is often the cheapest way to learn what
-they want or whether something works. Offer one when it would help.
+they want or whether something works. Offer one via `../prototyping/SKILL.md` (single-file HTML logic demo or `?variant=` UI switcher) when it would help.
 When they just want to spike, get out of the way. Spikes get no tests
 or minimal ones, aren't bulletproof, and skip the plan, implementation,
 and review process. Bring what the spike taught you back into the
-conversation.
+conversation (preserving the prototype on a throwaway branch off main).
 
 ## Play It Back
 
@@ -239,7 +242,8 @@ from without going back to your human partner. Cover:
 - goals, non-goals, anti-goals
 - constraints
 - approaches (above)
-- the parts of the how they decided, as they decided them
+- the parts of the how they decided, as they decided them (include only decision-rich snippets from any prototype — state machine, schema, type shape — never full throwaway demos)
+- testing seams (propose the highest, fewest public seams to test at — ideally one — plus prior test art, and confirm expectations)
 - what's left to the builder
 
 For UI/frontend screens, carry the product direction into `modules/ui-design/SKILL.md` (picking genuinely distant 7-axis combinations from `modules/ui-design/references/axes.md` when presenting visual options) before styling or implementing UI.

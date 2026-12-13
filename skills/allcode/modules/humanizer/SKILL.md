@@ -57,6 +57,7 @@ Identify what sounds off before changing a passage; a different verb or word ord
 
 - **Make it personal.** In a thank-you or apology, name what the other person did or went through. Use "I" and "you" when the relationship calls for it.
 - **Make it clear.** Use familiar words for this audience. Do the arithmetic for the reader when it helps them act. Use an example when it clarifies an unfamiliar idea. Skip explanations they already know.
+- **Plain-language re-pitch (when an explanation fails to land):** When the user says an earlier message was confusing or asks you to re-pitch it, restate it using ASD-STE100 plain English, supply the missing prerequisite context, and use canonical project vocabulary from `GLOSSARY.md` (or `GLOSSARY-MAP.md`) if present.
 - **Keep the writer's rhythm.** Preserve a deliberate pause or joke already in the draft. Avoid adding a string of fragments, a staged reveal, or a punchline just to sound conversational.
 
 ### How to Edit

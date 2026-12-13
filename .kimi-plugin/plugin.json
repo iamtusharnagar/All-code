@@ -1,6 +1,6 @@
 {
   "name": "allcode",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Unified AI coding, engineering, and software design methodology invoked automatically (or via /allcode).",
   "author": {
     "name": "Tushar Nagar",
@@ -31,6 +31,11 @@
     "prose",
     "token-efficiency",
     "compression",
+    "codebase-design",
+    "domain-modeling",
+    "prototyping",
+    "wayfinding",
+    "retro",
     "workflow"
   ],
   "skills": "./skills/",

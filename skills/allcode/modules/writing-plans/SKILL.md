@@ -7,7 +7,7 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 
 ## Overview
 
-Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they will make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they will make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. Silently read `GLOSSARY.md` (or `GLOSSARY-MAP.md`) and nearby `docs/adr/` files if present so names align with project domain vocabulary. DRY. YAGNI. TDD. Frequent commits.
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
@@ -33,12 +33,9 @@ This structure informs the task decomposition. Each task should produce self-con
 
 ## Task Right-Sizing
 
-A task is the smallest unit that carries its own test cycle and is worth a
-fresh reviewer's gate. When drawing task boundaries: fold setup,
-configuration, scaffolding, and documentation steps into the task whose
-deliverable needs them; split only where a reviewer could meaningfully
-reject one task while approving its neighbor. Each task ends with an
-independently testable deliverable.
+A task is the smallest **vertical tracer-bullet slice** that cuts end-to-end through all affected layers (schema, logic, interface, tests), carries its own test cycle, fits inside one fresh context window, and is worth a fresh reviewer's gate. When drawing task boundaries: fold setup, configuration, scaffolding, and documentation steps into the task whose deliverable needs them; put enabling prefactoring first ("make the change easy, then make the easy change"); split only where a reviewer could meaningfully reject one task while approving its neighbor. Each task ends with an independently testable deliverable and declares explicit **`Blocked by`** dependencies so ready-frontier tasks are unambiguous.
+
+**Wide-refactor exception:** When one mechanical change (renaming a column, retyping a shared symbol) fans across call sites so no single vertical slice can stay green, sequence it as **expand → migrate in blast-radius batches → contract** (see `../lean-coding/references/refactoring-and-migrations.md`), marking each migration batch blocked by the expand task and contraction blocked by all migration batches.
 
 ## Step Granularity
 
@@ -93,6 +90,8 @@ owns the code, in that task's own step style.]
 
 ````markdown
 ### Task N: [Component Name]
+
+**Blocked by:** None (ready) | Task <M>
 
 **Files:**
 - Create: `exact/path/to/file.py`
@@ -179,7 +178,7 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 ## Execution Handoff
 
 After saving and self-reviewing the plan, link it for your human partner
-to read. If they have already explicitly supplied an execution method, ask
+to read. *(If they asked to export vertical-slice tickets to GitHub, GitLab, or `.scratch/`, follow [references/issue-export.md](references/issue-export.md).)* If they have already explicitly supplied an execution method, ask
 them to review the plan and confirm it captures what they want; wait for that
 review before implementation, then use the preserved method. Otherwise, ask
 them to review the plan and choose an execution method before implementation.

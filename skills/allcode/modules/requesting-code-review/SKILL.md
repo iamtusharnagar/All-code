@@ -23,15 +23,20 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 
 ## How to Request
 
-**1. Get git SHAs:**
+**1. Pin fixed point & discover standards:**
 ```bash
-BASE_SHA=$(git rev-parse HEAD~1)  # or: git merge-base origin/main HEAD
+BASE_SHA=$(git rev-parse HEAD~1)  # or: git merge-base origin/main HEAD (or user's fixed point)
 HEAD_SHA=$(git rev-parse HEAD)
+# Include untracked files alongside git diff --merge-base "$BASE_SHA"
+git ls-files --others --exclude-standard
 ```
+Scan the repo for documented conventions (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `GLOSSARY.md`, nearby `docs/adr/`) and pass those paths to the reviewer.
 
-**2. Dispatch code reviewer subagent:**
+**2. Dispatch code reviewer subagent(s):**
 
-Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md](code-reviewer.md)
+For branch/PR/spec reviews, you may run either one comprehensive review or **Two-Axis Parallel Review** (two fresh-context subagents in one turn: **Standards + Fowler Smells** vs **Spec Compliance**). Keep Standards and Spec sections separate when reporting — never merge or rerank findings across axes so passing conventions never hides missing requirements (or vice versa).
+
+Dispatch `general-purpose` subagent(s), filling the template at [code-reviewer.md](code-reviewer.md)
 
 **Placeholders:**
 - `{DESCRIPTION}` - Brief summary of what you built
@@ -49,8 +54,8 @@ Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md
 
 When the user directly asks to review uncommitted changes, staged changes, a branch, a commit, or a PR (or when no subagent tool is available), perform the same read-only review using [code-reviewer.md](code-reviewer.md) without modifying any files:
 
-- **Default scope:** Review uncommitted changes if present, otherwise the last commit (or the branch/PR target the user named).
-- **Read connected code:** Never read only the diff — grep callers when signatures, return values, or behaviors change, and read callee/test files plus expected-load context (README, deploy config).
+- **Default scope:** Review uncommitted changes (plus `git ls-files --others --exclude-standard`) if present, otherwise the last commit (or `git diff --merge-base <fixed-point>` for the branch/PR target the user named).
+- **Read connected code & standards:** Never read only the diff — grep callers when signatures, return values, or behaviors change, read callee/test files plus expected-load context (README, deploy config), and apply `CODING_STANDARDS.md` / `CONTRIBUTING.md` / `GLOSSARY.md` alongside the Fowler smell baseline (repo standards override smells; skip anything automated tooling already checks).
 - **Verify before reporting:** Every bug or risk finding must name a concrete failing input or scenario; re-read lines to confirm callers exist and "unused" code is unreferenced across the whole tree. Respect `shortcut: <limit>, <upgrade>` comments unless expected load crosses their limit.
 - **Plain-English numbered output:** Start with `What this change does:` (2–3 sentences), group findings under **Must fix** (Critical), **Should fix** (Important), and **Nice to have** (Minor), numbered continuously across groups with 4 short parts each (**What this is / Problem / Fix / If we skip it**), and end with `Verdict:`, `Lean: -<N> lines possible.` (if applicable), and `Not checked:`. If clean, output `What this change does:`, then `Looks good. Ship.` and one line on what you checked.
 

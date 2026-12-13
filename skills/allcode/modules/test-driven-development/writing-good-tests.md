@@ -126,6 +126,10 @@ tests need lives in test utilities, never as a `destroy()` on the
 production class. Ask: is this method called only from tests? Does this
 class own this resource's lifecycle? Wrong answers → test utility.
 
+**Assert through the interface, never via side channels.** Verify observable behavior through the public interface (`getUser(created.id)`) instead of peeking behind the seam into internal database rows or private fields.
+
+**Guard against mock drift.** Anchor every boundary mock to an independent source of truth — a recorded payload, the dependency's documented types, or a contract test — so a mock never returns or throws something the real dependency cannot. Prefer narrow SDK-style external adapters (`api.getUser(id)`, `api.createOrder(data)`) over generic fetchers that force conditional branching inside mocks, and prefer functions that accept dependencies and return values over in-place mutation.
+
 **Prefer real components over complex mocks.** When mock setup outgrows
 the test logic, mocks miss methods the real components have, or tests
 break when the mock changes, switch to an integration test with real

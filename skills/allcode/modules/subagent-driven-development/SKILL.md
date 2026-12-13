@@ -222,17 +222,11 @@ and fix-round diffs need it.
   later dispatches — a real session's dispatch hit 42k chars of which 99%
   was pasted history. A fresh subagent needs its task, the interfaces it
   touches, and the global constraints. Nothing else.
-- The dispatch carries the no-subagents contract (it is in the
-  implementer template): the implementer never dispatches subagents —
-  not helpers, and never a reviewer. Review arrives from you, after the
-  report. In real sessions, every reviewer a worker spawned duplicated
-  the task review the controller dispatched anyway — a full extra
-  review seat per task.
+- The implementer template carries the no-subagents contract: workers never spawn helpers or duplicate reviewers (review arrives from you after their report).
 - If an earlier task parked a finding in the area this task touches, carry
   a pointer to that ledger entry in the dispatch.
-- Record the implementer's agent identity from the dispatch result —
-  fix-loop rounds 1-3 resume this agent.
-- Never dispatch multiple implementation subagents in parallel (conflicts).
+- Record the implementer's agent identity — fix-loop rounds 1-3 resume it.
+- Never parallelize implementers in one checkout (use [references/frontier-parallelism.md](references/frontier-parallelism.md) only for isolated worktrees on a `Blocked by` graph).
 
 Template: [implementer-prompt.md](implementer-prompt.md)
 
