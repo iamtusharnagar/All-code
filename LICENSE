@@ -273,3 +273,31 @@ Modifications made in Allcode:
 - Integrated `humanizer` as an unconditional always-on prose rule across all Allcode
   harnesses, harmonized with `modules/ui-design/` UI microcopy and opt-in
   `modules/token-efficiency/` boundaries.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `Nutlope/hallmark`):
+
+`skills/allcode/modules/ui-design/` (including `references/page-anatomy.md`,
+`scripts/capture.mjs`, `scripts/find-photos.mjs`, `scripts/photos.json`, and upgrades
+in `axes.md`, `tokens.md`, `passes.md`, `signs.md`, `visuals.md`, `effects.md`,
+`ux-and-deliverables.md`, `motion-engineering.md`, `states-responsive.md`,
+`surface-modes.md`, `critique-and-audit.md`, `lint-ui.mjs`, and `design-audit.mjs`)
+and `tests/ui-design/` contain material adapted from `Nutlope/hallmark`
+(https://github.com/nutlope/hallmark), Copyright (c) 2026 Hallmark contributors,
+licensed under the MIT License (`licenses/hallmark-MIT.txt`).
+
+Modifications made in Allcode:
+- Synthesized the 10 visitor-job anatomies, 21 landing macrostructures, SaaS honest
+  section deck ("Every deal deviates twice"), 8 hero postures, fold/mass invariants,
+  6-axis structural fingerprint, live-URL SSRF-safe Brand Truth protocol, comp medium
+  inventory, 4-layer OKLCH & dark-mode parity re-derivation, unchosen/saturated font
+  guard, budgeted print textures, CSS scroll-timeline choreography, Hero-First + cold
+  fresh-context reviews, 3 redesign depths with `--before`/`--kept` wiring checks,
+  multi-route/`--cdp` capture (`capture.mjs`), and curated 755-photo Wikimedia Commons
+  search (`find-photos.mjs` + `photos.json`) into Allcode's canonical `ui-design`
+  module without adding a parallel theme-catalog or stamp system.
+- Extended `lint-ui.mjs` and `design-audit.mjs` with Hallmark static, Tailwind
+  component, text-occlusion, mobile parity, and wiring-diff checks while preserving
+  Allcode's non-`0.01ms` reduced-motion safeguards and Chromium `color-mix(in oklab)`
+  neutral-mixing rules.

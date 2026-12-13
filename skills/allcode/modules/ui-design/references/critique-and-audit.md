@@ -37,13 +37,23 @@ Score code quality separately from visual taste across 5 measurable dimensions:
 5. **Implementation Integrity (`0–4`):** `lint-ui.mjs` clean + zero systemic drift from `DESIGN.md` or product truth.
 *(For native iOS/Android audits, use the 5 native dimensions in [native-platforms.md](native-platforms.md). On desktop webview apps like Electron/WebView2, audit via CDP with window visible on screen so computed contrast reads accurately.)*
 
-### Automated Pre-Checks (Static Lint + Live Browser Audit)
-Run static HTML/CSS linting and (when Playwright is available) live multi-viewport DOM & screenshot checks **by their absolute paths** from your project working directory:
+### Automated Pre-Checks (Static Lint + Live Browser Audit + Wiring Preservation)
+Run static HTML/CSS/JS-component linting, live multi-viewport DOM/screenshot checks, and redesign wiring diffs **by their absolute paths** from your project working directory:
 ```bash
 node "<module-dir>/scripts/lint-ui.mjs" <path/to/screen-or-dir>
+node "<module-dir>/scripts/lint-ui.mjs" --before <before-path> --kept <after-path>
 node "<module-dir>/scripts/design-audit.mjs" --url <http://...> --out audit-output
 ```
-`design-audit.mjs` auto-scrolls the page before full-page screenshots across `375 / 768 / 1024 / 1440` (or `--full-tiers` for `360..1920`) so scroll-reveal sections never falsely capture at `opacity: 0`, and reports horizontal overflow, unsized images, missing `alt`, `<44px` mobile targets, missing `:focus-visible` rings, nameless controls, approximate contrast gaps, and console errors. Start every reported defect with **observation -> principle -> concrete replacement fix**.
+`lint-ui.mjs` inspects `.html`, `.css`, `.jsx`, `.tsx`, `.vue`, `.svelte`, and `.astro` files (including Tailwind utility classes) plus `--before` / `--kept` wiring preservation across links, forms, inputs, handlers, IDs, `data-testid`s, and headings. `design-audit.mjs` auto-scrolls the page before full-page screenshots across `375 / 768 / 1024 / 1440` (or `--full-tiers` for `360..1920`), checking horizontal overflow, text occlusion (`elementFromPoint` / stuck-at-`opacity: 0`), mobile hidden-content parity (`>= 40` desktop words hidden or `>= 2` table columns clipped off-screen at `375px`), orphan headline/paragraph line breaks, unsized images, missing `alt`, `<44px` mobile targets, missing `:focus-visible` rings, nameless controls, approximate contrast gaps, and console errors. Start every reported defect with **observation -> principle -> concrete replacement fix**.
+
+### Hero-First Gate & Cold Fresh-Context Subagent Reviews
+A builder thread is blind to its own defaults. On new landing pages and full redesigns:
+1. **Hero-First Gate:** Build nav and fold 1 (`hero`) first before authoring below-the-fold sections. Verify fold 1 at `1280×800`, `1440×900`, `1920×1080`, and `375×812`.
+2. **Cold Hero Review (Subagent, No Builder Transcript):** Dispatch a fresh subagent with ONLY the fold-1 screenshots, Direction/Picks summary, and target question: returns **`ship`** or **`fix`** with `<= 5` ranked findings checking Swap Test, Deletion Test, fold centering (`1.0–1.5×` below/above ratio, zero `> 160px` dead band), and template tells (`0` inert eyebrows, no centered card stack, real visual `>= 60%` height or display-as-visual).
+3. **Cold Finish Review (Subagent, Full Page):** After building all sections and sweeping `lint-ui.mjs` + `design-audit.mjs`, dispatch a fresh subagent with full-page `1440` & `375` screenshots, HTML/CSS source, Direction, and (on redesigns) `before` screenshots:
+   - First line: **`recapture`** (blank/fallback-font screenshot — fix capture without spending a review pass), **`rebuild`** (fold 1 misses the product or world wholesale), **`fix`** (`<= 8` findings ranked by cost: screen-by-screen dead zones or thin sections outrank micro details), or **`ship`**.
+   - On redesigns, also answer explicitly: *"What did the old page do better?"* (any lost capability, clarity, or findability).
+   - If subagents are unavailable in the current harness, run the exact cold-review checklist yourself on the rendered screenshots and state `in-thread`.
 
 ### Severity Classification & Fix Order
 Output critiques as an actionable triage table sorted by severity:
@@ -70,4 +80,4 @@ When verifying a recreation against a live URL, Figma spec, or reference screens
 
 ---
 
-Part of Allcode `ui-design`: multi-lens critique, severity classification, cognitive-load/Nielsen/persona rubrics, 5-dimension technical audit, live-browser DOM checks, and clone-audit workflow adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (Apache-2.0 / MIT).
+Part of Allcode `ui-design`: multi-lens critique, severity classification, cognitive-load/Nielsen/persona rubrics, 5-dimension technical audit, live-browser DOM checks, Hero-First & cold subagent reviews, and clone-audit workflow adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (Apache-2.0 / MIT).

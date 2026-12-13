@@ -52,7 +52,25 @@ For apps and dashboards use graphite, or a ramp just as grey, for every surface.
 
 Muted text is for meta and captions only and stays near 4.5 to 1 on its surface. Body text uses primary or secondary.
 
-Semantic colors, toned to sit inside any ramp: positive #4cc38a on dark and #16a34a on light, negative #e5484d on dark and #dc2626 on light.
+Semantic colors, toned to sit inside any ramp: positive `#4cc38a` (`oklch(76% 0.13 150)`) on dark and `#16a34a` (`oklch(50% 0.12 150)`) on light; negative `#e5484d` (`oklch(72% 0.15 27)`) on dark and `#dc2626` (`oklch(52% 0.19 27)`) on light.
+
+### 4-Layer OKLCH Composition & Dark-Mode Parity Re-Derivation
+
+When composing a custom palette in OKLCH instead of copying static hex ramps, build four intentional layers and avoid pure `#000`/`#fff` except when explicitly required:
+
+- **Paper (`--color-paper`):** Light `L 92–98%`, chroma `0.005–0.015` toward the anchor hue (`Modern Minimal` white exceptions declared explicitly in tokens). Dark `L 12–18%`, chroma `0.008–0.015`.
+- **Ink (`--color-ink`):** Light ground `L 16–24%`, dark ground `L 88–96%`, tinted `0.005–0.014` chroma; plus `--color-ink-2`, `--color-muted`, and `5–9` tinted neutral steps (`>= 0.005` chroma on hue-anchored builds).
+- **Accent & Paired Ink (`--color-accent` / `--color-accent-ink` / `--color-focus`):** Chroma `0.12–0.22`, focus ring within `5%` L of accent (`>= 3:1` contrast on both paper and elevated surfaces).
+
+When shipping **dual light + dark modes** (never via `filter: invert()` or unverified gray swaps), re-derive every dark token without shifting hue, emit `[data-mode="dark"]` plus `@media (prefers-color-scheme: dark) { :root:not([data-mode]) { ... } }` with a pre-paint `<head>` script reading `localStorage`, and step body `font-weight` down ~50 units (`400 -> 350`) on dark grounds:
+
+| Token | Dark-Mode Parity Rule |
+|---|---|
+| `--color-paper` | `L 12–18%`, anchor-tinted (`C 0.008–0.015`); never raw `#000` |
+| `--color-paper-2 / -3` | Elevation moves **lighter** (`+3%` L per step above paper) — cards darker than ground read as holes |
+| `--color-ink / -2 / muted` | `--color-ink` `L 92–96%` tinted; re-space intermediate L steps evenly while preserving tint |
+| `--color-rule` | `L ~26–34%`; verify survival against both `paper` and `paper-2` |
+| `--color-accent / -ink / focus` | Reduce accent chroma `0.02–0.04` and raise `L +5–10%` to kill dark-ground glare; re-verify `>= 4.5:1` / `>= 3:1` contrast |
 
 ## Accent
 
@@ -82,7 +100,15 @@ Pick by the character in the direction. All of these are free, and a partner can
 | Editorial, literary, crafted | Inter or Instrument Sans for the interface | Newsreader, Instrument Serif or Fraunces for headlines |
 | Playful, bold | Space Grotesk, Bricolage Grotesque | a mono for small labels |
 
-A display serif belongs to large headlines only, never to labels or buttons.
+A display serif belongs to large headlines only, never to labels or buttons. On tone-rich pages, reserve a distinct `--font-outlier` face for the wordmark in nav/footer (or code/headline figures — max 1 role per outlier face) rather than setting the brand mark in the same body face at weight `600`; collapse to one family only on body-voice letters, documents, or manifestos.
+
+### Unchosen-Default & Saturated-Face Guard
+- **Avoid as unchosen defaults** (keep only if existing project pre-flight or explicit brand rules mandate them): `Inter`, `Roboto`, `Open Sans`, `Lato`, `Poppins`, `Source Sans`, `Nunito`, `Montserrat`, `Raleway`, `Work Sans`, `DM Sans`, `Plus Jakarta Sans`, `system-ui`, `Arial`, `Helvetica`, `Merriweather`, `Lora`, `Georgia` (body serif), `Courier New`.
+- **Saturated faces (use only with clear typographic rationale):** `Playfair Display`, `Cormorant Garamond`, `DM Serif Display`, `Fraunces`, `Instrument Serif`, `Recoleta`, `Space Grotesk`, `Hubot Sans`, `Bebas Neue`, `Unbounded` (display); `Geist`, `Instrument Sans`, `Mona Sans` (body).
+- **Fresh open alternatives by display class (Google Fonts / Fontshare, prefer variable fonts + single-family Fontshare `<link>` URLs):**
+  - *Roman / High-Contrast Serif:* `EB Garamond`, `Cardo`, `Castoro`, `Piazzolla`, `Alegreya`, `Gloock`, `Libre Bodoni`, `Besley`, `Gambetta`, `Recia`, `Erode`.
+  - *Slab / Grotesk / Geometric / Rounded:* `Arvo`, `Hepta Slab`, `Domine`, `Rethink Sans`, `Albert Sans`, `Familjen Grotesk`, `Lexend`, `Afacad`, `Inclusive Sans`, `Clash Grotesk`, `Supreme`, `Satoshi`, `Hanken Grotesk`, `Switzer`, `General Sans`.
+  - *Display Condensed / Mono / Handwritten:* `Antonio`, `Teko`, `Tektur`, `Clash Display`, `Space Mono`, `Fragment Mono`, `Red Hat Mono`, `Spline Sans Mono`, `Shantell Sans`.
 
 For Arabic, Persian, Urdu and Hebrew, the families and sizes are in [rtl.md](rtl.md). The letter spacing values below are for Latin only.
 
@@ -167,4 +193,4 @@ Default easing is a strong ease-out; pair dedicated curves by role instead of CS
 
 ---
 
-Part of Allcode `ui-design`: baseline token system adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); contrast-ink, stacking, OKLCH ramp, browser-surface, Forced Colors, `color-mix(in oklab)`, and motion curve tokens adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), and [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (Apache-2.0 / CC BY 4.0 / MIT).
+Part of Allcode `ui-design`: baseline token system adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); contrast-ink, stacking, OKLCH ramp, dark-mode parity re-derivation, font curation, browser-surface, Forced Colors, `color-mix(in oklab)`, and motion curve tokens adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), and [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (Apache-2.0 / CC BY 4.0 / MIT).

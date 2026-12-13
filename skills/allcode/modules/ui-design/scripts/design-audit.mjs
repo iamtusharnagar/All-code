@@ -2,7 +2,7 @@
 /**
  * design-audit.mjs — standalone multi-viewport Playwright DOM & screenshot audit.
  *
- * Adapted for Allcode ui-design from nextlevelbuilder/ui-ux-pro-max-skill (MIT).
+ * Adapted for Allcode ui-design from nextlevelbuilder/ui-ux-pro-max-skill (MIT) and Nutlope/hallmark (MIT).
  * Opens a live URL or local HTML file in Chromium across standard viewports,
  * auto-scrolls to reveal lazy/observer-driven content, captures screenshots, and
  * reports heuristic findings: horizontal overflow, unsized media, missing alt,
@@ -239,8 +239,73 @@ function inPageChecks() {
   if (!document.documentElement.getAttribute("lang")) {
     push("medium", "html-lang", "Missing lang attribute on <html>.");
   }
+  if (!document.title?.trim()) {
+    push("low", "doc-title", "Missing non-empty <title> element.");
+  }
+  if (!document.querySelector("meta[name=description]")) {
+    push("low", "meta-description", 'Missing <meta name="description"> summary.');
+  }
 
-  // 8. Approximate text contrast (sampled)
+  // 8. Text occlusion & stuck hidden reveals (Hallmark Gate 62 / 73)
+  let hiddenChars = 0;
+  let totalChars = 0;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const host = node.parentElement;
+    const txt = (node.textContent || "").trim();
+    if (!txt || !host || host.closest("script,style,noscript,svg,[aria-hidden='true'],dialog:not([open]),[hidden]")) continue;
+    const cs = getComputedStyle(host);
+    if (cs.display === "none") continue;
+    totalChars += txt.length;
+    if (cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.05) {
+      hiddenChars += txt.length;
+    }
+  }
+  if (totalChars > 500 && hiddenChars > 150 && hiddenChars / totalChars > 0.3) {
+    push(
+      "high",
+      "hidden-after-scroll",
+      `${Math.round((100 * hiddenChars) / totalChars)}% of page text remains hidden (opacity: 0 / visibility: hidden) after scroll.`
+    );
+  }
+
+  // 9. Mobile off-screen table columns & orphan heading stub check (Hallmark F25 / F26)
+  if (vw <= 420) {
+    const clippedTables = [...document.querySelectorAll("table")].filter((t) => {
+      const cells = t.rows[0] ? [...t.rows[0].cells] : [];
+      const off = cells.filter((c) => {
+        const r = c.getBoundingClientRect();
+        return r.width > 1 && r.height > 1 && r.left >= vw - 2;
+      });
+      return off.length >= 2;
+    });
+    if (clippedTables.length > 0) {
+      push(
+        "medium",
+        "mobile-table-offscreen",
+        `${clippedTables.length} table(s) open with >= 2 columns pushed off-screen on mobile.`
+      );
+    }
+  }
+  const orphanHeads = [...document.querySelectorAll("h1,h2,h3")].filter((el) => {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") return false;
+    const words = (el.textContent || "").trim().split(/\s+/);
+    if (words.length < 4) return false;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+    return rects.length >= 2 && rects[rects.length - 1].width < rects[0].width * 0.22;
+  });
+  if (orphanHeads.length > 0) {
+    push(
+      "low",
+      "orphan-heading-stub",
+      `${orphanHeads.length} multi-line heading(s) end on a narrow single-word stub (apply text-wrap: balance).`
+    );
+  }
+
+  // 10. Approximate text contrast (sampled)
   const toRgb = (c) => {
     const m = c.match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
@@ -350,6 +415,7 @@ async function main() {
   const browser = await launchBrowser(args.executable);
   const consoleErrors = [];
   const results = [];
+  const desktopWords = new Map();
 
   try {
     for (const vp of viewports) {
@@ -373,11 +439,40 @@ async function main() {
       const shot = `screenshots/${vp.name}.png`;
       await page.screenshot({ path: `${outDir}/${shot}`, fullPage: true });
       const findings = await page.evaluate(inPageChecks);
+      const visWords = await page.evaluate(() => {
+        const els = [...document.querySelectorAll("main p, main li, main h1, main h2, main h3, section p, section li")];
+        const visibleText = els
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 1 && r.height > 1 && !el.closest("nav,header,dialog,[hidden]");
+          })
+          .map((el) => (el.textContent || "").trim())
+          .join(" ");
+        return visibleText ? visibleText.split(/\s+/).length : 0;
+      }).catch(() => 0);
+      desktopWords.set(vp.width, visWords);
       results.push({ vp, shot, findings });
       await ctx.close();
     }
   } finally {
     await browser.close();
+  }
+
+  const desktopCount = desktopWords.get(1440) || 0;
+  if (desktopCount > 0) {
+    for (const r of results) {
+      if (r.vp.width <= 420) {
+        const mobCount = desktopWords.get(r.vp.width) || 0;
+        if (desktopCount - mobCount >= 40) {
+          r.findings.push({
+            severity: "medium",
+            check: "mobile-content-hidden",
+            message: `~${desktopCount - mobCount} content words shown at 1440px are hidden at ${r.vp.width}px.`,
+          });
+        }
+      }
+    }
   }
 
   const agg = new Map();

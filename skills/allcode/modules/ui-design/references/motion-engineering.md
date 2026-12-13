@@ -43,6 +43,21 @@ Use this guide when motion goes beyond simple micro-hover feedback — choreogra
 - **Text jitter / snap at end:** Avoid animating font weight/size directly; keep scaling around crisp integer ratios or promote the active container briefly during transform.
 - **Sticky touch hover:** Gate hover animations strictly with `@media (hover: hover) and (pointer: fine)`.
 
+## Scroll Choreography & Interaction Recipes
+
+Keep default utility screens still; add at most **one** scroll-linked pattern per marketing/editorial page, always gated inside `@supports (animation-timeline: view())` and `@media (prefers-reduced-motion: no-preference) and (min-width: 40rem)` so base CSS renders the finished static layout without JS or scroll-timeline support:
+
+- **1. Pinned chapter (`view-timeline`):** Long vertical track (`min-height: 280vh`) holding a `position: sticky` panel whose `<ol>` steps animate sequentially via `animation-range: contain ...` (`linear` easing when scroll-scrubbed; place `animation-timeline` / `animation-range` *after* the `animation` shorthand).
+- **2. Scrub-linked headline (`view()`):** Reveal one mid-page statement heading via `clip-path: inset(...)` (`entry 20% cover 45%`), never the hero `<h1>`.
+- **3. Progress spine (`scroll(root)`):** Fixed `2px` margin rule scaling `scaleY(0 -> 1)` via `scroll(root)`, hidden below `40rem`.
+- **4. Sticky diptych:** Asymmetric `minmax(0, 5fr) minmax(0, 7fr)` split with one sticky column (offset below `--banner-height` at `--z-sticky`) while right-hand figures fade cleanly on `view()`, unpinning under `60rem`.
+
+### Stateful Microinteraction Contracts (`<= 3` Primitives Per Page)
+- **Native overlays (`<dialog>` + Popover API):** Open modals via `showModal()` (`inert` background, initial focus on first interactive element, `~0.7x` exit speed); use Popover API (`popover`) + CSS anchor edge-flipping (`16px` edge margin) for menus so overlays never clip inside `overflow: hidden` ancestors.
+- **Silent success & inline copy:** Never raise celebratory toasts for visible actions (`Copy` swaps button text/state to `Copied` for `2.5s`; optimistic row edits revert on error with a persistent `Try again` error toast).
+- **Keyboard-accessible drag, search & command palette:** Pair pointer drag reordering with arrow-key reordering + `aria-live` announcements (`grab`/`grabbing`, 50% ghost, `1px` drop rule); debounce live search `250ms` with `<mark>` matches and polite result counts; keep `Cmd+K`/`/` command palette input focused while moving highlight via `transform`.
+- **Verified numeric roll & pausable >5s loops:** Tween real user-supplied figures on load via `Intl.NumberFormat` (`400–800ms`, `aria-live="polite"` final value); any marquee, video, or ambient motion running `> 5s` must pause off-screen, on hover/focus, and under reduced motion with a visible Pause/Play button.
+
 ---
 
-Part of Allcode `ui-design`: motion physics, gesture mechanics, continuity checks, and compositor performance adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) (Apache-2.0 / CC BY 4.0) plus MIT motion skills by Emil Kowalski (`emilkowalski/skills`) & Matthew Blode (`mblode/agent-skills`).
+Part of Allcode `ui-design`: motion physics, gesture mechanics, scroll choreography, microinteraction contracts, continuity checks, and compositor performance adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) (Apache-2.0 / CC BY 4.0) plus MIT motion skills by Emil Kowalski (`emilkowalski/skills`) & Matthew Blode (`mblode/agent-skills`).

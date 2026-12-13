@@ -71,8 +71,55 @@ const ROOT_FONT_PX = 16;
 const VAR_RESOLVE_MAX_DEPTH = 4;
 const GRADIENT_RE = /(?:linear|radial)-gradient\(\s*(?:[^()]|\([^()]*\))*\)/gi;
 
+const FAKE_CHROME_SELECTOR_RE = /(?:^|[\s._-])(?:traffic-lights?|browser-dots|window-dots|browser-chrome|mac-window|url-bar)(?=$|[\s._-]|[,:{])/i;
+const TW_SLOP_PATTERNS = [
+  {
+    severity: "P0",
+    id: "purple-gradient",
+    re: /\bbg-gradient-to-\w+\b[^"'\n]*\bfrom-(?:purple|violet|indigo)-\d+\b[^"'\n]*\bto-(?:indigo|purple|violet|pink)-\d+\b/,
+    message: "Tailwind purple/indigo gradient utility detected.",
+    fix: "Use a flat neutral surface or single domain token instead of AI-default gradient utilities.",
+  },
+  {
+    severity: "P0",
+    id: "trust-gradient",
+    re: /\bbg-gradient-to-\w+\b[^"'\n]*\bfrom-blue-\d+\b[^"'\n]*\bto-cyan-\d+\b/,
+    message: "Tailwind blue-to-cyan trust gradient utility detected.",
+    fix: "Replace with a solid token surface and single purposeful accent.",
+  },
+  {
+    severity: "P1",
+    id: "transition-all",
+    re: /\btransition-all\b/,
+    message: "Tailwind `transition-all` utility detected.",
+    fix: "Use explicit property transitions (`transition-colors`, `transition-opacity`, `transition-transform`).",
+  },
+  {
+    severity: "P1",
+    id: "vh-hero",
+    re: /\b(?:min-h-screen|h-screen)\b/,
+    message: "Viewport-height `min-h-screen`/`h-screen` (`100vh`) clips behind mobile browser chrome.",
+    fix: "Use `min-h-dvh` or `min-h-svh` (`100dvh`/`100svh`) instead.",
+  },
+  {
+    severity: "P1",
+    id: "viewport-width-100vw",
+    re: /\bw-screen\b/,
+    message: "Tailwind `w-screen` (`100vw`) causes horizontal overflow when scrollbars appear.",
+    fix: "Use `w-full` (`100%`) instead of `w-screen`.",
+  },
+  {
+    severity: "P2",
+    id: "hairline-plus-wide-shadow",
+    re: /\bborder(?![-\w])[^"'\n]*\bshadow-(?:xl|2xl)\b|\bshadow-(?:xl|2xl)\b[^"'\n]*\bborder(?![-\w])/,
+    message: "Tailwind `border` paired with wide soft `shadow-xl`/`shadow-2xl` on one surface.",
+    fix: "Commit to either a crisp hairline border or soft elevation shadow, not both.",
+  },
+];
+const COMPONENT_EXTS = new Set([".jsx", ".tsx", ".vue", ".svelte", ".astro"]);
+
 /**
- * Lint an HTML or CSS source string and return structured findings.
+ * Lint an HTML, CSS, or component (.jsx/.tsx/.vue/.svelte/.astro) source string.
  * @param {unknown} rawSource
  * @param {{ mode?: 'auto' | 'html' | 'css', ext?: string }} [options]
  * @returns {Array<{ severity: 'P0' | 'P1' | 'P2', id: string, message: string, fix: string, snippet?: string }>}
@@ -81,7 +128,9 @@ export function lintUi(rawSource, options = {}) {
   const out = [];
   if (typeof rawSource !== "string" || rawSource.trim().length === 0) return out;
 
-  const isCssMode = resolveCssMode(rawSource, options);
+  const ext = options.ext ? options.ext.toLowerCase() : "";
+  const isComponentMode = COMPONENT_EXTS.has(ext);
+  const isCssMode = !isComponentMode && resolveCssMode(rawSource, options);
   const html = isCssMode ? "" : rawSource.replace(/<!--[\s\S]*?-->/g, "");
   const cssBlocks = isCssMode
     ? [rawSource]
@@ -90,6 +139,41 @@ export function lintUi(rawSource, options = {}) {
   const combinedCss = cleanedCssBlocks.join("\n");
   const bodyHtml = isCssMode ? "" : html.replace(/<style[\s\S]*?<\/style>/gi, "");
   const normalizedSource = normalizeRgbFunctions(isCssMode ? combinedCss : `${combinedCss}\n${bodyHtml}`);
+
+  if (isComponentMode) {
+    const classStrings = [
+      ...rawSource.matchAll(/\bclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g),
+    ].map((m) => m[1] ?? m[2] ?? m[3] ?? "");
+    const seenIds = new Set();
+    for (const cls of classStrings) {
+      for (const pat of TW_SLOP_PATTERNS) {
+        if (!seenIds.has(pat.id) && pat.re.test(cls)) {
+          seenIds.add(pat.id);
+          out.push({ severity: pat.severity, id: pat.id, message: pat.message, fix: pat.fix, snippet: clip(cls) });
+        }
+      }
+      if (!seenIds.has("gradient-text") && /\bbg-clip-text\b/.test(cls)) {
+        seenIds.add("gradient-text");
+        out.push({
+          severity: "P0",
+          id: "gradient-text",
+          message: "Gradient text clipping detected (`bg-clip-text`).",
+          fix: "Use solid primary or accent text color with clear weight and size hierarchy.",
+          snippet: clip(cls),
+        });
+      }
+      if (!seenIds.has("fake-browser-chrome") && FAKE_CHROME_SELECTOR_RE.test(cls)) {
+        seenIds.add("fake-browser-chrome");
+        out.push({
+          severity: "P0",
+          id: "fake-browser-chrome",
+          message: "Fake browser or OS window chrome class detected.",
+          fix: "Frame real product captures with clean radius and subtle 1px inset outline instead of redrawn traffic lights or URL bars.",
+          snippet: clip(cls),
+        });
+      }
+    }
+  }
 
   // P0: purple/violet/indigo gradients
   let flaggedPurple = false;
@@ -696,7 +780,347 @@ export function lintUi(rawSource, options = {}) {
     }
   }
 
+  // P0: single italic word (<em>/<i>) inside otherwise roman heading (Gate 38i)
+  if (bodyHtml) {
+    const resetItalic = /\b(?:h[1-6][^,{]*\s(?:em|i)|(?:em|i))\s*\{[^}]*font-style\s*:\s*normal/i.test(combinedCss);
+    if (!resetItalic) {
+      const hItalic = /<(h[1-6])\b[^>]*>[\s\S]*?<(?:em|i)\b[^>]*>[\s\S]*?<\/\1>/i.exec(bodyHtml);
+      if (hItalic) {
+        out.push({
+          severity: "P0",
+          id: "inline-italic-heading",
+          message: `<${hItalic[1]}> mixes an inline italic word inside a roman heading.`,
+          fix: "Set the heading in one voice or use a deliberate line break instead of italic emphasis inside headings.",
+          snippet: clip(hItalic[0]),
+        });
+      }
+    }
+  }
+
+  // P0: scroll reveal hidden at rest without .js scoping or @starting-style (Gate 62)
+  const hasStartingStyle = /@starting-style\b/i.test(rawSource);
+  if (!hasStartingStyle) {
+    for (const rule of iterInnermostCssRules(combinedCss)) {
+      if (!/(?:\.reveal|\[data-reveal\])/i.test(rule.selector)) continue;
+      if (/(?:\.js\b|\.has-js\b|\.is-in\b|\.is-seen\b)/i.test(rule.selector)) continue;
+      const decls = parseDeclarations(rule.body);
+      const op = findLastDecl(decls, "opacity");
+      const vis = findLastDecl(decls, "visibility");
+      const anim = findLastDecl(decls, "animation") || findLastDecl(decls, "animation-name");
+      if (((op && /^0(?:\.0+)?$/.test(op.value.trim())) || (vis && /^hidden$/i.test(vis.value.trim()))) && !anim) {
+        out.push({
+          severity: "P0",
+          id: "hidden-at-rest",
+          message: `Reveal selector \`${rule.selector.slice(0, 60)}\` hides content at rest without \`.js\` scope or \`@starting-style\`.`,
+          fix: "Keep content visible by default and hide only under a `.js` root class or `@starting-style`.",
+          snippet: clip(`${rule.selector} { ${rule.body.trim()} }`),
+        });
+        break;
+      }
+    }
+  }
+
+  // P0: fake drawn browser / OS window chrome classes (Gate 47a)
+  for (const rule of iterInnermostCssRules(combinedCss)) {
+    if (FAKE_CHROME_SELECTOR_RE.test(rule.selector)) {
+      out.push({
+        severity: "P0",
+        id: "fake-browser-chrome",
+        message: `Selector \`${rule.selector.slice(0, 60)}\` builds fake browser or OS window chrome.`,
+        fix: "Display real product captures cleanly framed with layout radius and 1px inset outline.",
+        snippet: clip(rule.selector),
+      });
+      break;
+    }
+  }
+  if (bodyHtml && !out.some((f) => f.id === "fake-browser-chrome")) {
+    const chromeAttr = /\bclass(?:Name)?\s*=\s*["']([^"']*)["']/gi;
+    let cm;
+    while ((cm = chromeAttr.exec(bodyHtml)) !== null) {
+      if (FAKE_CHROME_SELECTOR_RE.test(cm[1])) {
+        out.push({
+          severity: "P0",
+          id: "fake-browser-chrome",
+          message: `Element class "${cm[1]}" draws fake browser or OS window chrome.`,
+          fix: "Remove fake traffic lights/URL bars; use real captures framed cleanly.",
+          snippet: clip(cm[0]),
+        });
+        break;
+      }
+    }
+  }
+
+  // P0: unmuted autoplaying <video> (Gate 28a)
+  if (bodyHtml) {
+    for (const vid of bodyHtml.matchAll(/<video\b([^>]*)>/gi)) {
+      const attrs = vid[1] ?? "";
+      if (/\bautoplay\b/i.test(attrs) && !/\bmuted\b/i.test(attrs)) {
+        out.push({
+          severity: "P0",
+          id: "autoplay-unmuted",
+          message: "<video autoplay> is missing `muted`, causing browser playback blocks and sudden sound.",
+          fix: "Add `muted playsinline` alongside `autoplay`, plus a visible Pause control when > 5s.",
+          snippet: clip(vid[0]),
+        });
+        break;
+      }
+    }
+  }
+
+  // P0: absolute top-0 radio tabs jumping page scroll (Gate 53)
+  if (!/preventScroll\s*:\s*true/.test(rawSource)) {
+    for (const rule of iterInnermostCssRules(combinedCss)) {
+      if (!/input\[type=["']?radio["']?\]|\.seg\s+input\b/i.test(rule.selector)) continue;
+      const decls = parseDeclarations(rule.body);
+      const pos = findLastDecl(decls, "position");
+      const top = findLastDecl(decls, "top");
+      if (pos && /^absolute$/i.test(pos.value.trim()) && top && /^0(?:px)?$/i.test(top.value.trim())) {
+        out.push({
+          severity: "P0",
+          id: "radio-tab-scroll-jump",
+          message: `Selector \`${rule.selector.slice(0, 60)}\` pins hidden radio inputs to \`top: 0\`, jumping scroll on click.`,
+          fix: "Keep hidden 1px radios in document flow or guard selection with `focus({ preventScroll: true })`.",
+          snippet: clip(`${rule.selector} { ${rule.body.trim()} }`),
+        });
+        break;
+      }
+    }
+  }
+
+  // P1: 100vh hero height clips behind mobile address bar (Gate 6a)
+  for (const rule of iterInnermostCssRules(combinedCss)) {
+    if (/\.hero\b|header\b|section\b/i.test(rule.selector)) {
+      const decls = parseDeclarations(rule.body);
+      const h = findLastDecl(decls, "height") || findLastDecl(decls, "min-height");
+      if (h && /\b100vh\b/i.test(h.value)) {
+        out.push({
+          severity: "P1",
+          id: "vh-hero",
+          message: `Selector \`${rule.selector.slice(0, 60)}\` uses \`100vh\`, which overflows mobile viewport chrome.`,
+          fix: "Use `100dvh` or `100svh` for hero heights.",
+          snippet: clip(`${rule.selector} { ${h.prop}: ${h.value} }`),
+        });
+        break;
+      }
+    }
+  }
+
+  // P1: input/field border-width shifts or border-based focus without outline (Gate 39a)
+  {
+    const inputSel = /(?:^|[\s,>+~])(?:input|textarea|select)\b|\.(?:input|field)\b/i;
+    let baseW = null;
+    for (const rule of iterInnermostCssRules(combinedCss)) {
+      if (!inputSel.test(rule.selector) || /:(?:hover|focus|active|disabled)|\[aria-invalid/i.test(rule.selector)) continue;
+      const b = findLastDecl(parseDeclarations(rule.body), "border-width") || findLastDecl(parseDeclarations(rule.body), "border");
+      const m = b && /(\d+(?:\.\d+)?)px/.exec(b.value);
+      if (m) { baseW = parseFloat(m[1]); break; }
+    }
+    for (const rule of iterInnermostCssRules(combinedCss)) {
+      if (!inputSel.test(rule.selector) || !/:(?:hover|focus|focus-visible)|\[aria-invalid/i.test(rule.selector)) continue;
+      const decls = parseDeclarations(rule.body);
+      const bw = findLastDecl(decls, "border-width") || findLastDecl(decls, "border");
+      const m = bw && /(\d+(?:\.\d+)?)px/.exec(bw.value);
+      if (m && baseW !== null && parseFloat(m[1]) !== baseW) {
+        out.push({
+          severity: "P1",
+          id: "border-width-focus",
+          message: `Field state \`${rule.selector.slice(0, 60)}\` shifts border width (${baseW}px -> ${m[1]}px), causing layout jitter.`,
+          fix: "Keep border-width constant across states and render focus via `outline`.",
+          snippet: clip(`${rule.selector} { ${rule.body.trim()} }`),
+        });
+        break;
+      }
+      if (/:focus/.test(rule.selector) && decls.some((d) => /^border(?:-color)?$/.test(d.prop)) && !decls.some((d) => /^outline/.test(d.prop))) {
+        out.push({
+          severity: "P1",
+          id: "border-width-focus",
+          message: `Field \`${rule.selector.slice(0, 60)}\` signals focus via border color without an \`outline\` ring.`,
+          fix: "Reserve a 2px transparent `outline` and activate `--color-focus` on `:focus-visible`.",
+          snippet: clip(`${rule.selector} { ${rule.body.trim()} }`),
+        });
+        break;
+      }
+    }
+  }
+
+  // P1: template punctuation (glued link arrows or multi-middle-dot meta strings, Gate 63)
+  if (bodyHtml) {
+    const cleanLinks = bodyHtml.replace(/<svg[\s\S]*?<\/svg>/gi, "");
+    const arrowLink = /<(a|button)\b[^>]*>[^<]*(?:→|->)[^<]*<\/\1>/i.exec(cleanLinks);
+    if (arrowLink) {
+      out.push({
+        severity: "P1",
+        id: "template-punctuation",
+        message: `Action label glues an arrow onto link/button text: "${clip(arrowLink[0])}".`,
+        fix: "Use a clear verb label without decorative arrows.",
+        snippet: clip(arrowLink[0]),
+      });
+    } else {
+      const visibleLines = bodyHtml
+        .replace(/<script[\s\S]*?<\/script>/gi, "")
+        .replace(/<[^>]+>/g, "\n")
+        .split(/\r?\n/);
+      const dotLine = visibleLines.find((line) => /\S\s+·\s+\S.*\s+·\s+\S/.test(line));
+      if (dotLine) {
+        out.push({
+          severity: "P1",
+          id: "template-punctuation",
+          message: "Multiple middle-dot separators (`A · B · C`) joined on one meta line.",
+          fix: "Separate metadata cleanly with spacing, columns, or hairlines.",
+          snippet: clip(dotLine),
+        });
+      }
+    }
+  }
+
+  // P1: fake-send form confirming delivery when unwired (Gate 70)
+  if (bodyHtml && /<form\b[^>]*data-endpoint\s*=\s*["']\s*["']/i.test(bodyHtml)) {
+    const fakeSuccess = /\b(?:you['’]re on the list|message sent|thanks,\s*we['’]ll be in touch|successfully reserved)\b/i.exec(rawSource);
+    if (fakeSuccess && !/\bnot connected yet\b/i.test(rawSource)) {
+      out.push({
+        severity: "P1",
+        id: "fake-send",
+        message: `Unwired \`data-endpoint=""\` form fakes a success confirmation ("${fakeSuccess[0]}").`,
+        fix: "Keep forms honest until wired: validate client-side and tell the visitor nothing was sent yet.",
+        snippet: clip(fakeSuccess[0]),
+      });
+    }
+  }
+
+  // P1: overshoot / bounce cubic-bezier on UI transitions (Gate 12)
+  for (const rule of iterInnermostCssRules(combinedCss)) {
+    const cb = /cubic-bezier\(\s*[^,]+,\s*(-?[\d.]+)\s*,\s*[^,]+,\s*(-?[\d.]+)\s*\)/i.exec(rule.body);
+    if (cb && (parseFloat(cb[1]) > 1.01 || parseFloat(cb[2]) > 1.01 || parseFloat(cb[1]) < -0.01 || parseFloat(cb[2]) < -0.01)) {
+      out.push({
+        severity: "P1",
+        id: "hover-lift-bounce",
+        message: `Selector \`${rule.selector.slice(0, 60)}\` uses an overshoot/bounce cubic-bezier (${cb[0]}).`,
+        fix: "Use smooth exponential ease-out (`cubic-bezier(0.22, 1, 0.36, 1)`) on standard UI transitions.",
+        snippet: clip(cb[0]),
+      });
+      break;
+    }
+  }
+
+  // P2: <html> element missing lang attribute
+  if (bodyHtml && /<html\b(?![^>]*\blang\s*=)[^>]*>/i.test(html)) {
+    out.push({
+      severity: "P2",
+      id: "missing-html-lang",
+      message: "Document `<html>` element lacks a `lang` attribute.",
+      fix: "Declare `lang=\"en\"` (or the page's real BCP-47 language tag) on `<html>`.",
+      snippet: "<html>",
+    });
+  }
+
+  // P2: skipped heading hierarchy (h1 -> h3 without h2, Gate F21)
+  if (bodyHtml) {
+    let prevLevel = 0;
+    for (const hm of bodyHtml.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)) {
+      const level = Number(hm[1]);
+      if (prevLevel > 0 && level > prevLevel + 1) {
+        out.push({
+          severity: "P2",
+          id: "skipped-heading-level",
+          message: `Heading outline skips from <h${prevLevel}> directly to <h${level}>.`,
+          fix: "Step heading levels sequentially (h1 -> h2 -> h3); style visual size with CSS classes.",
+          snippet: clip(hm[0]),
+        });
+        break;
+      }
+      prevLevel = level;
+    }
+  }
+
+  // P2: hairline 1px border combined with wide soft shadow >= 24px blur (Gate F24)
+  for (const rule of iterInnermostCssRules(combinedCss)) {
+    const decls = parseDeclarations(rule.body);
+    const sh = findLastDecl(decls, "box-shadow");
+    if (!sh || /^(?:none|inherit|initial|unset)$/i.test(sh.value.trim())) continue;
+    const wide = sh.value.split(/,(?![^(]*\))/).some((layer) => {
+      if (/\binset\b/i.test(layer)) return false;
+      const nums = [...layer.replace(/(?:oklch|oklab|rgba?|hsla?|color(?:-mix)?)\([^)]*\)/gi, "").matchAll(/(-?\d*\.?\d+)(px|rem|em)?(?=\s|$)/gi)].map(
+        (m) => parseFloat(m[1]) * (m[2] === "rem" || m[2] === "em" ? ROOT_FONT_PX : 1)
+      );
+      return nums.length >= 3 && nums[2] + Math.min(0, nums[3] || 0) >= 24;
+    });
+    if (!wide) continue;
+    const edge = decls.find(
+      (d) =>
+        /^border(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?$/.test(d.prop) &&
+        /(?:^|\s)(?:1px|0\.5px|thin|var\(--rule-hair\))(?:\s|$)/i.test(d.value) &&
+        !/\b(?:none|transparent)\b/i.test(d.value)
+    );
+    if (edge) {
+      out.push({
+        severity: "P2",
+        id: "hairline-plus-wide-shadow",
+        message: `Selector \`${rule.selector.slice(0, 60)}\` combines a 1px hairline border with a wide soft shadow.`,
+        fix: "Commit to one surface treatment: either a crisp hairline edge or soft elevation shadow.",
+        snippet: clip(`${rule.selector} { box-shadow: ${sh.value} }`),
+      });
+      break;
+    }
+  }
+
   return out;
+}
+
+/**
+ * Extract functional UI wiring (links, forms, inputs, handlers, IDs, testids, headings)
+ * so redesigns can verify nothing interactive or structural went missing.
+ */
+export function extractWiring(source) {
+  const src = String(source || "").replace(/<!--[\s\S]*?-->/g, "");
+  const collectSet = (re) => new Set([...src.matchAll(re)].map((m) => (m[1] || m[2] || "").trim()).filter(Boolean));
+  return {
+    links: collectSet(/<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
+    forms: collectSet(/<form\b[^>]*\b(?:action|id|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
+    fields: collectSet(/<(?:input|select|textarea)\b[^>]*\bname\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
+    testids: collectSet(/\bdata-testid\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
+    ids: collectSet(/\bid\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
+    handlers: collectSet(/\bon(?:Click|Submit|Change|Input|keydown|click|submit|change|input)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})/g),
+    headings: collectSet(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi),
+  };
+}
+
+/**
+ * Compare before/after wiring sets and report dropped items.
+ */
+export function checkWiringDiff(beforeSource, afterSource) {
+  const before = extractWiring(beforeSource);
+  const after = extractWiring(afterSource);
+  const findings = [];
+  const critical = [
+    ["links", "Link target (`href`)"],
+    ["forms", "Form (`action`/`id`/`name`)"],
+    ["fields", "Form field (`name`)"],
+    ["testids", "Test hook (`data-testid`)"],
+    ["handlers", "Event handler"],
+  ];
+  for (const [key, label] of critical) {
+    for (const item of before[key]) {
+      if (!after[key].has(item)) {
+        findings.push({
+          severity: "P0",
+          id: "kept-wiring-lost",
+          message: `${label} "${item}" existed before redesign and was dropped.`,
+          fix: `Restore "${item}" or explicitly document its removal with the user.`,
+        });
+      }
+    }
+  }
+  for (const id of before.ids) {
+    if (!after.ids.has(id)) {
+      findings.push({
+        severity: "P1",
+        id: "kept-id-lost",
+        message: `Element id="${id}" existed before redesign and was dropped.`,
+        fix: `Keep id="${id}" intact if scripts, anchors, or labels reference it.`,
+      });
+    }
+  }
+  return findings;
 }
 
 function resolveCssMode(source, options) {
@@ -952,7 +1376,7 @@ function escapeRe(s) {
 
 function collectFiles(targets) {
   const files = [];
-  const exts = new Set([".html", ".htm", ".css"]);
+  const exts = new Set([".html", ".htm", ".css", ".jsx", ".tsx", ".vue", ".svelte", ".astro"]);
   const walk = (p) => {
     const abs = resolve(p);
     const st = statSync(abs, { throwIfNoEntry: false });
@@ -965,7 +1389,7 @@ function collectFiles(targets) {
     }
     if (st.isDirectory()) {
       for (const entry of readdirSync(abs, { withFileTypes: true })) {
-        if (entry.name === "node_modules" || entry.name === ".git") continue;
+        if (entry.name === "node_modules" || entry.name === ".git" || entry.name === "dist" || entry.name === "build") continue;
         const full = resolve(abs, entry.name);
         if (entry.isDirectory()) walk(full);
         else if (entry.isFile() && exts.has(extname(entry.name).toLowerCase())) files.push(full);
@@ -980,6 +1404,8 @@ function runCli() {
   const args = process.argv.slice(2);
   let failOn = "P0";
   let json = false;
+  let beforeTarget = null;
+  let keptTarget = null;
   const targets = [];
 
   for (let i = 0; i < args.length; i++) {
@@ -988,8 +1414,11 @@ function runCli() {
     else if (arg === "--strict") failOn = "P1";
     else if (arg === "--fail-on" && args[i + 1]) failOn = args[++i].toUpperCase();
     else if (arg.startsWith("--fail-on=")) failOn = arg.split("=")[1].toUpperCase();
+    else if (arg === "--before" && args[i + 1]) beforeTarget = args[++i];
+    else if (arg === "--kept" && args[i + 1]) keptTarget = args[++i];
     else if (arg === "--help" || arg === "-h") {
       console.log("usage: node lint-ui.mjs <file-or-dir>... [--fail-on P0|P1|P2] [--strict] [--json]");
+      console.log("       node lint-ui.mjs --before <before-path> --kept <after-path> [--fail-on P0|P1] [--json]");
       process.exit(0);
     } else if (arg.startsWith("--")) {
       console.error(`Unknown option: ${arg}`);
@@ -999,25 +1428,52 @@ function runCli() {
     }
   }
 
-  if (targets.length === 0) {
+  if ((beforeTarget && !keptTarget) || (!beforeTarget && keptTarget)) {
+    console.error("Provide both --before <path> and --kept <path> for wiring preservation checks.");
+    process.exit(1);
+  }
+
+  if (targets.length === 0 && !beforeTarget) {
     console.error("usage: node lint-ui.mjs <file-or-dir>... [--fail-on P0|P1|P2] [--strict] [--json]");
     process.exit(1);
   }
 
-  let files;
-  try {
-    files = collectFiles(targets);
-  } catch (err) {
-    console.error(err.message);
-    process.exit(1);
-  }
-
   const allFindings = [];
-  for (const file of files) {
-    const content = readFileSync(file, "utf8");
-    const findings = lintUi(content, { ext: extname(file) });
-    for (const f of findings) {
-      allFindings.push({ file, ...f });
+  let files = [];
+
+  if (beforeTarget && keptTarget) {
+    let beforeFiles, afterFiles;
+    try {
+      beforeFiles = collectFiles([beforeTarget]);
+      afterFiles = collectFiles([keptTarget]);
+    } catch (err) {
+      console.error(err.message);
+      process.exit(1);
+    }
+    const readJoined = (list) => list.map((f) => readFileSync(f, "utf8")).join("\n");
+    for (const wf of checkWiringDiff(readJoined(beforeFiles), readJoined(afterFiles))) {
+      allFindings.push({ file: keptTarget, ...wf });
+    }
+    files = afterFiles;
+    for (const file of afterFiles) {
+      const content = readFileSync(file, "utf8");
+      for (const f of lintUi(content, { ext: extname(file) })) {
+        allFindings.push({ file, ...f });
+      }
+    }
+  } else {
+    try {
+      files = collectFiles(targets);
+    } catch (err) {
+      console.error(err.message);
+      process.exit(1);
+    }
+    for (const file of files) {
+      const content = readFileSync(file, "utf8");
+      const findings = lintUi(content, { ext: extname(file) });
+      for (const f of findings) {
+        allFindings.push({ file, ...f });
+      }
     }
   }
 

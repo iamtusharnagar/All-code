@@ -108,6 +108,22 @@ These effects broke on weak laptops before, so keep to these rules.
 - Pause when the canvas is off screen.
 - Size the canvas for the device pixel ratio, but cap it at 2.
 
+## Budgeted Print & Surface Textures
+
+Use pure CSS or inline data-URI SVG textures **only** when the Direction's material genuinely earns them (e.g., print, risograph, film darkroom, CRT terminal — never smeared across flat utility UI). Bind every texture to strict budgets:
+
+- **One family per page:** Pick *one* of speck grain, halftone dot field, chromatic misregistration, scanline, or deckle — never stack two texture families.
+- **Opacity budget:** `--texture-opacity <= 0.08` page-wide, `<= 0.15` inside a single plate/card, `<= 0.05` (or none) under running body text. Verify contrast *over* the textured surface.
+- **Static & non-interactive:** Never animate grain or dots; set `pointer-events: none` and `aria-hidden="true"` on overlays.
+
+### CSS / Data-URI Recipes
+
+- **Speck grain (`feTurbulence` + threshold `feColorMatrix`):** Untreated `feTurbulence` fades to an invisible haze at low opacity; boost alpha (`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 9 -4`) for discrete dark specks on light paper, or swap the RGB matrix rows to `0 0 0 0 1` for light specks on dark grounds (`--texture-opacity: 0.08`, `background-size: 200px 200px`).
+- **Halftone dot field:** `radial-gradient(var(--color-ink) 1.5px, transparent 1.5px)` on `12px 12px` grid for plate fills and bands only (never under prose).
+- **Chromatic misregistration (1 hero word max):** Position `::before` and `::after` behind (`z-index: -1`, `content: attr(data-text)`) translated `(-2px, -2px)` and `(2px, 2px)` in two spot accents so the foreground word retains crisp contrast.
+- **CRT scanline:** Fixed `pointer-events: none` `repeating-linear-gradient(transparent 0 2px, oklch(from var(--color-ink) l c h / 0.06) 2px 3px)` without drawing a fake monitor bezel.
+- **Deckle edge:** `mask-image: radial-gradient(6px at 0 50%, transparent 97%, black)` (`12px 24px`, `repeat-y`) scoped to one ticket/stub class, never general cards.
+
 ---
 
-Part of unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0. Keep this credit in copies and adaptations.
+Part of Allcode `ui-design`: canvas treatments adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); budgeted print/surface textures adapted from [Nutlope/hallmark](https://github.com/nutlope/hallmark) (MIT).

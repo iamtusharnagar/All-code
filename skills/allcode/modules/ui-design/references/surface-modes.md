@@ -5,9 +5,11 @@ Choose the visitor mode **per surface, not per product** (a developer tool's lan
 ## Precedence & Change Semantics
 
 - **The brief wins:** Explicit user commitments on aesthetics, eras, materials, fonts, or palettes override category heuristics and saturation warnings — never redirect a clear brief toward personal taste.
-- **Refinement preserves; redesign replaces:**
-  - *Refinement / Polish:* Preserve the incumbent identity, copy, behavior, and everything outside scope. Ask before changing factual claims or adding metrics.
-  - *Redesign:* Keep product truth, content, function, and constraints, but treat the old look as anti-reference — commit to a fresh Direction and 7-Axis Blueprint rather than splitting the difference into partial polish on the discarded look.
+- **Refinement & Redesign Depths (Preserve Content & Wiring):**
+  - *Polish (`keep our look`):* Fix contrast, tokens, focus states, motion, and slop tells in place without changing structure, spacing cadence, or layout.
+  - *Restyle (`keep the layout`):* Keep layout and section skeleton intact; update palette, typography, radii, shadows, motion, and controls.
+  - *Full Redesign:* Keep product truth, factual copy, routes, links, form fields, event handlers, IDs, and `data-testid` hooks (`lint-ui.mjs --before/--kept`), while treating the old look as anti-reference and rebuilding composition across the 7 Axes (`axes.md`). Never delete routes or component trees without an explicit file-level plan approved by the user.
+- **Component Scope (Single UI Primitive):** When asked to build or polish one component (`Button`, `Dialog`, `Select`, `Tabs`), emit the component consuming project tokens **plus** a stacked 8-state `.preview.html` sheet (`Default`, `Hover`, `Focus-Visible`, `Active`, `Disabled`, `Loading`, `Error`, `Success`) exposing `.is-hover`, `.is-focus`, `.is-active` preview helpers alongside real pseudo-classes so every state can be inspected visually.
 - **Truth binds claims, not demonstrations:** Author realistic, domain-authentic demonstration data and label it synthetic wherever a viewer could mistake it for live records; never invent commercial claims (prices, customer counts, benchmarks, uptime, capabilities).
 
 ---
@@ -20,7 +22,7 @@ The visitor came to finish a task. Earned familiarity is a feature — a categor
 - **Typography:** One well-tuned sans family (plus mono strictly for code, IDs, or `tabular-nums`) often outperforms multi-font pairing. Use a **fixed `rem` scale** with tighter step ratios (`1.125–1.2`) rather than `clamp()` fluid headings that shrink unpredictably inside sidebars or narrow panels. Keep prose at `65–75ch`; wide data tables may expand cleanly (`120ch+`).
 - **Color & Surface:** Default to **Restrained** (world-tinted neutral layers + second neutral step for sidebars/toolbars + one accent strictly for primary actions, active selection, and status). Build a consistent semantic token set (`hover`, `focus`, `active`, `disabled`, `selected`, `loading`, `error`, `warning`, `success`, `info`) and never spend heavy saturated accents on inactive chrome.
 - **Layout & Overlays:** Responsive behavior is structural (collapse sidebar, switch tables to stacked keyed cards, toggle panel drawers), not fluid font scaling. Overlays MUST escape clipping ancestors: never trap dropdowns/popovers inside `overflow: hidden`/`auto` boxes — use `<dialog>`, Popover API, `position: fixed`, or portals. Exhaust inline/progressive alternatives before reaching for a modal.
-- **Motion & States:** Keep state transitions crisp (`150–250ms`) with **zero orchestrated page-load sequences** (users loading into a work tool should never wait for staggered entrances). Every interactive control requires all 8 runtime states (`states-responsive.md`), structural skeletons for loads `>400ms`, and empty states that teach the next step.
+- **Motion & States:** Keep state transitions crisp (`150–250ms`) with **zero orchestrated page-load sequences** (users loading into a work tool should never wait for staggered entrances). Keep filter, tab, and pagination state in the URL when navigating multi-view screens, and build all **4 region states** (`loading` skeleton matching shape, `empty` with next action, `error` with recovery, and `full`) plus all 8 control states (`states-responsive.md`). Never trigger landing-hero fold/word-budget rules inside `Operate` app screens (`--scope app`).
 
 ## 2. Read (Docs, Articles, Guides, Changelogs)
 
@@ -51,4 +53,4 @@ The visitor is inside the work. The artifact or showcase leads, and chrome reced
 
 ---
 
-Part of Allcode `ui-design`. Mode calibration adapted from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) ([Apache-2.0](../../../../licenses/impeccable-APACHE-2.0.txt)).
+Part of Allcode `ui-design`. Mode calibration adapted from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) ([Apache-2.0](../../../../licenses/impeccable-APACHE-2.0.txt)) and [`Nutlope/hallmark`](https://github.com/nutlope/hallmark) ([MIT](../../../../licenses/hallmark-MIT.txt)).

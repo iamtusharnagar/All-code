@@ -20,8 +20,10 @@ Go through every group and note each sign you find with where it lives. Each lin
 ## Type
 
 - Headings at weight 800 or 900 → 400 to 500 and size for hierarchy
+- One italic word inside an otherwise roman heading (`<em>` / `<i>` mid-headline) or a single word highlighted in accent color → set the whole heading in one voice or use a deliberate line break
+- Mono used as costume on labels, table heads, or captions when the system is not monospace and the text is not code or figures → body face a step smaller, sentence case, untracked
 - Uppercase labels with wide tracking, like `NAVIGATION` or `PAID THIS MONTH` → sentence case at normal or slightly open tracking
-- Too many sizes and weights on one screen → a few sizes from the scale, weights 400 and 500
+- Too many sizes and weights on one screen → a few sizes from the scale (`<= 3` weights total across display and body)
 - Numbers in mixed formats, like `$48,210` next to `$124,860.40`, or `07` → one format, tabular figures
 - Negative letter spacing on small text, or crushed display tracking (`< -0.07em` reading / `< -0.09em` display) → zero or slightly positive on body; optical display tracking only
 - Undersized functional UI text (`< 11px` in nav, buttons, labels, footers, micro-labels) → keep functional text `>= 11px` (legal fine print `>= 10px`) and body copy `14–16px`
@@ -51,9 +53,12 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Changes without a reference, like `+12%!!` or `3 less!!` → `+12% vs last month`, `3 fewer vs last month`
 - Wordy placeholders, like `Search anything...` → `Search`
 - Hype words, like supercharge, seamless, unlock, magic, revolutionize, streamline, empower, world-class, enterprise-grade, cutting-edge, next-generation → what the thing actually does
-- Aphoristic AI cadence (`"X. No Y."` / `"Not a tool. A platform."` repeated across sections), `"X theater"` cliché framing, or em-dash saturation → plain, direct statements
+- Aphoristic AI cadence (`"X. No Y."` / `"Not a tool. A platform."` repeated across sections), `"X theater"` cliché framing, filler openers (`"Built for the modern team"`, `"In today's landscape"`), or em-dash saturation → plain, direct statements
+- Middle-dot meta strings (`A · B · C`), arrows glued to link/button text (`Learn more →`), or stock secondary CTAs (`Learn more`, `Get started`, `Book a demo`) → line breaks, hairlines, and specific verb actions
+- Repeating the same price/count across four sections or summarizing a section with a closing moral → say each fact once where it works
+- Fake send (forms printing `"Sent!"` or `"Reserved!"` with `data-endpoint=""` / no request) → validate honestly and state `"Nothing was sent: this form is not connected yet"`
 - Trailing periods on labels and buttons → none
-- Fake looking data, like `$123,456` or `[X]`, or repeated identical boilerplate text across multiple slots inside one card → plausible domain data; say each fact once where it belongs
+- Fake looking data, like `$123,456` or `[X]`, `Jane Doe`, `Acme`, `Nexus`, or repeated identical boilerplate text across multiple slots inside one card → plausible domain data (`example.com`) or bounded missing-fact slots (`data-fill`); say each fact once where it belongs
 
 ## Components
 
@@ -65,7 +70,13 @@ Go through every group and note each sign you find with where it lives. Each lin
 - Sparklines, tallies or mini bars added to every stat card → the number, its label and its change
 - Left-accent stripe cards (`border-left: 3–4px` paired with rounded corners `> 4px`) → distinct card anatomy, hairline border, or typographic spacing
 - Icon tiles (`rounded-square` badge containers) stacked above every card heading → place icons inline beside headings or omit decorative containers
-- Eyebrow pill or tag stacked above every heading/card title → lead with the heading itself; reserve micro-kickers for genuine structural metadata
+- Eyebrow pill or tag stacked above every heading/card title (`01 / ...`, `FEATURES`, `TRUSTED BY`) → open directly with the heading (`axes.md` Rule 6: 12 eyebrow-free openings)
+- Card inside a card (nested bordered boxes) → flatten to one containment layer
+- `100vh` hero heights (clipped by mobile browser bars) or CSS-only `position: absolute; top: 0` radio tabs that yank scroll → `100dvh`/`100svh` and in-flow `1px` radios or `preventScroll`
+- Stock newsletter-signup close on non-recurring products (SaaS/restaurant/shop) → end on the job's real action (`page-anatomy.md`)
+- Dead band (`> 160px` void inside fold) or thin single-line section with empty half → scale centerpiece, widen body to 10 cols, or merge sections
+- Empty colored `data-slot` washes or wireframe grids of blank portrait slots → fill slots with captures/photos or set unpictured lists in type
+- Counting devices (`>= 24` repeated ticks/dots/bars standing for a raw count) → set the figure in `tabular-nums` type
 - Positioned dropdowns/tooltips clipped inside `overflow: hidden` ancestors, or cards sitting flush against a horizontal scroller edge → portal/Popover API/`position: fixed` escape; symmetric scroller inset
 - Equal cards side by side, each with the same chart or layout → one main chart, compact stats, varied widths
 - Logo as a gradient tile with a sparkle and a gradient wordmark → product name as text plus a simple flat mark
@@ -135,4 +146,4 @@ These are not slop, but they are what a cleaned up screen falls back to when nob
 
 ---
 
-Part of Allcode `ui-design`: base audit adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); engineering, anti-fingerprint, and detector slop signals adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0.
+Part of Allcode `ui-design`: base audit adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); engineering, anti-fingerprint, and detector slop signals adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0), and [Nutlope/hallmark](https://github.com/nutlope/hallmark) (MIT).
