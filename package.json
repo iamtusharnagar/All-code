@@ -1,6 +1,6 @@
 {
   "name": "allcode",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Unified AI coding, engineering, and software design framework invoked automatically (or via /allcode)",
   "type": "module",
   "main": ".opencode/plugins/allcode.js",
@@ -37,7 +37,8 @@
     "prototyping",
     "wayfinding",
     "retro",
-    "workflow"
+    "workflow",
+    "security-audit"
   ],
   "pi": {
     "extensions": [

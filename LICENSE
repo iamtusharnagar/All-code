@@ -329,3 +329,24 @@ Modifications made in Allcode:
   review with Fowler smell baselines, visual PR templates, and agent-doc pruning into
   Allcode's existing modules, replacing platform-locked Claude/setup scripts with
   harness-neutral paths and zero-setup defaults.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `cloudflare/security-audit-skill`):
+
+`skills/allcode/modules/security-audit/` and `tests/security-audit/` contain
+material adapted from `cloudflare/security-audit-skill`
+(https://github.com/cloudflare/security-audit-skill), Copyright (c) 2025-2026
+Cloudflare, Inc., licensed under the MIT License
+(`licenses/cloudflare-security-audit-MIT.txt`).
+
+Modifications made in Allcode:
+- Integrated the multi-mode security audit module under `skills/allcode/modules/security-audit/`
+  within Allcode's single auto-invoked `/allcode` router, extracting six-phase setup,
+  write isolation, artifact promotion, and budget rules into `SIX-PHASE-AUDIT.md`
+  so `SKILL.md` stays under the 20,000-byte compaction limit.
+- Relocated `.test.cjs` and `.test.py` test suites under `tests/security-audit/`
+  and escaped raw bidi test literals (`\u202e`) to pass repository hygiene checks.
+- Rebranded CI example paths, default six-phase output path, and `scan-deps.cjs`
+  User-Agent string for Allcode while cross-linking `repo-audit`,
+  `requesting-code-review`, and `modern-web` to keep routing non-overlapping.

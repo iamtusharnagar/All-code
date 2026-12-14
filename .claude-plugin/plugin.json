@@ -1,7 +1,7 @@
 {
   "name": "allcode",
   "description": "Unified AI coding, engineering, and software design plugin invoked automatically (or via /allcode)",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "author": {
     "name": "Tushar Nagar",
     "url": "https://github.com/iamtusharnagar"
@@ -35,6 +35,7 @@
     "prototyping",
     "wayfinding",
     "retro",
-    "workflows"
+    "workflows",
+    "security-audit"
   ]
 }

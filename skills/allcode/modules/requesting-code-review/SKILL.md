@@ -15,6 +15,7 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 - After each task in subagent-driven development
 - After completing major feature
 - Before merge to main
+- For security-focused diff, branch, or PR reviews (SARIF/Code Quality gates, baseline suppression, and threat-model rules), use `../security-audit/SKILL.md` (Diff review mode)
 
 **Optional but valuable:**
 - When stuck (fresh perspective)

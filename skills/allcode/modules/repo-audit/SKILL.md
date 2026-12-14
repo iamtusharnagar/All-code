@@ -7,7 +7,7 @@ description: Use when auditing a whole repository, folder, or package for bugs, 
 
 Audit the codebase like the senior developer who just inherited it and will be paged when it breaks. Priority order: **correct, safe, holds under load, tested, fast, lean.** Lean matters because every extra line must be read, tested, and maintained.
 
-This is a **read-only, one-shot report** — make no edits.
+This is a **read-only, one-shot report** — make no edits. For dedicated security vulnerability audits, threat models (`THREAT-MODEL.md`), or CI security diff gates (SARIF and baseline suppression), use `../security-audit/SKILL.md`.
 
 ## 1. Map First
 
