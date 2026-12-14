@@ -9,7 +9,7 @@
     {
       "name": "allcode",
       "description": "Unified AI coding, engineering, and software design plugin invoked automatically (or via /allcode)",
-      "version": "2.7.0",
+      "version": "2.8.0",
       "source": "./",
       "author": {
         "name": "Tushar Nagar",

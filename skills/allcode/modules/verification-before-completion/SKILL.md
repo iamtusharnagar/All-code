@@ -91,11 +91,15 @@ Skip any step = lying, not verifying
 ❌ "I've written a regression test" (without red-green verification)
 ```
 
-**Build:**
+**Build & shell exit attribution:**
 ```
-✅ [Run build] [See: exit 0] "Build passes"
+✅ [Run build with exposed exit code: set -o pipefail / && / ${PIPESTATUS[0]}] [See: exit 0] "Build passes"
+❌ "pytest | tail -n 20 exited 0" (pipe masks failing left-hand exit code under `tail`/`grep`/`tee`)
 ❌ "Linter passed" (linter doesn't check compilation)
+❌ Claiming pre-existing failures without baseline run evidence from before edits
 ```
+
+*(Non-code prose/documentation edits with no executable check require real link/format/content inspection rather than fabricated test runs.)*
 
 **Requirements:**
 ```

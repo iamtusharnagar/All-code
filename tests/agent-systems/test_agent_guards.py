@@ -37,6 +37,9 @@ def test_valid_nested_workspace_path(tmp_path):
         "trailing ",
         "report.txt:ads",
         "foo\x00bar",
+        r"\??\C:\Windows\System32",
+        r"\\.\NUL",
+        r"\\?\UNC\attacker\share",
     ],
 )
 def test_workspace_path_rejects_unsafe_paths(tmp_path, bad):

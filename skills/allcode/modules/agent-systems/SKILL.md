@@ -65,3 +65,13 @@ Treat agent capabilities and instruction changes like tests, not vibes (full rub
   - `pass^k` — likelihood that **all** `k` runs succeed consistently (required for production reliability).
 - **Prefer deterministic graders:** Use unit/assertion code graders first, schema/AST rules second, rubric-anchored LLM judges only when judgment is unavoidable, and human audits for high-stakes drift.
 - **Test Prompt Independence (3 Tiers):** Verify custom instructions under neutral prompts (*explicit mention*, *domain match without naming the skill*, *implicit ambiguity*) so skills work without brittle prompt scripting.
+
+---
+
+## 6. Runtime Resilience, Compaction & Loop Breakers
+
+Long-lived agent loops fail when compaction rewrites hypotheses into facts, tool retries spin, or host I/O stalls async loops (full guide in [references/runtime-resilience.md](references/runtime-resilience.md)):
+
+- **Prefix-Stable Session State & `UNVERIFIED:` Compaction:** Freeze static system instructions and recalled memory at session start; prune old tool outputs before summarizing; tag unverified claims (`UNVERIFIED:`) so compaction never promotes guesses to facts.
+- **Cycle & Streaming Loop Breakers:** Distinguish identical streaks from multi-call cycles (`2–4` steps) and runaway streaming repetition (`>= 16k` chars); exempt varied active test runs from hard retry shutoffs.
+- **Host, NT-Path & Async DB Safety:** Reject Windows NT-namespace prefixes (`\??\`, `\\.\`, `\\?\UNC\`) before OS path resolution, timeout startup context reads (`~5s`), keep sync DB calls off async event loops, and lock sandbox RPC bridges with constant-time tokens + allowlists + `stdin` file writes.

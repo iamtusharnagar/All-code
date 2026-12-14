@@ -17,9 +17,10 @@ Keep golden fixtures for common formats and log escalation counts so parser rule
 ## Prompt Caching Placement & Isolation Rules
 
 1. **Lock prefix order:** Place `tools` -> static `system` instructions -> static few-shot examples -> **dynamic tail** (`timestamp`, `request_id`, retrieved user query). Even a single whitespace change or reordered JSON key invalidates everything after it.
-2. **Never auto-mutate tools mid-session:** Inject transient context via messages rather than rewriting tool schemas every turn.
-3. **Verify minimum eligible token threshold:** Short prefixes below a provider's documented minimum get zero cache hits (or waste write fees).
-4. **Isolate tenant caches:** Never share explicit cache keys or dynamic user context across tenants.
+2. **Freeze system prompt & memory mid-session:** Never auto-mutate tools or rewrite earlier memory/system blocks between turns; inject transient updates via trailing user or tool messages, and declare static cache breakpoints explicitly.
+3. **Prune old tool outputs before summarizing:** Clear stale bulky tool results while keeping the recent tail intact (and flag `UNVERIFIED:` hypotheses during compaction per [runtime-resilience.md](runtime-resilience.md)).
+4. **Verify minimum eligible token threshold:** Short prefixes below a provider's documented minimum get zero cache hits (or waste write fees).
+5. **Isolate tenant caches:** Never share explicit cache keys or dynamic user context across tenants.
 
 ## Counterfactual Cache Cost Equations
 

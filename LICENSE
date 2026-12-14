@@ -378,3 +378,21 @@ Modifications made in Allcode:
   audits, strategic compaction reminders, and rule/skill maintenance checks into
   Allcode's existing modules while omitting redundant, platform-locked, and
   vendor-specific ECC entries.
+
+NousResearch/hermes-agent (MIT License)
+--------------------------------------
+Portions of `skills/allcode/modules/primary-research/` (`scripts/citations.py`),
+`skills/allcode/modules/lean-coding/` (`scripts/ast_grep_helper.py`,
+`references/ast-grep.md`), `skills/allcode/modules/agent-systems/references/runtime-resilience.md`,
+`skills/allcode/modules/systematic-debugging/references/runtime-debuggers.md`,
+`tests/primary-research/`, `tests/lean-coding/test_ast_grep_helper.py`, and
+targeted reliability, review, and parallel-campaign upgrades across existing
+modules are adapted from `NousResearch/hermes-agent` (`licenses/hermes-agent-MIT.txt`):
+
+  MIT License
+  Copyright (c) 2025 Nous Research
+  See `licenses/hermes-agent-MIT.txt` for the full MIT license text.
+
+- Preserved standalone cross-platform citation ledger and AST-grep helper behavior
+  rebranded cleanly to Allcode defaults while omitting Hermes-specific daemon/gateway
+  runtime configuration, paywall/WAF bypasses, brand-look templates, and redundant skills.

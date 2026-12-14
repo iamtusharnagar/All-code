@@ -26,8 +26,10 @@ End steps on an observable, exhaustive completion criterion (`"every modified ex
 - **Leading words:** Anchor recurring behaviors with one compact pretrained concept (`_tight_`, `_red_`, `_fog of war_`, `_tracer bullet_`) rather than repeating a multi-word definition at three call sites.
 - **Positive prompting:** State the target behavior positively (`"write one-line comments"`) when shaping output; pair guardrails with positive targets so prohibitions do not pull unwanted concepts into top attention. (Verify discipline rules with wording micro-tests per `../SKILL.md`.)
 
-## Pruning Discipline
+## Pruning Discipline & Cross-Platform Craft
 
 - **Single source of truth:** Keep each rule in one authoritative place (shared references over duplicated prose).
 - **Environment as truth:** Never cache trivial lookups (`package.json` scripts, directory trees, `--help` flags) that the agent can inspect in one command; document unwritten conventions, gotchas, and reasoning instead.
+- **No empty router stubs:** Every module or reference must carry concrete steps, checklists, constraints, or working scripts — never ship thin wrapper files that only say "go ask another tool".
+- **Portable helper scripts & honest tests:** Never hardcode POSIX `/tmp` or shell `chmod` assumptions in skill scripts (use Python `tempfile.gettempdir()`, `pathlib.Path`, and Node `os.tmpdir()` so Linux, macOS, and Windows match). In skill/script tests, never fake `sys.platform` or use fixed `sleep()` waits where condition polling fits.
 - **Strip sediment & no-ops:** Audit instructions sentence-by-sentence against real model defaults. If deleting a sentence does not worsen behavior in test runs, delete the whole sentence rather than trimming words.

@@ -64,6 +64,7 @@ Give each finding all four parts (1–2 short sentences each):
 End with:
 - `Verdict:` One line — healthy, or what to fix first.
 - `Lean:` `-<N> lines, -<M> dependencies possible.` (when lean findings exist).
+- `Ratchet check:` Flag when health/lint/coverage ceilings are stored in PR-mutable config without comparing against the base/`main` branch ratchet (so changes cannot silently relax their own rules to pass).
 - `Not checked:` Parts of the codebase you did not read or could not run.
 
 If nothing is wrong: output `What this repo does:`, then `Healthy. Nothing to fix.` and one line on what you checked.

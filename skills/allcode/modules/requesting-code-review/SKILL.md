@@ -97,10 +97,16 @@ You: [Fix progress indicators]
 ## Red Flags
 
 **Never:**
-- Skip review because "it's simple"
+- Skip review because "it's simple" *(Exception: single-shot headless worker environments with no delegation tool run the checklist inline rather than failing on missing subagent tools)*
 - Ignore Critical issues
 - Proceed with unfixed Important issues
+- Dismiss pre-existing test failures without citing recorded baseline evidence (`baseline_failures` observed *before* edits)
 - Argue with valid technical feedback
+
+## Decorrelated Multi-Reviewer Discipline
+
+- **Vary reviewer vantage points:** When running multi-pass or parallel reviews, vary what each reviewer receives (**Cold Artifact Read** inspecting the raw diff/output *before* seeing author summaries, **Execution / Empirical Pass** running checks directly, and **Spec & Prior-Findings Pass** verifying original requirements plus previously flagged items) so reviewers do not share correlated blind spots.
+- **Fail closed on automated fix loops:** If delegated fixes fail verification or omit covering test output, keep findings open rather than declaring approval.
 
 **If reviewer wrong:**
 - Push back with technical reasoning

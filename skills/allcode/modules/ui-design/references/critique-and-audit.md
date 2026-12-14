@@ -46,6 +46,10 @@ node "<module-dir>/scripts/design-audit.mjs" --url <http://...> --out audit-outp
 ```
 `lint-ui.mjs` inspects `.html`, `.css`, `.jsx`, `.tsx`, `.vue`, `.svelte`, and `.astro` files (including Tailwind utility classes) plus `--before` / `--kept` wiring preservation across links, forms, inputs, handlers, IDs, `data-testid`s, and headings. `design-audit.mjs` auto-scrolls the page before full-page screenshots across `375 / 768 / 1024 / 1440` (or `--full-tiers` for `360..1920`), checking horizontal overflow, text occlusion (`elementFromPoint` / stuck-at-`opacity: 0`), mobile hidden-content parity (`>= 40` desktop words hidden or `>= 2` table columns clipped off-screen at `375px`), orphan headline/paragraph line breaks, unsized images, missing `alt`, `<44px` mobile targets, missing `:focus-visible` rings, nameless controls, approximate contrast gaps, and console errors. Start every reported defect with **observation -> principle -> concrete replacement fix**.
 
+When running interactive/adversarial browser QA checks manually or with scripts:
+- **Capture silent runtime errors:** Attach a listener recording uncaught exceptions and rejected promises (`window.__qa_errors`) and inspect the accessibility tree + full keyboard traversal rather than relying only on screenshots.
+- **Apply a Pragmatism Filter:** Grade findings cleanly so owners aren't flooded with unrealistic synthetic nitpicks: `RED` (blocks core journeys, loses data, breaks mobile/keyboard access), `YELLOW` (real friction/confusion worth fixing), `WHITE` (pedantic edge noise from contrived hostile inputs), and `GREEN` (verified solid).
+
 ### Hero-First Gate & Cold Fresh-Context Subagent Reviews
 A builder thread is blind to its own defaults. On new landing pages and full redesigns:
 1. **Hero-First Gate:** Build nav and fold 1 (`hero`) first before authoring below-the-fold sections. Verify fold 1 at `1280×800`, `1440×900`, `1920×1080`, and `375×812`.

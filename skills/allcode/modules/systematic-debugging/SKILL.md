@@ -284,3 +284,4 @@ These techniques are part of systematic debugging and available in this director
 - **`defense-in-depth.md`** - Add validation at multiple layers after finding root cause
 - **`condition-based-waiting.md`** - Replace arbitrary timeouts with condition polling
 - **`references/click-path-audit.md`** - Map UI/store side effects (`sets`/`resets`) and hunt 6 interactive state bug patterns (async races, stale closures, undo/effect interference) when static inspection finds no crash
+- **`references/runtime-debuggers.md`** - Loopback-safe Node (`--inspect`) and Python (`pdb`/`debugpy`/`PYTHONBREAKPOINT=0`) debugging, stray breakpoint cleanup checks, and 6-layer REST/GraphQL isolation (catching silent HTTP 200 `{errors}` and form-vs-JSON traps)

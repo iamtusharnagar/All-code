@@ -166,3 +166,11 @@ After agents return:
 3. **Check for conflicts** - Did agents edit same code?
 4. **Run full suite** - Verify all fixes work together
 5. **Spot check** - Agents can make systematic errors
+
+## Campaign Safety, Adversarial Convergence & Layering
+
+When running parallel swarms or multi-hypothesis searches:
+
+- **Split deterministic vs. judgment work (`Layer A` / `Layer B`):** Keep file parsing, filtering, citation checks, diff scoping, and pass/fail checks in deterministic scripts (`Layer A`); spend parallel subagents (`Layer B`) only on ambiguous diagnosis, design trade-offs, and synthesis.
+- **Adversarial convergence (hard/ambiguous diagnoses):** Dispatch independent investigators -> deduplicate distinct hypotheses -> give **adversarial refuters** ONLY the raw source evidence/specs (never the investigators' prose rationalizations) to falsify weak claims -> advance only unrefuted survivors (cap at `3` rounds, actively falsifying parent hypotheses rather than echoing them).
+- **Exclusive lanes & shared-repo git hygiene:** Assign disjoint files or explicit line ranges before launching writers; commit scoped files only (`git commit -- <owned-paths>`, never `git add -A` on shared trees), never share `git stash` across linked worktrees (`refs/stash` is repo-global across all worktrees), and run heavy shared test suites behind one serialized lock against a verified bare base.

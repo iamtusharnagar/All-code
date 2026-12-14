@@ -165,3 +165,4 @@ Ready to implement <feature-name>
 | "The worktree directory is surely ignored already" | Run `git check-ignore`. An unignored worktree directory commits the whole tree into the repo. |
 | "Any directory name works" | Explicit instructions beat an existing project-local directory, which beats the `.worktrees/` default. |
 | "The workspace is fresh — baseline tests can wait" | A dirty baseline makes every later failure ambiguous. Run the tests now; proceeding past failures is your human partner's call. |
+| "`git stash` isolates my temporary edits in this worktree" | `refs/stash` is shared across ALL linked worktrees of a repo. Use `git commit -- <owned-paths>` on a temporary branch instead of stashing across parallel worktrees. |

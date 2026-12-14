@@ -9,14 +9,16 @@ Skills speak in actions ("dispatch a subagent", "create a todo", "read a file").
 | Read a file | `read_file` |
 | Create a new file | `write_file` |
 | Edit a file (targeted patch) | `patch` |
-| Run a shell command | `terminal` |
+| Run a shell command | `terminal` (or `execute_code` for batched sandboxed tool scripts) |
+| Manage long-running processes | `process_manage` (background / PTY sessions) |
 | Search file contents | `search_files` |
-| Find files by name | `terminal` with `find` |
+| Search prior sessions | `session_search` (FTS5 history lookup) |
+| Find files by name | `terminal` with `find` (or `search_files`) |
 | Fetch a URL / read a webpage | `web_extract(urls=[...])` |
 | Search the web | `web_search(query=...)` |
 | Dispatch a subagent | `delegate_task(goal=..., context=..., toolsets=[...], role="leaf")` |
 | Task tracking | `todo` tool |
-| Invoke a skill | `skill_view("skill-name")` |
+| Invoke / curate a skill | `skill_view("skill-name")` / `skill_manage` |
 
 ## Instructions file
 
