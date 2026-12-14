@@ -31,11 +31,13 @@ Never add automated triggers without brakes, throttling, and bounded retry loops
 
 Add one trigger at a time, start throttled (e.g., 1 in 10 issues or daily), cap retry loops, and require human sign-off on any run that modifies the factory itself.
 
-### Five Mandatory Questions Per Task (+ Source Dedup)
+### Five Mandatory Questions Per Task (+ Source Dedup & Loop Gate)
+
+Before committing to any automated loop or multi-run pipeline, run the **Pre-Build Loop Design Check** (`loop-design-check`: 4-condition fit, anti-Goodhart boundary conditions, reconciliation against live state, and retry damping/de-sloppify/file-lane rules) in [references/loop-design-and-damping.md](references/loop-design-and-damping.md).
 
 For every task (see common task patterns in [references/example-tasks.md](references/example-tasks.md)):
 1. What triggers it?
-2. What does it do, and which services does it read/write?
+2. What does it do, and which services does it read/write (assign non-overlapping file lanes for parallel runners)?
 3. What does it trigger next?
 4. Where does a human re-enter?
 5. What stops two concurrent runs from claiming the same work?

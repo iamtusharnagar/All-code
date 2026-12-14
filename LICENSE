@@ -350,3 +350,31 @@ Modifications made in Allcode:
 - Rebranded CI example paths, default six-phase output path, and `scan-deps.cjs`
   User-Agent string for Allcode while cross-linking `repo-audit`,
   `requesting-code-review`, and `modern-web` to keep routing non-overlapping.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `affaan-m/ECC`):
+
+`skills/allcode/modules/continuous-learning/`, `skills/allcode/modules/agent-systems/`,
+`tests/continuous-learning/`, and portions of existing Allcode module checklists
+and references contain material adapted from `affaan-m/ECC`
+(https://github.com/affaan-m/ECC), Copyright (c) 2026 Affaan Mustafa, licensed under
+the MIT License (`licenses/ecc-MIT.txt`).
+
+Modifications made in Allcode:
+- Synthesized cross-session learning, growth logs, and portable memory vault rules
+  under `skills/allcode/modules/continuous-learning/` (adapted with cross-platform
+  POSIX/Windows system-directory validation in `scripts/instinct-cli.py` and
+  allcode naming/defaults with backward-compatible env fallbacks) and LLM/agent
+  architecture, security boundaries, debugging, cost/caching, and evaluation suites
+  under `skills/allcode/modules/agent-systems/` (`scripts/agent_guards.py`) inside
+  Allcode's single auto-invoked `/allcode` router under `<20,000` byte `SKILL.md`
+  limits.
+- Folded non-conflicting search-first/iterative retrieval, loop design veto gates,
+  anti-anchoring council/intent separation/product ICE/blast-radius checks, pre-edit
+  fact forcing & config/hook-bypass protection, UI state `click-path-audit`,
+  prod-parity & contract test guards, dual-reviewer & local-vs-remote verification
+  honesty, static zero-execution MCP dependency checks, launch/canary/brownfield
+  audits, strategic compaction reminders, and rule/skill maintenance checks into
+  Allcode's existing modules while omitting redundant, platform-locked, and
+  vendor-specific ECC entries.

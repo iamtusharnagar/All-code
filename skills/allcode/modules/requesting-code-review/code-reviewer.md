@@ -71,9 +71,10 @@ Subagent (general-purpose):
     **Code quality & connected callers:**
     - When a signature, return value, or behavior changes, grep every caller outside the diff and verify callers agree
     - Clean separation of concerns?
-    - Proper error handling (no swallowed errors, out-of-order writes, or missing transactions)?
-    - Type safety where applicable?
+    - Proper error handling (no swallowed errors, out-of-order writes, or missing transactions)? Hunt **silent failures**: empty/broad `catch` blocks, silent fallbacks returning empty/default values without surfacing errors, and unlogged degraded paths
+    - Type safety & **invariant design**: do the types make illegal states unrepresentable, or do loose strings/flags permit contradictory combinations?
     - Edge cases handled (empty, zero, last item, rounding, time zones)?
+    - **Comment & docstring fidelity:** check that comments on touched code explain *why* and have not drifted from actual implementation behavior
 
     **Architecture & expected load:**
     - Ground scale checks in the repo's expected load (from README / deploy config: single-user script vs multi-user concurrent processes), and state the load assumed

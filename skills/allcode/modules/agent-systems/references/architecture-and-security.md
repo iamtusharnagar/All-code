@@ -1,0 +1,31 @@
+# Agent Architecture & Security Boundaries
+
+Detailed checks for auditing multi-layer agent runtimes and sandboxes. Adapted from `affaan-m/ECC` (`agent-architecture-audit` and `agent-security-hardening`) under MIT.
+
+## 12-Layer Agent Regression Checklist
+
+Audit these twelve surfaces whenever refactoring wrappers, runtimes, or tool routers:
+
+1. **Prompt-Only Constraints:** Safety or formatting rules stated only in the system prompt without deterministic validation before side effects.
+2. **Silent Fallback Masking:** `try/catch` or wrapper retries that convert validation errors or corrupt JSON into empty strings or default success objects.
+3. **Unbounded Tool Output:** Reading full build logs, directories, or curl bodies into context without byte caps, control-char stripping, or truncation counts.
+4. **Memory / Retrieval Poisoning:** Injecting untrusted repo files, fetched web text, or unreviewed memory notes straight into instruction positions without quoting or trust tags.
+5. **Cross-Tenant / Cross-Workspace Leakage:** Reusing caches, working dirs, temporary files, or state maps across tenants or branches without isolation keys.
+6. **Runaway Recursion / Spawning:** Subagent or retry loops without depth caps, wall-clock budgets, or deduplicated work keys.
+7. **Hidden Repair Loops:** Post-processors silently modifying generated code or schema fields without surfacing diffs or re-running validation.
+8. **Destructive Action Blindness:** Missing operation + resource authorization and user confirmation before irreversible external API calls, deletions, or force pushes.
+9. **State / UI Rendering Mutation:** Preview/UI layers mutating canonical workspace or store state during read/render passes.
+10. **Non-Idempotent Side Effects:** Retrying network writes, payments, or ticket updates on timeouts without idempotency keys.
+11. **Credential / Temp File Leakage:** Leaving raw API keys in command args, stack traces, shared `/tmp` dirs, or exceptions (use private `0o700` dirs / `0o600` files + `finally` cleanup with redacted errors).
+12. **SSRF & Redirect Downgrades:** Fetching user-supplied URLs without scheme allowlists, private-IP resolution blocks, and re-validation across every redirect hop (stripping auth headers cross-origin).
+
+## Verification Gate (Real Entrypoint Proofs)
+
+Before marking an agent boundary hardened, run tests through the live entry point (not mocks alone) verifying all six invariants leave no side effects:
+
+1. Untrusted text inside retrieved files or memories cannot trigger writes or tool execution.
+2. Irreversible actions without scoped authorization fail closed and mutate nothing.
+3. Cross-tenant / cross-workspace paths and IDs are rejected at validation.
+4. Symlink/junction escapes, `..` traversal, Windows reserved names (`CON`, `nul.txt`, `COM1`, `LPT1`), trailing `.`/` `, and NTFS alternate data streams (`file:ads`) leave the filesystem unchanged.
+5. Forced failures clean up temp files and keep sentinel secrets out of stdout, stderr, logs, and exceptions.
+6. Oversized or non-UTF8 tool output returns a typed bounded failure.

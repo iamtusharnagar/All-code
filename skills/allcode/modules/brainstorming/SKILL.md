@@ -46,7 +46,7 @@ a handoff, files they pointed at, earlier conversation), dig in before your
 first message. Read what they referred to and the code or material it
 connects to, and keep reading until you can explain how the relevant
 parts work today and what this change would touch. Silently consult `GLOSSARY.md`
-(or `GLOSSARY-MAP.md`) and any `docs/adr/` files touching that area if present.
+(or `GLOSSARY-MAP.md`) and any `docs/adr/` files touching that area if present. Never infer unstated business rules (SLAs, pricing, quotas, retention, compliance) from code quirks — separate code facts from user-owned rules ([references/intent-council-and-product-lens.md](references/intent-council-and-product-lens.md), which also covers 4-voice anti-anchoring council analysis and optional pre-build product viability checks for ambiguous high-stakes choices).
 Never ask what the project or their context already answers, or reopen what they've
 already decided. Also check whether existing helpers, native platform
 features, or dropping unrequested options can solve the goal with less

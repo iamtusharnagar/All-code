@@ -12,6 +12,8 @@ Delegate reading legwork to a **fresh-context background subagent** (or multiple
 
 ## Rules
 
-1. **Primary sources only:** Verify claims against official documentation, source code, RFCs/specs, release notes, or live first-party APIs — never rely on blog summaries, hearsay, or unverified memory. Trace each claim to the source that owns it.
-2. **Single cited Markdown report:** Write structured findings to one Markdown file, attaching a source URL or `path:line` citation to every factual claim and explicitly flagging unresolved gaps or version/date caveats.
-3. **Save where the repo expects:** Follow existing repo conventions (`docs/research/`, `.scratch/<topic>/research.md`, or a branch/path named by a parent `wayfinding` ticket) and report the saved file path clearly.
+1. **Search before building (Adopt / Extend / Compose / Build):** Before recommending net-new custom infrastructure, utilities, or integrations, verify what already exists: inspect the repo first (`codebase-map` / grep), check installed dependencies and platform features, search registries or MCP/skill catalogs, and run quick local tool-availability preflight checks. Choose **Adopt** or **Extend** over **Build** unless gaps prove unbridgeable.
+2. **Primary sources only:** Verify claims against official documentation, source code, RFCs/specs, release notes, or live first-party APIs — never rely on blog summaries, hearsay, or unverified memory. Trace each claim to the source that owns it.
+3. **Iterative retrieval loop (max 3 cycles):** When searching large repos or docs, run structured cycles rather than guessing after one lookup: *Dispatch* targeted broad queries -> *Evaluate* file relevance (`0`–`1`) and identify named missing gaps -> *Refine* queries with exact symbols or directory excludes -> *Loop* (up to 3 cycles, stopping early once high-relevance sources answer every gap).
+4. **Single cited Markdown report:** Write structured findings to one Markdown file, attaching a source URL or `path:line` citation to every factual claim and explicitly flagging unresolved gaps or version/date caveats.
+5. **Save where the repo expects:** Follow existing repo conventions (`docs/research/`, `.scratch/<topic>/research.md`, or a branch/path named by a parent `wayfinding` ticket) and report the saved file path clearly.

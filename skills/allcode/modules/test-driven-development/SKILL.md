@@ -304,6 +304,7 @@ Before marking work complete:
 - [ ] Output pristine (no errors, warnings)
 - [ ] Tests use real code (mocks only if unavoidable)
 - [ ] Edge cases and errors covered
+- [ ] Parity & boundary contracts checked (for data/API/UI flows: sandbox matches prod env/types; explicit `SELECT` queries include newly added columns; serialized JSON IDs preserve string precision where needed; failed mutations clean error state & roll back optimistic UI updates cleanly)
 
 Can't check all boxes? You skipped TDD. Start over.
 

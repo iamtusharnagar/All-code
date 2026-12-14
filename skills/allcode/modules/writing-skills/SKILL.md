@@ -396,4 +396,4 @@ How future agents find your skill:
 5. **Reads patterns** (quick reference table)
 6. **Loads example** (only when implementing)
 
-**Optimize for this flow** - put searchable terms early and often.
+**Optimize for this flow** - put searchable terms early and often. For periodic maintenance of a project's rule/skill/hook suite (orphan hook checks, permission sanity, cross-skill rule distillation, and skill stocktake), consult `references/maintenance-checks.md`.

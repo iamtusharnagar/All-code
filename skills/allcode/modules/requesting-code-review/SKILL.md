@@ -35,7 +35,7 @@ Scan the repo for documented conventions (`CODING_STANDARDS.md`, `CONTRIBUTING.m
 
 **2. Dispatch code reviewer subagent(s):**
 
-For branch/PR/spec reviews, you may run either one comprehensive review or **Two-Axis Parallel Review** (two fresh-context subagents in one turn: **Standards + Fowler Smells** vs **Spec Compliance**). Keep Standards and Spec sections separate when reporting — never merge or rerank findings across axes so passing conventions never hides missing requirements (or vice versa).
+For branch/PR/spec reviews, you may run either one comprehensive review or **Two-Axis Parallel Review** (two fresh-context subagents in one turn: **Standards + Fowler Smells** vs **Spec Compliance**). Keep Standards and Spec sections separate when reporting — never merge or rerank findings across axes so passing conventions never hides missing requirements (or vice versa). For high-stakes, compliance, or hallucination-prone deliverables (data migrations, security/auth specs, batch generated artifacts), run **two independent fresh-context reviewers** against the same checklist — **both must pass** before shipping, using proportional batch sampling when lists are large and capping fix-and-recheck cycles at `3` rounds before escalating.
 
 Dispatch `general-purpose` subagent(s), filling the template at [code-reviewer.md](code-reviewer.md)
 
