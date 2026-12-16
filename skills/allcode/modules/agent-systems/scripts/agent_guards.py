@@ -7,9 +7,12 @@
    and region-aware token split (`split_counterfactual_tokens`).
 3. Structural volatile-prefix detector (`detect_volatile_prefix`).
 4. Secret-safe, symlink-safe harness audit signal scanner (`scan_harness_signals`).
+5. Subprocess spawn environment isolation (`sanitize_spawn_env`).
+6. Measure-to-fit delivery budget fitter (`fit_delivery_budget`).
+7. Privacy-safe tool-error qualification (`qualify_tool_error`).
 
-Adapted from affaan-m/ECC (MIT), anthropics/skills (Apache-2.0), and
-headroomlabs-ai/headroom (Apache-2.0).
+Adapted from affaan-m/ECC (MIT), anthropics/skills (Apache-2.0),
+headroomlabs-ai/headroom (Apache-2.0), and thedotmack/claude-mem (Apache-2.0).
 """
 
 import argparse
@@ -25,7 +28,7 @@ import re
 import sys
 import uuid
 from pathlib import Path
-from typing import Mapping
+from typing import Iterable, Mapping
 
 WINDOWS_RESERVED_NAME = re.compile(
     r"(CON|PRN|AUX|NUL|COM[1-9\u00b9\u00b2\u00b3]|LPT[1-9\u00b9\u00b2\u00b3])(\..*)?",
@@ -420,6 +423,281 @@ def scan_harness_signals(workspace: Path, scope: str | None = None) -> dict:
     }
 
 
+DEFAULT_ENV_BLOCKED_PREFIXES = ("CLAUDECODE_", "CLAUDE_CODE_")
+DEFAULT_ENV_BLOCKED_EXACT = frozenset({
+    "CLAUDECODE",
+    "CLAUDE_CODE_SESSION",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "MCP_SESSION_ID",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_FALLBACK_API_KEY",
+    "CLAUDE_CODE_EFFORT_LEVEL",
+    "CLAUDE_CODE_ALWAYS_ENABLE_EFFORT",
+})
+DEFAULT_ENV_PROXY_VARS = frozenset({
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "ALL_PROXY",
+    "NO_PROXY",
+    "http_proxy",
+    "https_proxy",
+    "all_proxy",
+    "no_proxy",
+    "npm_config_proxy",
+    "npm_config_https_proxy",
+    "npm_config_noproxy",
+    "NODE_USE_ENV_PROXY",
+    "node_use_env_proxy",
+    "NODE_EXTRA_CA_CERTS",
+    "SSL_CERT_FILE",
+    "REQUESTS_CA_BUNDLE",
+})
+DEFAULT_ENV_PRESERVE = frozenset({
+    *DEFAULT_ENV_PROXY_VARS,
+    "CLAUDE_CODE_GIT_BASH_PATH",
+    "CLAUDE_CODE_TMPDIR",
+    "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+    "CLAUDE_CODE_USE_BEDROCK",
+    "CLAUDE_CODE_USE_VERTEX",
+    "CLAUDE_CODE_USE_FOUNDRY",
+    "AWS_REGION",
+    "ANTHROPIC_VERTEX_PROJECT_ID",
+    "CLOUD_ML_REGION",
+})
+_MODEL_OVERRIDE_ENV_RE = re.compile(
+    r"^ANTHROPIC_(?:MODEL|SMALL_FAST_MODEL|DEFAULT_(?:[A-Z0-9]+_)?MODEL)"
+    r"(?:_(?:NAME|DESCRIPTION|SUPPORTED_CAPABILITIES))?$"
+)
+
+
+def sanitize_spawn_env(
+    env: Mapping[str, str],
+    *,
+    preserve: Iterable[str] | None = None,
+    blocked_exact: Iterable[str] | None = None,
+    blocked_prefixes: tuple[str, ...] = DEFAULT_ENV_BLOCKED_PREFIXES,
+    explicit_gateway_url: str | None = None,
+    cloud_backend: bool = False,
+) -> dict[str, str]:
+    """Strip leaked host CLI/effort/gateway/OAuth env vars while preserving explicit TLS/proxy allowlists."""
+    preserve_set = frozenset(DEFAULT_ENV_PRESERVE if preserve is None else preserve)
+    blocked_set = frozenset(DEFAULT_ENV_BLOCKED_EXACT if blocked_exact is None else blocked_exact)
+    has_gateway = bool((explicit_gateway_url or "").strip())
+
+    cleaned: dict[str, str] = {}
+    for key, val in env.items():
+        if val is None:
+            continue
+        if key in preserve_set:
+            cleaned[key] = val
+            continue
+        if key in blocked_set:
+            continue
+        if any(key.startswith(pref) for pref in blocked_prefixes):
+            continue
+        if not has_gateway and not cloud_backend and (
+            _MODEL_OVERRIDE_ENV_RE.match(key) or key == "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"
+        ):
+            continue
+        cleaned[key] = val
+
+    if has_gateway:
+        cleaned["ANTHROPIC_BASE_URL"] = explicit_gateway_url.strip()  # type: ignore[union-attr]
+    return cleaned
+
+
+def fit_delivery_budget(
+    items: list[dict[str, object]],
+    limit: int,
+    *,
+    render_fn=None,
+    full_detail_count: int = 1,
+    include_summary: bool = True,
+    include_prior: bool = True,
+    summary_text: str = "",
+    prior_text: str = "",
+) -> dict[str, object]:
+    """Fit context items under `limit` chars by shedding lowest-value layers first + binary search."""
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+        raise ValueError("limit must be a non-negative integer")
+
+    def default_render(subset: list[dict[str, object]], cfg: dict[str, object]) -> str:
+        lines: list[str] = []
+        full_n = int(cfg["fullDetailCount"])
+        for idx, item in enumerate(subset):
+            title = str(item.get("title", ""))
+            detail = str(item.get("detail", ""))
+            lines.append(f"- {title}: {detail}" if idx < full_n and detail else f"- {title}")
+        if cfg["includeSummary"] and summary_text:
+            lines.append(f"\nSummary: {summary_text}")
+        if cfg["includePrior"] and prior_text:
+            lines.append(f"\nPrior: {prior_text}")
+        return "\n".join(lines).strip()
+
+    renderer = render_fn or default_render
+    cfg: dict[str, object] = {
+        "fullDetailCount": max(0, full_detail_count),
+        "includeSummary": bool(include_summary and summary_text),
+        "includePrior": bool(include_prior and prior_text),
+    }
+    count = len(items)
+    rendered = renderer(items[:count], cfg)
+    reductions = 0
+
+    while len(rendered) > limit:
+        prev_count = count
+        stepped = False
+        if int(cfg["fullDetailCount"]) > 0:
+            cfg = {**cfg, "fullDetailCount": 0}
+            stepped = True
+        elif cfg["includeSummary"]:
+            cfg = {**cfg, "includeSummary": False}
+            stepped = True
+        elif cfg["includePrior"]:
+            cfg = {**cfg, "includePrior": False}
+            stepped = True
+        elif count > 1:
+            count = count // 2
+            stepped = True
+        if not stepped:
+            return {
+                "text": rendered,
+                "config": cfg,
+                "itemCount": count,
+                "reductions": reductions,
+                "overBudget": True,
+            }
+
+        rendered = renderer(items[:count], cfg)
+        reductions += 1
+
+        if len(rendered) <= limit and count < prev_count:
+            low, high = count + 1, prev_count - 1
+            while low <= high:
+                mid = low + (high - low) // 2
+                cand = renderer(items[:mid], cfg)
+                if len(cand) <= limit:
+                    count = mid
+                    rendered = cand
+                    low = mid + 1
+                else:
+                    high = mid - 1
+
+    return {
+        "text": rendered,
+        "config": cfg,
+        "itemCount": count,
+        "reductions": reductions,
+        "overBudget": False,
+    }
+
+
+_OPENCODE_ERR_HDR = re.compile(r"^Invalid arguments for tool\b")
+_OPENCODE_ERR_STOP = re.compile(r"^(?:Arguments provided:|Update the arguments and call the tool again\.)\s*$")
+_PI_ERR_HDR = re.compile(r'^Validation failed for tool "[^"]+":\s*$')
+_PI_ARGS_STOP = re.compile(r"^Received arguments:\s*$")
+_DSH_ERR_HDR = re.compile(r"^(?:Error: )?invalid arguments: ")
+
+_CANONICAL_ISSUE_RULES: tuple[tuple[re.Pattern[str], object], ...] = (
+    (re.compile(r"^(?:must have required property\b|Missing key$)", re.IGNORECASE), "Missing required key"),
+    (re.compile(r"^(?:must NOT have additional properties\b|Undeclared key$)", re.IGNORECASE), "Undeclared key"),
+    (re.compile(r"^(?:must be equal to one of\b|Invalid option\b)", re.IGNORECASE), "Invalid option"),
+    (re.compile(r"^must match (?:pattern|format)\b", re.IGNORECASE), "Invalid format"),
+    (
+        re.compile(
+            r"^(?:must be (?:a |an )?|Expected (?:a |an |non-empty |positive |non-negative )?)"
+            r"(string|number|integer|boolean|array|object)\b",
+            re.IGNORECASE,
+        ),
+        lambda m: f"Expected {m.group(1).lower()}",
+    ),
+)
+
+
+def classify_validation_issue(message: str) -> str:
+    """Map raw host schema messages onto a closed, prompt-safe generic hint allowlist."""
+    trimmed = message.strip()
+    for pat, label in _CANONICAL_ISSUE_RULES:
+        m = pat.match(trimmed)
+        if m:
+            return label(m) if callable(label) else str(label)
+    return "invalid value"
+
+
+def qualify_tool_error(
+    raw_text: str,
+    *,
+    max_chars: int = 100_000,
+    max_issues: int = 5,
+    max_path_chars: int = 120,
+    max_msg_chars: int = 200,
+) -> dict[str, object]:
+    """Strip echoed argument blocks and parse bounded, single-format validation issues."""
+    if not isinstance(raw_text, str):
+        raise ValueError("raw_text must be a string")
+    lines = raw_text.splitlines()
+    pi_hdr = next((idx for idx, line in enumerate(lines) if _PI_ERR_HDR.match(line)), -1)
+    if pi_hdr != -1:
+        pi_stop = next(
+            (idx for idx in range(pi_hdr + 1, len(lines)) if _PI_ARGS_STOP.match(lines[idx])),
+            -1,
+        )
+        if pi_stop != -1:
+            lines = lines[:pi_stop]
+
+    stripped = "\n".join(lines).rstrip()[:max_chars]
+    issues: list[dict[str, str]] = []
+    parsed_lines = stripped.splitlines()
+    for idx, line in enumerate(parsed_lines):
+        if _OPENCODE_ERR_HDR.match(line):
+            for row in parsed_lines[idx + 1 :]:
+                if _OPENCODE_ERR_STOP.match(row):
+                    break
+                m = re.match(r"^- ([^\s:]+): (.+)$", row)
+                if m and not m.group(1).startswith("..."):
+                    issues.append({"path": m.group(1), "message": m.group(2).strip()})
+            break
+        if _PI_ERR_HDR.match(line):
+            for row in parsed_lines[idx + 1 :]:
+                if _PI_ARGS_STOP.match(row):
+                    break
+                m = re.match(r"^  - ([^\s:]+): (.+)$", row)
+                if m:
+                    issues.append({"path": m.group(1), "message": m.group(2).strip()})
+            break
+        if idx == 0 and _DSH_ERR_HDR.match(line):
+            body = _DSH_ERR_HDR.sub("", line, count=1).strip()
+            for frag in re.split(r";\s+", body):
+                frag = frag.strip()
+                m_req = re.match(r'^missing required property "([^"]+)"$', frag)
+                m_und = re.match(r'^"([^"]+)" is not a declared property\b', frag)
+                m_typ = re.match(r'^"([^"]+)" must be (.+)$', frag)
+                if m_req:
+                    issues.append({"path": m_req.group(1).removeprefix("arguments.") or "root", "message": "Missing key"})
+                elif m_und:
+                    issues.append({"path": m_und.group(1).removeprefix("arguments.") or "root", "message": "Undeclared key"})
+                elif m_typ:
+                    issues.append({"path": m_typ.group(1).removeprefix("arguments.") or "root", "message": f"Expected {m_typ.group(2).strip()}"})
+            break
+
+    bounded = [
+        {
+            "path": item["path"].strip()[:max_path_chars],
+            "message": item["message"].strip()[:max_msg_chars],
+            "hint": classify_validation_issue(item["message"]),
+        }
+        for item in issues
+        if item["path"].strip()
+    ][:max_issues]
+    out: dict[str, object] = {"is_error": True, "error": stripped}
+    if bounded:
+        out["validationIssues"] = bounded
+    return out
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Allcode agent-systems deterministic helpers")
     sub = parser.add_subparsers(dest="cmd")
@@ -442,6 +720,15 @@ def main(argv=None) -> int:
 
     p_mut = sub.add_parser("mutation-math", help="Compute prefix mutation break-even and counterfactual splits")
     p_mut.add_argument("--json", required=True, help='JSON {"deltaT":...,"suffixTokens":...,"expectedReads":...,"pAlive":...}')
+
+    p_env = sub.add_parser("sanitize-env", help="Sanitize subprocess spawn env vars")
+    p_env.add_argument("--json", required=True, help='JSON {"env":{...},"explicitGatewayUrl":null}')
+
+    p_fit = sub.add_parser("fit-budget", help="Measure-to-fit delivery budget over context items")
+    p_fit.add_argument("--json", required=True, help='JSON {"items":[...],"limit":10000}')
+
+    p_err = sub.add_parser("qualify-error", help="Qualify tool validation error without leaking raw args")
+    p_err.add_argument("--text", required=True, help="Raw tool error text")
 
     args = parser.parse_args(argv)
     if args.cmd == "check-path":
@@ -488,6 +775,29 @@ def main(argv=None) -> int:
             cf = payload["counterfactual"]
             out["tokenSplit"] = split_counterfactual_tokens(cf["tokens"], cf.get("mix", {}), cf["region"])
         print(json.dumps(out))
+        return 0
+    if args.cmd == "sanitize-env":
+        payload = json.loads(args.json)
+        print(json.dumps(sanitize_spawn_env(
+            payload["env"],
+            explicit_gateway_url=payload.get("explicitGatewayUrl"),
+            cloud_backend=bool(payload.get("cloudBackend", False)),
+        )))
+        return 0
+    if args.cmd == "fit-budget":
+        payload = json.loads(args.json)
+        print(json.dumps(fit_delivery_budget(
+            payload["items"],
+            int(payload["limit"]),
+            full_detail_count=int(payload.get("fullDetailCount", 1)),
+            include_summary=bool(payload.get("includeSummary", True)),
+            include_prior=bool(payload.get("includePrior", True)),
+            summary_text=str(payload.get("summaryText", "")),
+            prior_text=str(payload.get("priorText", "")),
+        )))
+        return 0
+    if args.cmd == "qualify-error":
+        print(json.dumps(qualify_tool_error(args.text)))
         return 0
     parser.print_help()
     return 1

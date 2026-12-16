@@ -1,6 +1,6 @@
 # Context & Tool-Output Compression Architecture
 
-> Adapted for Allcode from [`headroomlabs-ai/headroom`](https://github.com/headroomlabs-ai/headroom) (Copyright 2025 Headroom Contributors, [Apache-2.0](../../../../licenses/headroom-APACHE-2.0.txt)).
+> Adapted for Allcode from [`headroomlabs-ai/headroom`](https://github.com/headroomlabs-ai/headroom) (Copyright 2025 Headroom Contributors, [Apache-2.0](../../../../licenses/headroom-APACHE-2.0.txt)) and [`thedotmack/claude-mem`](https://github.com/thedotmack/claude-mem) (`ContextBudget.ts`, `smart-explore`, [Apache-2.0](../../../../licenses/claude-mem-APACHE-2.0.txt)).
 
 Use these patterns when building or optimizing LLM pipelines, proxies, or coding-agent harnesses that send large tool outputs, logs, search results, JSON arrays, or multi-turn file reads to a model. Skip for short conversational prompts or already-dense prose where compression overhead exceeds savings.
 
@@ -14,6 +14,7 @@ Compressing earlier turns while a provider KV cache is warm usually costs more t
 - **Compress only the live zone on warm turns:** Target newly appended `tool` / `tool_result` blocks (and explicit oversized `user` payloads when opted in) while leaving instructions, tool schemas, and prior turns byte-identical.
 - **Reserve prefix-wide cleanup for confirmed-cold turns:** Only drop stale/superseded reads, run cross-turn deduplication, or drop plain-text reasoning across the older prefix once `idle_seconds > authoritative_ttl_seconds + margin` (read the request's actual `cache_control.ttl`, such as `5m` vs. `1h`, or check explicit caching-off flags instead of assuming `300s`).
 - **Fail open and enforce size/net-gain gates:** Skip blocks below per-type floors (around `512` bytes for logs/JSON/search/diffs, `2 KiB` for source code, `5 KiB` for prose), validate shrunk token counts with the target tokenizer, and pass original bytes through unchanged on any parse failure, expansion, or zero-gain transform.
+- **Measure-to-fit delivery caps & 3-layer AST unfolding:** When assembling context for strict host limits (`10,000`-char hook stdout or `4,096`-char MCP instructions), render and measure actual length, shedding whole lowest-value layers first (`fit_delivery_budget` in `scripts/agent_guards.py`) instead of truncating mid-entry or guessing static item counts. For large source or Markdown navigation, prefer `search -> AST outline (signatures/headings/frontmatter) -> single-symbol/section unfold` before reading full files.
 
 ---
 

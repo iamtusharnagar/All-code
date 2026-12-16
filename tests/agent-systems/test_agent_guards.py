@@ -19,6 +19,9 @@ detect_volatile_prefix = _MOD.detect_volatile_prefix
 net_mutation_gain = _MOD.net_mutation_gain
 break_even_reads = _MOD.break_even_reads
 split_counterfactual_tokens = _MOD.split_counterfactual_tokens
+sanitize_spawn_env = _MOD.sanitize_spawn_env
+fit_delivery_budget = _MOD.fit_delivery_budget
+qualify_tool_error = _MOD.qualify_tool_error
 
 
 def test_valid_nested_workspace_path(tmp_path):
@@ -288,3 +291,58 @@ def test_cli_check_prefix_and_mutation_math():
     assert mut_out["shouldMutate"] is False
     assert mut_out["breakEvenReads"] == pytest.approx(287.5)
     assert mut_out["tokenSplit"] == {"read": 0.0, "write_5m": 200.0, "write_1h": 0.0, "uncached": 0.0}
+
+
+def test_sanitize_spawn_env_strips_leaked_host_vars_and_keeps_proxies():
+    env = {
+        "PATH": "/usr/bin",
+        "CLAUDE_CODE_EFFORT_LEVEL": "max",
+        "CLAUDE_CODE_SESSION": "sess-1",
+        "ANTHROPIC_API_KEY": "leaked-key",
+        "ANTHROPIC_BASE_URL": "https://leaked.example",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "leaked-alias",
+        "HTTPS_PROXY": "http://proxy.internal:8443",
+        "NODE_EXTRA_CA_CERTS": "/etc/ssl/corp.pem",
+    }
+    cleaned = sanitize_spawn_env(env)
+    assert "CLAUDE_CODE_EFFORT_LEVEL" not in cleaned
+    assert "CLAUDE_CODE_SESSION" not in cleaned
+    assert "ANTHROPIC_API_KEY" not in cleaned
+    assert "ANTHROPIC_BASE_URL" not in cleaned
+    assert "ANTHROPIC_DEFAULT_SONNET_MODEL" not in cleaned
+    assert cleaned["HTTPS_PROXY"] == "http://proxy.internal:8443"
+    assert cleaned["NODE_EXTRA_CA_CERTS"] == "/etc/ssl/corp.pem"
+
+
+def test_fit_delivery_budget_sheds_lowest_value_layers_with_binary_refinement():
+    items = [{"title": f"Obs {i}", "detail": "D" * 80} for i in range(10)]
+    fitted = fit_delivery_budget(
+        items,
+        limit=120,
+        full_detail_count=3,
+        summary_text="S" * 100,
+        prior_text="P" * 100,
+    )
+    assert fitted["overBudget"] is False
+    assert len(fitted["text"]) <= 120
+    assert fitted["config"]["fullDetailCount"] == 0
+    assert fitted["config"]["includeSummary"] is False
+    assert fitted["config"]["includePrior"] is False
+    assert fitted["itemCount"] >= 8
+
+
+def test_qualify_tool_error_strips_pi_arguments_and_maps_hints():
+    raw = (
+        'Validation failed for tool "write":\n'
+        "  - path: must have required property 'path'\n"
+        "  - mode: must be string\n"
+        "Received arguments:\n"
+        '{"secret": "never-store-this"}\n'
+    )
+    qualified = qualify_tool_error(raw)
+    assert qualified["is_error"] is True
+    assert "never-store-this" not in qualified["error"]
+    assert qualified["validationIssues"] == [
+        {"path": "path", "message": "must have required property 'path'", "hint": "Missing required key"},
+        {"path": "mode", "message": "must be string", "hint": "Expected string"},
+    ]

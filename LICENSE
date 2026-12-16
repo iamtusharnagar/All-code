@@ -472,3 +472,37 @@ Modifications made in Allcode:
 - Added pure-stdlib deterministic `detect_volatile_prefix`, `net_mutation_gain`,
   `break_even_reads`, and `split_counterfactual_tokens` helpers (`check-prefix`
   and `mutation-math`) to `agent_guards.py` with unit and CLI tests.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `thedotmack/claude-mem`):
+
+`skills/allcode/modules/continuous-learning/references/progressive-memory.md`,
+`skills/allcode/modules/continuous-learning/scripts/memory_ops.py`,
+`tests/continuous-learning/test_memory_ops.py`, and targeted upgrades across
+`skills/allcode/modules/continuous-learning/`, `skills/allcode/modules/agent-systems/`,
+`skills/allcode/modules/session-handoff/`, `skills/allcode/modules/issue-triage/`,
+`skills/allcode/modules/writing-plans/`, `skills/allcode/modules/lean-coding/`,
+`skills/allcode/modules/requesting-code-review/`, and `tests/agent-systems/`
+contain material adapted from `thedotmack/claude-mem`
+(https://github.com/thedotmack/claude-mem), Copyright 2026 Alex Newman, licensed
+under the Apache License, Version 2.0 (`licenses/claude-mem-APACHE-2.0.txt`).
+Upstream `NOTICE` attribution retained:
+"Claude-Mem / Copyright 2026 Alex Newman / This product includes software
+developed for the Claude-Mem project. / Licensed under the Apache License,
+Version 2.0."
+
+Modifications made in Allcode:
+- Distilled 3-layer progressive memory recall (`index -> timeline -> batch details`),
+  embedding-free ACT-R reinforcement ranking with recency-head preservation,
+  two-tier exact + IDF-cosine/IDF-veto deduplication, Reciprocal Rank Fusion
+  (`k=60`), git branch-scoped visibility, linear balanced `<private>` tag stripping,
+  pre-storage secret redaction, observation signal quality, and minimum summary
+  progress rules into harness-neutral `continuous-learning` docs and pure-stdlib
+  `scripts/memory_ops.py` with zero background daemon, SQLite, or cloud sync deps.
+- Folded live-observer no-outage-replay lifecycle invariants, measure-to-fit
+  delivery budgets (`fit_delivery_budget`), subprocess `sanitize_spawn_env` isolation,
+  pure hook I/O envelope separation, tool-error qualification (`qualify_tool_error`),
+  schema-drift history repair, single-definition visible state machines, root-cause
+  issue clustering, failed-attempt handoff sections, per-phase outcome scope checks,
+  and anti-bandage bug-fix checks into Allcode's canonical engineering modules.

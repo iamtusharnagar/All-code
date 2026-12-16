@@ -1,6 +1,6 @@
 # Agent Runtime Resilience, Loop Breakers & Host Safety
 
-Adapted from [`NousResearch/hermes-agent`](https://github.com/NousResearch/hermes-agent) (`agent/`, `tools/`, `approval/`, `hermes_state_loop_guard.py`, [MIT](../../../../licenses/hermes-agent-MIT.txt)).
+Adapted from [`NousResearch/hermes-agent`](https://github.com/NousResearch/hermes-agent) (`agent/`, `tools/`, `approval/`, `hermes_state_loop_guard.py`, [MIT](../../../../licenses/hermes-agent-MIT.txt)) and [`thedotmack/claude-mem`](https://github.com/thedotmack/claude-mem) (`docs/architecture/`, `ContextBudget.ts`, `ResponseProcessor.ts`, [Apache-2.0](../../../../licenses/claude-mem-APACHE-2.0.txt)).
 
 Use these patterns when building or hardening long-running agent loops, tool runtimes, and multi-tenant host bridges.
 
@@ -30,3 +30,25 @@ Do not treat all repeated tool calls identically:
 - **Isolate multi-profile state & clean child trees:** Store profile/tenant overrides in scoped `ContextVar` / per-session objects instead of process-wide globals; terminate parent daemon processes before reaping descendants so parent cleanup hooks run cleanly.
 - **Harden sandbox RPC bridges:** Verify host RPC tokens in constant time, fail closed on empty secrets, restrict bridged calls to an explicit allowlist and call budget, mask child provider keys, and pass remote file payloads over `stdin` (`umask 077`) rather than shell arguments visible in `/proc/*/cmdline`.
 - **Report cost tiers honestly:** When token or dollar cost is missing (`included` plan, sub-cent rounding, or unpriced model), report explicit `"included"` or `"unknown"` buckets instead of fabricating estimates.
+
+## 4. Live Observer Reducer Lifecycle (No Outage Replay)
+
+Background memory/observation extractors reduce a sequence of tool events inside live conversation context. Persisting isolated inputs on quota, auth, or transport outages and silently draining them later changes ordering, duplicates memories, and burns quota long after the user moved on:
+
+- **Bound live buffering in RAM:** Cap buffered inputs per session and per worker (e.g., `128` / `1,024`) with a short expiry TTL (`~5m`); let already in-flight paid requests finish, and never reset age on a released claim.
+- **Account for losses without replaying them:** Track dropped batches across distinct causes (`expired`, `evicted_parked`, `full_buffer`, `discarded` for quota/auth/stall/teardown) in a dedicated loss ledger without turning that ledger into a retry backlog.
+- **Separate pre-inference credit refusals from post-send failures:** A pre-inference credit refusal (e.g., trusted gateway HTTP `402` before provider billing) may hand off the live batch immediately to a standby provider within the same bounded session and paid-send budget; post-send quota/auth failures discard pending work and require explicit out-of-band recovery with a real source position and observer state.
+- **Keep hook handoffs non-blocking & receipts separate:** Enforce strict transport deadlines (`~250ms` default, bounded ceiling) on live capture hooks with zero disk outbox replay; store original transcripts, completed-tool receipts, and saved records independently so they never trigger unrequested paid inference.
+
+## 5. Measure-to-Fit Delivery Budgets, Schema Repair & Progress Gates
+
+- **Measure rendered size against host truncation caps:** Fixed item counts fail because entry sizes vary 10x and hosts truncate abruptly (e.g., `10,000` chars hook stdout turning into a silent stub, or `4,096` chars MCP initialize instructions). Render, measure actual char/byte length, and shed whole low-value layers in order — (1) verbose observation bodies while keeping titles, (2) bulky session summary blocks, (3) unbounded prior assistant replies, (4) halving older sessions, (5) halving older observations with binary-search refinement on the final cut (`scripts/agent_guards.py fit-budget`). Reserve banner margin when human preview lines share the same field.
+- **Repair schema-drifted turns in history:** When a structured extractor uses wrong tag/field names (`<kind>` for `<type>`), store any valid salvaged rows without paying for another LLM retry, then replace the drifted assistant turn in conversation history with the canonical salvaged XML/JSON so the model stops mimicking its own bad turn, emit one schema reminder, and start a fresh generation after `<= 3` consecutive drifts.
+- **Enforce minimum progress before storing checkpoints:** Validate that a generated checkpoint summary carries non-empty text in at least one progress field (`investigated`, `learned`, `completed`, `notes`, unwrapping CDATA and ignoring XML comments) rather than storing a title or speculative future plans alone.
+
+## 6. Single-Definition Visible State Machines
+
+Any state visible outside one private class (UI screens, CLI status/doctor, hook payloads, MCP results, HTTP/SSE, or persisted DB/file columns) must have **one canonical definition**:
+
+- Types, request validators (`z.enum(THE_LIST)`), human-readable label maps (`Record<State, Label>`), shared predicates (`isClosedStatus`), and tests all import that single source so adding a state fails compilation/tests everywhere until every consumer handles it.
+- Multi-state machines carry a small state diagram and name their one writer; states that are written and never read (or read and never written) are deleted immediately.

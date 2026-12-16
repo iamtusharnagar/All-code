@@ -6,7 +6,7 @@ license: MIT
 
 # Phase Boundaries & Session Handoff
 
-> Adapted for Allcode from [`mattpocock/skills`](https://github.com/mattpocock/skills) (`handoff`, `claude-handoff`, and `PHASE-BOUNDARIES.md`, [MIT](../../../../licenses/mattpocock-skills-MIT.txt)).
+> Adapted for Allcode from [`mattpocock/skills`](https://github.com/mattpocock/skills) (`handoff`, `claude-handoff`, and `PHASE-BOUNDARIES.md`, [MIT](../../../../licenses/mattpocock-skills-MIT.txt)) and [`thedotmack/claude-mem`](https://github.com/thedotmack/claude-mem) (`handoff`, [Apache-2.0](../../../../licenses/claude-mem-APACHE-2.0.txt)).
 
 ## 1. Phase-Boundary Decision Tree & Strategic Compaction
 
@@ -27,9 +27,10 @@ Work top-to-bottom; the first **yes** wins:
 
 When handing off to another session, harness, directory, or background agent:
 
-1. **Save outside the workspace:** Write to the OS temp directory (`$TMPDIR`, `/tmp`, or `%TEMP%` on Windows) unless the user asks for a workspace path.
+1. **Save outside the workspace:** Write to the OS temp directory (`$TMPDIR`, `/tmp`, or `%TEMP%` on Windows) unless the user asks for a workspace path (if writing a clear-and-resume `HANDOFF.md` in the project root, remind the user not to commit it and remove it after pickup).
 2. **Timestamp & verify-before-acting header:** Open with the exact date and time written, and remind the next agent that repository state (branches, PRs, issues, tests) may have changed since then and must be verified before acting.
-3. **Reference, never duplicate:** Point to specs, plans, ADRs, `GLOSSARY.md`, issues, commits, and diffs by path or URL instead of pasting their contents (or pass a compact summary plus a retrieval key/file handle for oversized automated payloads).
-4. **Tailor & include suggested Allcode modules:** Incorporate any user-supplied goal for the next session and list which `modules/<name>/SKILL.md` files the next session should load first.
-5. **Redact secrets:** Replace every API key, token, password, or PII with `<REDACTED>` before saving.
-6. **Optional background handoff:** If the user asks to launch a fresh background agent directly and the current harness CLI supports background sessions, seed it from the saved temp file (avoiding shell interpolation of backticks/`$`) with a descriptive session name.
+3. **Include failed attempts, current theory & memory pointers:** Always record **What Has Been Tried (and Why It Failed)** (every failed approach and its root cause so the fresh session does not repeat dead ends), **Current Best Theory** (supporting evidence so far), concrete ordered **Next Steps** (exact file paths, symbols, commands), and **Memory Pointers** (key search queries or observation IDs if persistent memory is active).
+4. **Reference, never duplicate:** Point to specs, plans, ADRs, `GLOSSARY.md`, issues, commits, and diffs by path or URL instead of pasting their contents (or pass a compact summary plus a retrieval key/file handle for oversized automated payloads).
+5. **Tailor & include suggested Allcode modules:** Incorporate any user-supplied goal for the next session and list which `modules/<name>/SKILL.md` files the next session should load first.
+6. **Redact secrets:** Replace every API key, token, password, or PII with `<REDACTED>` before saving.
+7. **Optional background handoff:** If the user asks to launch a fresh background agent directly and the current harness CLI supports background sessions, seed it from the saved temp file (avoiding shell interpolation of backticks/`$`) with a descriptive session name.

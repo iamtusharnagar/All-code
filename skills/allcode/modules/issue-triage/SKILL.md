@@ -6,7 +6,7 @@ license: MIT
 
 # Issue & PR Triage
 
-> Adapted for Allcode from [`mattpocock/skills`](https://github.com/mattpocock/skills) (`triage`, [MIT](../../../../licenses/mattpocock-skills-MIT.txt)).
+> Adapted for Allcode from [`mattpocock/skills`](https://github.com/mattpocock/skills) (`triage`, [MIT](../../../../licenses/mattpocock-skills-MIT.txt)) and [`thedotmack/claude-mem`](https://github.com/thedotmack/claude-mem) (`oh-my-issues`, [Apache-2.0](../../../../licenses/claude-mem-APACHE-2.0.txt)).
 
 Move incoming issues and external pull requests through a clear triage state machine, verify claims against the codebase, and write durable behavioral agent briefs. (Do not triage self-authored implementation tickets from `../writing-plans/SKILL.md` — those are already agent-ready.)
 
@@ -50,3 +50,11 @@ List three buckets oldest-first with counts and one-line summaries (`[issue]` or
    - `wontfix` (already implemented): Point to existing implementation and close; **never** add built features to `.out-of-scope/`.
    - `wontfix` (rejected enhancement): Record in `.out-of-scope/<concept>.md` following [references/out-of-scope.md](references/out-of-scope.md), link it in the closing comment, and close.
    - `wontfix` (rejected bug): Explain politely and close.
+
+## Backlog Root-Cause Clustering (20+ Open Issues or PRs)
+
+When an open backlog has accumulated dozens of duplicate or platform-specific symptom reports (skip when fewer than ~15 independent issues exist):
+
+1. **Start blind:** Read every open issue/PR body and comment thread in full *before* inspecting prior cluster notes or plan issues so existing buckets do not anchor new grouping. Fetch exact counts without silent `--limit` truncation.
+2. **Cluster by architectural fix, not surface:** Group symptoms that one shared architectural change will retire together (e.g., missing env isolation across two callers), rather than matching surface words ("Windows", UI screens). Name each cluster master after its defect and fix (`[plan-XX] <Architectural Defect> — <one-line scope>`).
+3. **Keep 1:1 root-cause tracking:** Open or update one canonical master issue listing affected children, fix sequence, and regression test matrix; close child symptom issues pointing cleanly to the master (`not planned`), and close the master atomically when the bundle PR + CI matrix land.
