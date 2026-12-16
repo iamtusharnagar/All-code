@@ -46,7 +46,7 @@ a handoff, files they pointed at, earlier conversation), dig in before your
 first message. Read what they referred to and the code or material it
 connects to, and keep reading until you can explain how the relevant
 parts work today and what this change would touch. Silently consult `GLOSSARY.md`
-(or `GLOSSARY-MAP.md`) and any `docs/adr/` files touching that area if present. Never infer unstated business rules (SLAs, pricing, quotas, retention, compliance) from code quirks — separate code facts from user-owned rules ([references/intent-council-and-product-lens.md](references/intent-council-and-product-lens.md), which also covers 4-voice anti-anchoring council analysis and optional pre-build product viability checks for ambiguous high-stakes choices).
+(or `GLOSSARY-MAP.md`) and any `docs/adr/` files touching that area if present. Never infer unstated business rules (SLAs, pricing, quotas, retention, compliance) from code quirks — separate code facts from user-owned rules ([references/intent-council-and-product-lens.md](references/intent-council-and-product-lens.md), which also covers the 7-lens stress-test & TRIZ contradiction council and optional pre-build product viability checks for ambiguous high-stakes choices). Never agree by default or echo weak assumptions back unchallenged — lead with risks, counter-arguments, and missing invariants before affirming an approach.
 Never ask what the project or their context already answers, or reopen what they've
 already decided. Also check whether existing helpers, native platform
 features, or dropping unrequested options can solve the goal with less
@@ -240,8 +240,8 @@ from without going back to your human partner. Cover:
 
 - intent and the why
 - goals, non-goals, anti-goals
-- constraints
-- approaches (above)
+- constraints (and Critical User Journeys in `Given / When / Then` plus Non-Functional Requirements when critical)
+- approaches (above — state concrete technical or scope trade-offs for every rejected option, and never attribute a rejection to a maintainer without linking their issue, discussion, or PR)
 - the parts of the how they decided, as they decided them (include only decision-rich snippets from any prototype — state machine, schema, type shape — never full throwaway demos)
 - testing seams (propose the highest, fewest public seams to test at — ideally one — plus prior test art, and confirm expectations)
 - what's left to the builder
@@ -253,15 +253,9 @@ or two each and goes straight to your human partner, without the
 builder check.
 
 **Where it goes:** in a software repo,
-`docs/allcode/specs/YYYY-MM-DD-<topic>-design.md`, committed.
-Otherwise, pick a sensible place and say where. Your human partner's
-preferences override both.
+`docs/allcode/specs/YYYY-MM-DD-<topic>-design.md`, committed (or `openspec/changes/<slug>/` when the repo uses OpenSpec — see `modules/design-review/references/formats.md`). Otherwise, pick a sensible place and say where. Your human partner's preferences override both.
 
-**Builder check** (for a project): dispatch a fresh subagent with
-`builder-check-prompt.md` in this directory. When you tell your human
-partner you're writing it up, say a reviewer will read it first and you
-may come back once with a few questions. Don't hand over the document
-until the check is back. Sort what the builder asks into three piles:
+**Builder check / Full fresh-context design review** (for a project): for compact specs, dispatch a fresh subagent with `builder-check-prompt.md` in this directory; for multi-subsystem or high-risk specs, run the multi-stage fresh-context pipeline in `modules/design-review/SKILL.md`. When you tell your human partner you're writing it up, say a reviewer will read it first and you may come back once with a few questions. Don't hand over the document until the check is back. Sort what the reviewer/builder asks into three piles:
 
 - **Answered already** by the conversation or the project: put the answer
   in the document.

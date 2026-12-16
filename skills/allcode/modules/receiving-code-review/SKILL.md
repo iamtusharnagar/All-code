@@ -121,6 +121,8 @@ Push back when:
 - Conflicts with your human partner's architectural decisions
 
 **How to push back:**
+- Cite checkable codebase or document evidence (`file:symbol` or recorded decision) — `"this was intentional"` without verifiable proof is not a valid contest; if refuting evidence lives only outside every file the reviewer could inspect (e.g., an unrecorded verbal decision or team norm), **escalate** it to your human partner rather than bloating docs solely to appease a zero-context reviewer
+- Never contest a genuine comprehension gap — if an independent reader could not follow the text or code, clarify the missing link
 - Use technical reasoning, not defensiveness
 - Ask specific questions
 - Reference working tests/code

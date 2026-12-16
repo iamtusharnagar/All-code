@@ -22,9 +22,10 @@ If the spec covers multiple independent subsystems, it should have been broken i
 
 ## File Structure
 
-Before defining tasks, map out which files will be created or modified and what each one is responsible for. This is where decomposition decisions get locked in.
+Before defining tasks, map out which exact repository-relative files will be created, modified, or deleted (**Target Scope & File Boundary** — forming an enforceable write allowlist so executors skip unapproved adjacent refactors or opportunistic dependencies) and what each one is responsible for. This is where decomposition decisions get locked in.
 
 - Design units with clear boundaries and well-defined interfaces. Each file should have one clear responsibility.
+- Tag unverified external/siloed contracts explicitly as **`[⚠️ UNVERIFIED]`** (upgrading to **`[⏳ ACK]`** only once an opaque-box empirical test is explicitly scheduled in a task — reviewers flag any lingering tag left unverified in the final diff).
 - You reason best about code you can hold in context at once, and your edits are more reliable when files are focused. Prefer smaller, focused files over large ones that do too much.
 - Files that change together should live together. Split by responsibility, not by technical layer.
 - In existing codebases, follow established patterns. If the codebase uses large files, don't unilaterally restructure - but if a file you're modifying has grown unwieldy, including a split in the plan is reasonable.
@@ -175,6 +176,8 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 **5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
+
+**Adaptive pre-execution spec review:** When the plan touches `2+` production code files (excluding doc-only edits), async/concurrency paths, public APIs, or carries `[⚠️ UNVERIFIED]` / `[⏳ ACK]` tags, recommend running a Stage 5 fresh-context readiness check (`../design-review/SKILL.md` Implementation Readiness mode — forbidding code-diff checks since nothing is implemented yet, and recording accepted exclusions/`CONTEST` rationales) before execution.
 
 ## Execution Handoff
 

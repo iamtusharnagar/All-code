@@ -8,7 +8,7 @@ license: MIT
 
 > Adapted for Allcode from [`mattpocock/skills`](https://github.com/mattpocock/skills) (`perfect-docs`, [MIT](../../../../licenses/mattpocock-skills-MIT.txt)).
 
-Measure and build library or developer-tool documentation against a concrete target state (language- and framework-agnostic). Every gap becomes an actionable finding; every structural rule enforces **one home per fact** and zero stale code.
+Measure and build library or developer-tool documentation against a concrete target state (language- and framework-agnostic). Every gap becomes an actionable finding; every structural rule enforces **one home per fact** and zero stale code. *(For internal per-directory codebase contracts documenting `Interface`, `Invariants`, and `Side Effects`, use `../codebase-contracts/SKILL.md` instead.)*
 
 ## Vocabulary (Use Consistently)
 

@@ -506,3 +506,34 @@ Modifications made in Allcode:
   schema-drift history repair, single-definition visible state machines, root-cause
   issue clustering, failed-attempt handoff sections, per-phase outcome scope checks,
   and anti-bandage bug-fix checks into Allcode's canonical engineering modules.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `google/elephant-goldfish-model`):
+
+`skills/allcode/modules/design-review/`, `skills/allcode/modules/codebase-contracts/`,
+`tests/design-review/`, and targeted design, planning, review, docs, and agent-isolation
+upgrades across `skills/allcode/modules/` (`brainstorming/`, `writing-plans/`,
+`requesting-code-review/`, `receiving-code-review/`, `subagent-driven-development/`,
+`agent-systems/`, `repo-audit/`, `domain-modeling/`, and `docs-architecture/`) contain
+material adapted from `google/elephant-goldfish-model`
+(https://github.com/google/elephant-goldfish-model), Copyright 2026 Google LLC, licensed
+under the Apache License, Version 2.0 (`licenses/elephant-goldfish-model-APACHE-2.0.txt`).
+
+Modifications made in Allcode:
+- Synthesized the 5-stage fresh-context design review pipeline, iterative sharpening loop,
+  adjudicated resolution (`PROPOSE FIX` / `CONTEST` / `ESCALATE` / `DECLINE`), 5 document
+  standards, 8 read-only reviewer lenses (including TRIZ Inventive Catalyst and Style
+  `DROP|CALIBRATE|RELOCATE|KEEP` calibration), sequential doc-vs-code drift auditing,
+  same-context non-independent fallback disclosure, and Classic vs. OpenSpec Change-mode
+  format routing into unified `skills/allcode/modules/design-review/` under Allcode's
+  single auto-invoked `/allcode` router and `<20,000`-byte `SKILL.md` limits.
+- Adapted bottom-up per-directory codebase contract generation (`Interface`, `Invariants`,
+  `Side Effects`), Three-State Sentinel upserting (`<!-- ALLCODE_CONTRACT_START ... -->`),
+  BFS `>15` directory safety gating, and fault-tolerant read-only `files_read` scout
+  coverage verification into harness-neutral `skills/allcode/modules/codebase-contracts/`.
+- Folded `[⚠️ UNVERIFIED]` -> `[⏳ ACK]` assumption tagging, adaptive pre-execution spec
+  checks, 7-lens TRIZ brainstorming council upgrades, fresh-context subagent isolation and
+  paginated read-coverage / parent write-hold rules, literal-LF JSONL trace parsing, and
+  rubric-free single-shot eval bundle hygiene into existing Allcode modules while omitting
+  duplicate standalone slash commands and runtime-specific plugin installers.

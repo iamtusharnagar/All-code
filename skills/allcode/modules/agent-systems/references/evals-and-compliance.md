@@ -1,6 +1,6 @@
 # Evaluation-Driven Development & Prompt-Independence Testing
 
-Rubrics adapted from `affaan-m/ECC` (`eval-harness` and `skill-comply`) under MIT.
+Rubrics adapted from `affaan-m/ECC` (`eval-harness` and `skill-comply`) under MIT and [`google/elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model) (`tools/managed_agents_eval/`, `tests/integration/test_claude.py`, `tests/unit/test_claude_traces.py`) under Apache-2.0.
 
 ## Eval Design Matrix
 
@@ -34,3 +34,10 @@ When testing removals or re-calibrations from a harness audit ([harness-audit.md
 - **Test one change per round** against `20–30` fixed, full-length real tasks plus hardest failing cases in the same measurement window.
 - **Strengthen before loosening:** Add eval cases covering the exact failure a removed guard was built to prevent, and inspect winning transcripts for grading shortcuts.
 - **Score cost & stops alongside pass rate:** Measure **cost per completed task** (all spawned sub-agents and retries included), turns, latency, and `capped`/`max_tokens`/`timed out` rates together — never rely on headline score alone.
+
+## Rubric-Free Eval Bundles & Trace Parsing Hygiene
+
+- **Build rubric-free evaluation bundles:** When mounting a skill or plugin repo into a sandboxed eval runner, deterministically strip `test_scenarios.yaml`, `TEST.md`, and grading scripts (plus symlinks and path escapes) so tested agents cannot read their own grading assertions at runtime.
+- **Single-shot outcome + per-turn deterministic checks:** Run regression suites with `max_iterations = 1` (zero multi-turn grader hints) and evaluate each turn independently with deterministic regex/substring checks alongside outcome rubrics.
+- **Fail closed on retention/ZDR & sanitize summaries:** Verify live eval workspaces are active and not data-retention-enabled before sending prompts, keep raw traces in private storage, and publish only allowlisted verdict enums (`satisfied | unsatisfied | needs_revision | max_iterations_reached | dry_run | error | missing`) and numeric counts/durations (never raw model or judge prose).
+- **Split JSONL traces on literal `\n` only:** Never use Python `str.splitlines()` on exported JSONL transcripts — `splitlines()` breaks valid JSON string values containing Unicode separators (`\u0085`, `\u2028`, `\u2029`). Also test instruction-file exclusion (`AGENTS.md`/`CLAUDE.md`/`GEMINI.md`) separately from parent-turn isolation, and correlate every `tool_use_id` to a matching, non-error, non-empty `tool_result`.

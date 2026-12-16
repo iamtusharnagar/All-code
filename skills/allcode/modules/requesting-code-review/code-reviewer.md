@@ -73,6 +73,7 @@ Subagent (general-purpose):
     - Clean separation of concerns?
     - Proper error handling (no swallowed errors, out-of-order writes, or missing transactions)? Hunt **silent failures** and **failure-tolerance machinery hiding root bugs**: empty/broad `catch` blocks, silent fallbacks returning placeholder content when primary logic fails, retry loops masking deterministic failures, orphan-reaper pollers managing symptoms in production, silent scissors-truncation of bloated producer output, and unlogged degraded paths
     - Type safety, **single-definition states & invariant design**: do the types make illegal states unrepresentable, or do loose strings/flags permit contradictory combinations? Verify every human- or agent-visible state enum has one shared definition imported across validators, label maps, and tests rather than duplicated lists
+    - **Lingering `[⚠️ UNVERIFIED]` / `[⏳ ACK]` assumption tags:** Flag any lingering `[⚠️ UNVERIFIED]` or `[⏳ ACK]` tag in the diff or plan without its scheduled empirical test implemented and passing (never re-flag explicitly recorded pre-review exclusions or settled `CONTEST` rationales from the plan)
     - Edge cases handled (empty, zero, last item, rounding, time zones)?
     - **Comment & docstring fidelity:** check that comments on touched code explain *why* and have not drifted from actual implementation behavior
 

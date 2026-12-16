@@ -101,6 +101,9 @@ Subagent (general-purpose):
       "nice to haves"
     - **Misunderstood:** right feature built the wrong way, wrong problem
       solved
+    - **Lingering assumption tags:** any `[⚠️ UNVERIFIED]` or `[⏳ ACK]`
+      contract tag left unresolved without its scheduled empirical test passing
+      (skip explicitly recorded pre-review exclusions)
 
     If the brief lists several files each with its own change (a batched
     dispatch), check the diff against that list file by file: every listed

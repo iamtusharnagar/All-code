@@ -1,6 +1,6 @@
 {
   "name": "allcode",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "description": "Unified AI coding, engineering, and software design methodology invoked automatically (or via /allcode).",
   "author": {
     "name": "Tushar Nagar",
@@ -38,6 +38,10 @@
     "wayfinding",
     "retro",
     "workflow",
-    "security-audit"
+    "security-audit",
+    "design-review",
+    "codebase-contracts",
+    "drift-audit",
+    "triz"
   ]
 }

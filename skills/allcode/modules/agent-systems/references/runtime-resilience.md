@@ -1,6 +1,6 @@
 # Agent Runtime Resilience, Loop Breakers & Host Safety
 
-Adapted from [`NousResearch/hermes-agent`](https://github.com/NousResearch/hermes-agent) (`agent/`, `tools/`, `approval/`, `hermes_state_loop_guard.py`, [MIT](../../../../licenses/hermes-agent-MIT.txt)) and [`thedotmack/claude-mem`](https://github.com/thedotmack/claude-mem) (`docs/architecture/`, `ContextBudget.ts`, `ResponseProcessor.ts`, [Apache-2.0](../../../../licenses/claude-mem-APACHE-2.0.txt)).
+Adapted from [`NousResearch/hermes-agent`](https://github.com/NousResearch/hermes-agent) (`agent/`, `tools/`, `approval/`, `hermes_state_loop_guard.py`, [MIT](../../../../licenses/hermes-agent-MIT.txt)), [`thedotmack/claude-mem`](https://github.com/thedotmack/claude-mem) (`docs/architecture/`, `ContextBudget.ts`, `ResponseProcessor.ts`, [Apache-2.0](../../../../licenses/claude-mem-APACHE-2.0.txt)), and [`google/elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model) (`adapters/opencode/plugin/index.ts`, `tests/integration/test_claude.py`, [Apache-2.0](../../../../../licenses/elephant-goldfish-model-APACHE-2.0.txt)).
 
 Use these patterns when building or hardening long-running agent loops, tool runtimes, and multi-tenant host bridges.
 
@@ -52,3 +52,12 @@ Any state visible outside one private class (UI screens, CLI status/doctor, hook
 
 - Types, request validators (`z.enum(THE_LIST)`), human-readable label maps (`Record<State, Label>`), shared predicates (`isClosedStatus`), and tests all import that single source so adding a state fails compilation/tests everywhere until every consumer handles it.
 - Multi-state machines carry a small state diagram and name their one writer; states that are written and never read (or read and never written) are deleted immediately.
+
+## 7. Fresh-Context Subagent Isolation, Read Coverage & Write Holds
+
+When orchestrating read-only fresh-context reviewers or scouts against asynchronous or parallel host runtimes:
+
+- **Verify required reads across paginated line ranges:** Check child session traces before accepting a review or handback (`SubagentHandback`): require every declared required file (and persona prompt) to have matching non-error, non-empty `tool_result` entries whose line-range union covers `1..total_lines` *before* the child's final reply or handback (forbid trailing tool calls/text after handback, and reject ambiguous/conflicting sentinel lines).
+- **Hold parent writes while reviews remain open or incomplete:** In hosts where parallel tool calls or background subagent dispatches return early, hold parent `write`/`edit` calls until every dispatched reviewer completes its required reads and returns non-empty text; replace incomplete background envelopes with an explicit incomplete-review notice.
+- **Count failed/timed-out reviewers honestly (`not run`):** Never treat a timed-out, errored, or empty-reply reviewer as zero findings. Retry once; if still incomplete, record `<reviewer>: not run` and block clean convergence.
+- **Strip inherited instructions & synthetic messages:** Suppress host-injected `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` instruction blocks and synthetic plugin messages from isolated reviewer sessions (and remove `grep`/`write`/`shell` tools), since unrestricted reviewers often open project instruction files directly if read rules omit them.
