@@ -21,6 +21,8 @@ Each workflow finds a different kind of defect. Choose from what the user asks a
 | Workflow | Unit of work | Finds / Misses | Cost (4 agents at a time) |
 |---|---|---|---|
 | Diff review ([DIFF-REVIEW.md](DIFF-REVIEW.md)) | 1 change, 1 agent | Defects the change brings / misses pre-existing bugs | 1 agent, minutes |
+| Dynamic validation & API/OWASP ([DYNAMIC-PENTESTING.md](DYNAMIC-PENTESTING.md)) | Authorized live/staging/API surface + counterevidence | Exploitable runtime chains, BOLA/BOPLA/BFLA, `OWASP 2025` / API gaps / needs staging or isolated lab | Targeted or multi-agent |
+| Fix verification ([FIX-VERIFICATION.md](FIX-VERIFICATION.md)) | 1 confirmed finding + scratch copy + sibling inventory | Broken invariants, caller regressions, unpatched siblings / verifies patch safely | 1 patch + 1 independent reviewer |
 | Unit review ([UNIT-REVIEW.md](UNIT-REVIEW.md)) | ~12 files per unit + [ATTACK-CLASSES.md](ATTACK-CLASSES.md) + matched companions | Single-unit cause + missing control / misses cross-unit or external facts | 1 agent/unit (50–65 for 50–80k lines, 1–1.5h) |
 | + second unit pass | Top open third (`advise.cjs --second-pass`) or all units | Catches missed unit defects / nothing new in kind | 1/3 or all units |
 | + second check | Every finding (`1 agent / 10 findings`) | Refutes false positives, tunes severity, flags primitives / no new bugs | 1 agent / 10 findings |
@@ -53,7 +55,8 @@ Before you report, check that you did not stop early: a merge or a pass that pri
 
 This module is guidance by default. Loading it does not authorize a full audit or file creation.
 
-- **Guidance mode**: For security questions, focused reviews, methodology, triage, or investigation of specific findings, use only the relevant parts: [ATTACK-CLASSES.md](ATTACK-CLASSES.md) lists class files, [MCP-DEPENDENCY-REVIEW.md](MCP-DEPENDENCY-REVIEW.md) checks static `.mcp.json` / plugin MCP pinning & credential leaks without launching servers, [HUNTING.md](HUNTING.md) gives the method, and [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md) gives finding rules. Do not run a full audit, create an output directory, or write audit artifacts.
+- **Guidance mode**: For security questions, focused reviews, methodology, triage, or investigation of specific findings, use only the relevant parts: [ATTACK-CLASSES.md](ATTACK-CLASSES.md) lists class files, [MCP-DEPENDENCY-REVIEW.md](MCP-DEPENDENCY-REVIEW.md) checks static `.mcp.json` / plugin MCP pinning & credential leaks without launching servers, [HUNTING.md](HUNTING.md) gives the method, [DYNAMIC-PENTESTING.md](DYNAMIC-PENTESTING.md) gives source-aware discovery, counterevidence, severity calibration, and authorized API/OWASP validation, [FIX-VERIFICATION.md](FIX-VERIFICATION.md) gives ordered security-patch gates, and [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md) gives finding rules. Do not run a full audit, create an output directory, or write audit artifacts.
+- **Authorized dynamic & API pentest mode**: Only when the user explicitly authorizes dynamic testing on a local server, isolated lab, or user-owned staging target, follow [DYNAMIC-PENTESTING.md](DYNAMIC-PENTESTING.md) (multi-tenant accounts, spec-driven OpenAPI/Postman/GraphQL inventory, test-object ownership tracking, paired negative controls, Hurl/Hypothesis regressions, and [FIX-VERIFICATION.md](FIX-VERIFICATION.md) after patching). Never probe unauthorized or third-party hosts.
 - **Full audit mode**: Use when the user explicitly asks to audit or pen-test a codebase, asks for a full/comprehensive/end-to-end security review, or requests report artifacts:
   - **Unit review** (default): Follow `Quick start` in [UNIT-REVIEW.md](UNIT-REVIEW.md) (`plan-units.cjs` -> parallel read-only reviewers -> `merge-units.cjs` -> second check -> cross-unit/lifecycle/entry/dep/variant/chain passes -> `final-report.cjs`). Executes no target code.
   - **Six-phase audit**: Follow [SIX-PHASE-AUDIT.md](SIX-PHASE-AUDIT.md) only when requested by name or when owners require sandboxed reproduction, a coverage ledger, or independent record verification (ideally scoped to high findings or open items after a unit review).
@@ -129,7 +132,7 @@ An organisation or repository can document non-code facts (proxy headers, intern
 
 ### Recommend the smallest effective source fix
 
-For each confirmed finding, identify the invariant the code must enforce and the narrowest source change at the last trusted decision point, plus a regression case. Audits describe fixes; they never modify target source.
+For each confirmed finding, identify the invariant the code must enforce and the narrowest source change at the last trusted decision point, plus a regression case. Audits describe fixes; they never modify target source. When preparing, attaching (`code_changes` / `fix_after`), or reviewing a remediation patch in a separate step, enforce all six properties and five ordered gates in [FIX-VERIFICATION.md](FIX-VERIFICATION.md) on a scratch copy, verify sibling handlers and caller compatibility, and obtain independent fresh-context approval before shipping.
 
 ## Anti-patterns
 

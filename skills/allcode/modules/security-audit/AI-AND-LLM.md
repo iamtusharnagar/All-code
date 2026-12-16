@@ -16,7 +16,7 @@ Use this alongside `ATTACK-CLASSES.md`, not instead of it. Transport, access con
 - A guardrail prompt is not a security boundary. Count only deterministic checks, resource-scoped authorization, isolation, binding, and constrained credentials.
 - State the attacker, affected principal, effective execution identity, resource, exact action, authority used, and observable impact. An intentional direct request to use the requester's existing authority is not a delegation defect merely because a model executes it.
 - Authorization and action binding are separate controls. Attacker-controlled content that causes an action under an affected principal's valid authority is an action-binding failure when that principal did not intentionally request or approve the exact action.
-- Classify every candidate as `confirmed` only after source evidence and bounded local validation establish the boundary and result. Use `needs_validation` when a required provider, deployment, model, renderer, or identity behavior is not observable locally.
+- Classify every candidate as `confirmed` only after source evidence and bounded local validation establish the boundary and result. For stochastic prompt or guardrail claims during local testing, compare baseline vs adversarial behavior over multiple trials (`N >= 5`) rather than relying on one lucky run. Use `needs_validation` when a required provider, deployment, model, renderer, or identity behavior is not observable locally.
 ```
 
 ## Context, retrieval, and memory attack classes (subagent_type: `general`)
@@ -77,7 +77,7 @@ The assembled context contains credentials, another user's data, private source,
 
 **Model artifact loading and provenance**
 Signals: pickle, torch, checkpoint, safetensors, from_pretrained, huggingface
-Look at every load of a model, checkpoint, adapter, tokenizer, or model configuration. The format must not execute code on load, remote custom-code options must be off or isolated, and the artifact must be pinned by digest across download, cache, update, rollback, and offline import.
+Look at every load of a model, checkpoint, adapter, tokenizer, or model configuration (OWASP LLM03/LLM05 supply-chain boundaries). The format must not execute code on load (verify statically with pinned `ModelScan` / safetensors checks where present), remote custom-code options must be off or isolated, and the artifact must be pinned by digest across download, cache, update, rollback, and offline import.
 
 **Model query access and inference leakage**
 Signals: logprob, logit, probabilit, confidence, predict_proba, fine_tun, finetun
@@ -118,6 +118,18 @@ Look at each deterministic input filter, output filter, and tool policy. It must
 **Context sent to providers, traces, and training sets**
 Signals: trace, langsmith, telemetry, training, dataset
 Every destination of the assembled context: external model provider calls, prompt and completion traces, evaluation sets, fine-tuning data, and tool arguments. Each must receive only fields authorized for that reader and purpose, with tenant binding, redaction, bounded retention, and deletion that follows the source record.
+
+**MCP server identity, annotations, and token passthrough**
+Signals: mcp_server, hint, passthrough, resource, iss
+Look at Model Context Protocol (MCP) clients, servers, OAuth brokers, and tool-metadata handlers (OWASP LLM06/LLM07/LLM08 boundaries). Treat `title` and hint annotations (`readOnlyHint`, `destructiveHint`) as untrusted labels rather than security policy; bind tokens strictly to RFC 8707 `resource` audience and issuer without passing client credentials upstream verbatim; and isolate stdio or Streamable HTTP sessions, roots, and sampling callbacks per client.
+
+**Vector store pre-filter vs post-filter and embedding inversion**
+Signals: cosine, rerank, top_k, inversion, namespace
+Look at vector database queries, metadata rerankers, and indexed document lifecycles. Tenant and ACL predicates must filter *inside* the index query (pre-filter) before `top_k` cutoff or cross-encoder reranking (post-filtering leaks sibling existence and lets unauthorized vectors crowd results), embedding TTL and deletions must match source records, and raw vector/distance endpoints must prevent inversion.
+
+**MCP static inspection and supply-chain verification**
+Signals: mcp_inspector, modelscan, adapter, lora, registry
+Inspect external MCP server manifests, LoRA/PEFT adapters, prompt templates, and model registry hooks statically before execution (using digest-pinned tooling or offline schema/weight scanners such as `ModelScan` or version-pinned `MCP Inspector` rather than arbitrary remote fetches). Reject mutable latest tags, unsigned adapters, and unreviewed transport URLs.
 
 ## Universal moves (apply across the above)
 

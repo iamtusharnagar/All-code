@@ -125,6 +125,10 @@ Look beyond lockfiles at vendored trees, bundled or copied libraries, base-image
 Signals: plugin, update, downgrade, uninstall, capabilit
 Look at plugin update, downgrade, disable, and uninstall paths. An update that declares new capabilities must require a new grant, an older or revoked version must be refused, and removal must delete the plugin's grants, registered hooks, and stored credentials.
 
+**Package-runner executable and registry fallback confusion**
+Signals: npx, bunx, dlx, deno, exec_pkg
+Check one-shot runner commands (`npx`, `pnpm dlx`, `bunx`, `uvx`, `pipx`), CI tooling wrappers, and `.npmrc`/`pip.conf` registry config: runners must pin exact versions or integrity hashes, disable implicit package installation on credentialed workers (`--no` / `--offline`), and bind private scopes without upstream public registry fallback.
+
 ## Universal moves (apply across the above)
 
 - Walk backward from a released digest or installed update to every source, generated input, credential, worker, cache, test result, and authorization decision.

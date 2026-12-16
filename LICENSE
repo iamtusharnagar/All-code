@@ -564,3 +564,39 @@ Modifications made in Allcode:
   process-tree handling, owned-artifact ledger cleanup, per-action backend pauses vs.
   platform cooldowns, and digest-bound non-empty live-acceptance rules into `agent-systems`
   and `verification-before-completion`.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `usestrix/strix`):
+
+`skills/allcode/modules/security-audit/` (`FIX-VERIFICATION.md`,
+`DYNAMIC-PENTESTING.md`, and targeted upgrades to `SKILL.md`, `UNIT-REVIEW.md`,
+`VALIDATION-AND-REPORTING.md`, `FRAMEWORK-DEFAULTS.md`, `ATTACK-CLASSES.md`,
+`AI-AND-LLM.md`, `WEB-PROTOCOL-AND-AUTH.md`, `PROTOCOLS-RPC-AND-MESSAGING.md`,
+`SUPPLY-CHAIN-AND-RELEASE.md`, `CLOUD-AND-DEPLOYMENT.md`, `CLIENT-SIDE.md`, and
+`DESKTOP-MOBILE-AND-LOCAL-IPC.md`), `skills/allcode/modules/agent-systems/`
+(`references/context-compression.md`, `references/architecture-and-security.md`),
+`skills/allcode/modules/lean-coding/SKILL.md`,
+`skills/allcode/modules/requesting-code-review/SKILL.md`, and `skills/allcode/SKILL.md`
+contain material adapted from `usestrix/strix` (https://github.com/usestrix/strix),
+Copyright 2025 OmniSecure Inc., licensed under the Apache License, Version 2.0
+(`licenses/strix-APACHE-2.0.txt`).
+
+Modifications made in Allcode:
+- Adapted scratch-copy vulnerability remediation verification (`FIX-VERIFICATION.md`
+  with six judge properties, pre-edit sibling inventory, 3-class caller compatibility,
+  scratch verification gates, and independent diff review) and authorized dynamic
+  validation workflows (`DYNAMIC-PENTESTING.md` covering family sweeps, paired
+  negative controls, counterevidence passes, CVSS calibration, test-object ownership
+  ledgers, API spec coverage, Hurl HTTP session chains, and Hypothesis differential
+  checks) into Allcode's defensive `security-audit` module while stripping commercial
+  CLI commands and autonomous external-target scanning directives.
+- Integrated per-CVE symbol reachability (`govulncheck` first for Go) and advisory vs.
+  contextual CVSS reporting into `UNIT-REVIEW.md`, extended `FRAMEWORK-DEFAULTS.md`
+  (`Next.js`, `FastAPI`, `NestJS`, `Supabase`, `Firebase`, `Django`, `Spring Boot`),
+  and updated domain guides with RFC 9700 OAuth checks, GraphQL `@oneOf`/`@defer`/APQ
+  checks, MCP/RAG/OWASP LLM 2026 boundaries, query-language and Windows Best-Fit
+  argument guards, Electron `WebContentsView`/navigation checks, browser LNA/namespace
+  checks, package-runner shadowing, observability/Azure/infra claimability checks,
+  tool-call snap/byte-reserved spill compression, and external URL/sentinel UUID
+  action-approval guards.

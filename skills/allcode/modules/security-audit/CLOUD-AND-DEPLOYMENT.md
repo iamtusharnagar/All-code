@@ -178,6 +178,18 @@ The network setup of a sandboxed run and every host-side fetch or socket import:
 Signals: egress, no_proxy, http_proxy, outbound, allowlist
 Proxy settings, proxy-exception lists, and egress rules for each runtime that makes outbound requests: exception matching must use the canonical host and cover IPv6 and ports, proxy failure must not fall back to a direct connection, and queue, serverless, and regional workers must carry the same deny-by-default egress policy.
 
+**Observability stack credential and SSRF pivots**
+Signals: grafana, prometheus, alertmanager, datasource, promql
+Grafana, Prometheus, Alertmanager, Loki, and metric/log forwarder configs, provisioned dashboards, and query proxy endpoints: outbound data-source queries and webhook/alerting receivers must enforce server-side destination allowlists, read-only upstream DB roles, and tenant/org isolation without exposing stored data-source credentials or unauthenticated admin endpoints.
+
+**Azure and Entra cross-plane and PIM elevation**
+Signals: entra, pim, managed_identity, sas_token, key_vault
+Azure ARM templates, Entra ID app/federated-identity policies, PIM eligibility rules, User-Assigned Managed Identities, Key Vault access models, and Storage SAS generators: forbid wildcard federated branches/subjects, keep control-plane and data-plane RBAC separate, cap SAS lifetime and scope without account-level wildcard keys, and bind managed identities to dedicated single-tenant workloads.
+
+**External infrastructure lifecycle claimability**
+Signals: nxdomain, claimable, mx_record, sinkhole, canary
+External hostnames, DNS delegations (`CNAME`/`NS`/`MX`), webhook endpoints, storage/bucket names, and registry namespaces left in infra or teardown config: rate claimability across the 5-level exposure ladder (from safe `NXDOMAIN` or provider-reserved names to directly re-registrable dangling targets) and verify teardown deletes aliases before underlying resources.
+
 ## Universal moves (apply across the above)
 
 - Render every maintained environment and make a matrix of external port, workload identity, network peers, mounted secrets, and cloud resources. Differences require an owner or policy explanation.

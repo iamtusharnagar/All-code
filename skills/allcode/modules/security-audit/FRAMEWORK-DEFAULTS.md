@@ -26,6 +26,7 @@ Imports: INSTALLED_APPS, django
 - Admin: `django.contrib.admin` in `INSTALLED_APPS` and its URL in the URL configuration.
 - Templates: `'autoescape': False` in the `OPTIONS` of `TEMPLATES` turns off HTML escaping in every template.
 - CORS (`django-cors-headers`): `CORS_ALLOW_ALL_ORIGINS` or a broad `CORS_ALLOWED_ORIGIN_REGEXES` with `CORS_ALLOW_CREDENTIALS`.
+- DRF & ORM: `DEFAULT_PERMISSION_CLASSES` with `AllowAny` or mixed ViewSet action permissions leaves write/admin endpoints open; `extra()`, `RawSQL()`, and `raw()` inject unparameterized input.
 
 ## Flask
 Files: *.py
@@ -59,6 +60,7 @@ Files: application.properties, application.yml, application.yaml, application-*.
 - Session cookie: `server.servlet.session.cookie.secure` and `same-site` are not set by default.
 - Errors: `server.error.include-stacktrace`, `include-message`, and `include-exception` show internals when set to `always`.
 - Proxy: `server.forward-headers-strategy` trusts the `X-Forwarded-*` headers.
+- MVC vs WebFlux & binding: `SecurityFilterChain` vs WebFlux `SecurityWebFilterChain` paths can drift; `@JsonTypeInfo` DTOs, unbounded `@InitBinder`, and user input reaching SpEL (`SpelExpressionParser`) bypass deserialization or expression boundaries.
 
 ## Express
 Files: *.js, *.mjs, *.cjs, *.ts, *.mts, *.cts
@@ -223,3 +225,50 @@ Imports: api.cloudflare.com, wrangler-action, CLOUDFLARE_API_TOKEN, CLOUDFLARE_A
 - Triggers: a job that runs code from a fork or a pull request must not get the token.
 - Environments: a branch or preview deploy must not bind production resources or routes.
 - Logs: `curl -v`, `set -x`, and printed responses must not show the token or secret values.
+
+## Next.js
+Files: next.config.js, next.config.mjs, next.config.ts, next.config.cjs, middleware.ts, middleware.js, proxy.ts, proxy.js
+Imports: nextConfig, NextConfig, next/server, NextResponse, NextRequest
+
+- Middleware bypass: header-gated routing (`x-middleware-subrequest`) and path-normalization mismatches between `middleware`/`proxy` and App or Pages handlers skip edge-only checks unless each route/Server Action authorizes independently.
+- Server Actions & RSC: Server Actions (`"use server"` / `Next-Action`) accept direct POSTs outside UI flows and must enforce session/object ownership server-side; RSC payloads and `__NEXT_DATA__` over-serialize unrendered user or internal fields.
+- Caching & runtime parity: shared `fetch` / `use cache` / ISR responses without user/tenant keys leak personalized data; Edge and Node runtimes handle headers and Node-only auth helpers differently.
+- Image optimizer & loaders: broad `images.domains`/`remotePatterns`, `/_next/image`, and `ImageResponse` SVG handling enable SSRF or decoder bugs.
+- Draft mode & client env: `NEXT_PUBLIC_` variables are public in client bundles; preview/draft secrets in bundles or open `callbackUrl` redirects in NextAuth bypass access controls.
+
+## FastAPI
+Files: *.py
+Imports: FastAPI(, APIRouter(, Starlette(
+
+- Auth dependencies: `Depends` ignores OAuth scopes where `Security` is required; `OAuth2PasswordBearer` extracts a token string without verifying signature, `iss`, `aud`, or `exp`.
+- Pydantic & coercion: `extra = "allow"` accepts privileged fields (`role`, `ownerId`); implicit coercion and broad unions hit unintended branches.
+- Proxy & hosts: `ProxyHeadersMiddleware` without a trusted network boundary trusts client `X-Forwarded-*`; absent `TrustedHostMiddleware` exposes `Host`-derived links; Starlette URL-encoded vs multipart form limits differ.
+- Background & mounted sub-apps: `BackgroundTasks` act on unverified IDs if ownership is not re-checked; mounted apps (`/admin`, `/metrics`) and `include_in_schema=False` routes bypass router-level auth; `/openapi.json` and `/docs` leak internal surfaces.
+- CSRF & sessions: FastAPI/Starlette has no built-in CSRF protection for cookie-authenticated endpoints; `SessionMiddleware` needs a secret key and strict `SameSite`/`https_only`.
+
+## NestJS
+Files: *.ts, *.js, *.mjs, *.cjs
+Imports: @nestjs/, NestFactory
+
+- Decorator guard gaps: `@UseGuards` applies global -> controller -> method, so `@Public()`, `@SkipThrottle()`, composed `applyDecorators()`, or mismatched `Reflector` metadata keys (`role` vs `roles`) skip auth.
+- ExecutionContext & transports: HTTP-only guards (`switchToHttp()`) fail open or skip `@WebSocketGateway` and `@MessagePattern` microservice handlers unless guarded per transport.
+- ValidationPipe: `whitelist: true` without `forbidNonWhitelisted: true` lets earlier middleware see stripped keys; `@ValidateNested()` without `@Type(() => ...)` skips nested DTO validation; missing `ParseIntPipe`/`ParseUUIDPipe` passes strings to ORMs.
+- Serialization & scope: omitting `ClassSerializerInterceptor` leaks `@Exclude()` fields; singleton providers storing request state instead of `Scope.REQUEST` and `CacheInterceptor` without tenant keys leak across users.
+
+## Supabase
+Files: supabase/config.toml, *.ts, *.js, *.mjs, *.cjs
+Imports: @supabase/, supabase-js, createServerClient, createBrowserClient
+
+- Row Level Security: RLS enabled for `SELECT` often misses `INSERT`, `UPDATE`, `DELETE`, or `org_id`/`tenant_id` predicates, or checks client-supplied columns instead of `auth.uid()`.
+- Key privilege & rotation: `sb_secret_` and legacy `service_role` keys bypass RLS completely and must never ship in client bundles; creating new API keys does not revoke legacy `anon`/`service_role` keys until revoked separately.
+- RPCs & Edge Functions: `SECURITY DEFINER` SQL functions bypass RLS unless they check `auth.uid()` and pin `search_path`; Edge Functions with `verify_jwt` check only a valid JWT or `apikey`, not user identity/tenant before calling `service_role`.
+- PostgREST & Storage: embedded selects (`select=*,profile(*)`), `Prefer: count=exact`, and `Accept-Profile` expose related/count metadata; Storage buckets need separate RLS checks on `storage.objects`, `nosniff`, and attachment headers.
+
+## Firebase
+Files: firebase.json, firestore.rules, storage.rules
+Imports: firestore, storage, functions, hosting
+
+- Storage dual front doors: `firebasestorage.googleapis.com` enforces `storage.rules` (OR-across-matches semantics where a later permissive match reopens denied paths), while `storage.googleapis.com` enforces GCS IAM and per-object ACLs (`allUsers` / `allAuthenticatedUsers`); check both doors.
+- Broad auth predicates: `request.auth != null` grants every signed-in/anonymous account access; `request.time < timestamp.date(...)` test-mode rules leave buckets/collections public; missing `firebase.json` rules files leave live buckets unmanaged.
+- Firestore queries & fields: missing `request.resource.data.keys().hasOnly(...)` allows writing `role`/`isAdmin`; `collectionGroup` queries bypass per-collection parent rules; `Realtime Database` `.read`/`.write: true` exposes entire trees.
+- Cloud Functions & App Check: `onRequest` must verify ID tokens (`aud`, `iss`, signature) manually unlike `onCall`; Admin SDK bypasses all rules; App Check attestation is not user authorization.

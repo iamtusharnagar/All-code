@@ -76,7 +76,7 @@ Several consumers jointly implement one authorization or business transition, bu
 
 **GraphQL resolver and field authorization**
 Signals: graphql, resolver, dataloader, federation, node
-Every GraphQL resolver, including nested fields, node or global-identifier lookups, federation entity resolvers, data-loader batch functions, and mutation return objects. Each must authorize the caller for the concrete object and field; a check only at the root field, or a loader cache without principal in its key, is insufficient.
+Every GraphQL resolver, including nested fields, node or global-identifier lookups, federation entity resolvers, data-loader batch functions, and mutation return objects. Each must authorize the caller for the concrete object and field; a check only at the root field, or a loader cache without principal in its key, is insufficient. Check `@oneOf` input unions for discriminator coercion and per-branch authorization, `@defer`/`@stream` incremental chunks for per-patch auth and depth enforcement across merged selections, persisted-query (APQ) registries against attacker-registered arbitrary operations, and alias/fragment batching multipliers for aggregate rate, cost, and lock limits.
 
 **Webhook signature over exact received bytes**
 Signals: webhook, signature, hmac, raw_body, verify

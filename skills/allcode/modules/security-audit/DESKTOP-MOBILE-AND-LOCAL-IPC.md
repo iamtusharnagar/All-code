@@ -85,7 +85,7 @@ Notification, widget, shortcut, share sheet, biometric prompt, or deferred opera
 
 **Renderer isolation and preload exposure**
 Signals: preload, context_isolation, node_integration, browser_window, web_preferences, sandbox
-Look at webview or renderer creation options and preload scripts for any window that can load remote content. Context isolation and sandbox must be on, runtime integration off. The preload must expose narrow, argument-checked functions, not raw IPC handles or runtime modules.
+Look at webview, `WebContentsView`, or renderer creation options and preload scripts for any window that can load remote content. Context isolation and sandbox must be on, runtime integration off, and navigation guards must attach to both `will-navigate` and `will-frame-navigate` plus `will-redirect` (covering server redirects and `window.open` handlers) without trusting `protocol.registerSchemesAsPrivileged` flags (`bypassCSP`, `allowServiceWorkers`, `supportFetchAPI`) for remote or user-controlled content. The preload must expose narrow, argument-checked functions (`ipcRenderer.invoke` / `MessagePort`), not raw IPC handles or runtime modules.
 
 **Notification, clipboard, and screen-capture surfaces**
 Signals: notification, clipboard, screenshot, flag_secure, widget

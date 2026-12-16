@@ -81,7 +81,7 @@ First establish role. Authorization-server controls such as redirect allowlistin
 Check signature verification, server-pinned algorithm and key source, then `exp`, `nbf`, `aud`, and `iss`. Review `kid`, `jku`, and `x5u` as untrusted key selectors, duplicate/header normalization, and decode-without-verify paths. A valid token for another service is invalid here even when signed by a trusted issuer.
 
 **OAuth/OIDC request and callback binding**
-Validate exact `redirect_uri` ownership where the target is the authorization server; session-bound `state`; PKCE and authorization-code binding where applicable; ID-token issuer/audience/signature/nonce; and selected-IdP binding in multi-provider flows. Compare initial callback, retry, mobile/deep-link, and account-link routes.
+Validate exact `redirect_uri` ownership where the target is the authorization server (no wildcards or open-redirect bounce); enforce PKCE (`S256`) for confidential and public auth-code clients per RFC 9700, session-bound `state`, callback `iss` mix-up binding, ID-token issuer/audience/signature/nonce, selected-IdP binding, and sender-constrained or single-use refresh tokens across initial, retry, mobile/deep-link, and account-link routes.
 
 **SAML signed-object and assertion binding**
 Ensure the element whose signature is validated is the element used as identity. Review unsigned/fallback paths, safe XML parser configuration, canonicalization differences, and freshness/binding fields such as validity windows, audience/recipient, request correlation, and replay state.
@@ -219,6 +219,10 @@ Login, single-sign-on callback, and account-link routes that run before a sessio
 **Server-side fetch behind a browser action**
 Signals: server_action, loader, image_proxy, og_image, fetch
 Server actions, rendering loaders, image and link proxies, and backend-for-frontend routes that fetch a URL from the browser: the server must apply its own destination policy, resolve relative values against a fixed base and not request headers, and attach server credentials only to fixed backends.
+
+**Email and account identity drift**
+Signals: collation, idna, homoglyph, email_verif, recovery
+Account signup, email change, SSO account-linking, invite redemption, and recovery routes: verify whether database case/accent collation differences, IDNA/punycode or Unicode homoglyph normalization mismatches, unverified-email overwrites, or IdP auto-linking merge distinct accounts under one credential or recovery token.
 
 ## Universal moves (apply across the above)
 

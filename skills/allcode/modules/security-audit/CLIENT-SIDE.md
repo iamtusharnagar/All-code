@@ -101,6 +101,10 @@ Look at what content scripts read from extension storage and what they write int
 Signals: analytics, gtag, replay, posthog, sentry, data_layer
 Analytics, tag-manager, and session-replay initialisation and every event builder: automatic capture of form values, rendered text, and URLs. Sensitive inputs must be masked before capture, event properties must come from an allowlist, and sends must wait for the consent state and stop identity joins at logout.
 
+**Browser Local Network Access, namespaces, and worker reach**
+Signals: local_network, mathml, namespace, worker_script, shared_worker
+Check browser fetches, WebSockets, and WebRTC endpoints for Local Network Access boundaries (`targetAddressSpace` and loopback/private-IP exposure), foreign-namespace DOM re-parsing across `<svg>` and `<math>` / `<annotation-xml>` elements before insertion, and `Worker` / `SharedWorker` / `ServiceWorker` `importScripts` or `blob:` URL origins enforced by CSP `worker-src`.
+
 ## Universal moves (apply across the above)
 
 - Start from DOM, navigation, worker, message, and storage sinks, then trace backward to browser-only and server-controlled sources. Record the browser policy that should stop the path.

@@ -16,7 +16,7 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 - After completing major feature
 - Before merge to main
 - For **design specs, RFCs, architecture docs, or implementation plans** before coding (rather than code diffs), use `../design-review/SKILL.md`
-- For security-focused diff, branch, or PR reviews (SARIF/Code Quality gates, baseline suppression, and threat-model rules), use `../security-audit/SKILL.md` (Diff review mode)
+- For security-focused diff, branch, or PR reviews (SARIF/Code Quality gates, baseline suppression, and threat-model rules), use `../security-audit/SKILL.md` (Diff review mode) — and when reviewing security vulnerability fixes, also enforce `../security-audit/FIX-VERIFICATION.md` (six judge properties, sibling coverage, 3-class caller compatibility, and fresh-context SHA-256 diff verification)
 
 **Optional but valuable:**
 - When stuck (fresh perspective)
