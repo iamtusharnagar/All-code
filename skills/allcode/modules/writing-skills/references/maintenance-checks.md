@@ -25,4 +25,4 @@ Classify project-local skills periodically into four concrete actions rather tha
 - **Keep:** Active, non-overlapping, verified against current workflows.
 - **Update:** Core idea valid, but referenced paths/APIs/tooling drifted.
 - **Merge:** Two overlapping skills saying contradictory or duplicate things.
-- **Retire:** Obsolete workaround for a solved tool limit or deleted subsystem.
+- **Retire:** Obsolete workaround for a solved tool limit or deleted subsystem (for agent-harness guards and model-generation retirement checks, follow [../../agent-systems/references/harness-audit.md](../../agent-systems/references/harness-audit.md) to verify provenance and test removals one at a time).

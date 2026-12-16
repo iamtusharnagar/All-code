@@ -396,3 +396,25 @@ modules are adapted from `NousResearch/hermes-agent` (`licenses/hermes-agent-MIT
 - Preserved standalone cross-platform citation ledger and AST-grep helper behavior
   rebranded cleanly to Allcode defaults while omitting Hermes-specific daemon/gateway
   runtime configuration, paywall/WAF bypasses, brand-look templates, and redundant skills.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `anthropics/skills`):
+
+`skills/allcode/modules/agent-systems/references/harness-audit.md`,
+`skills/allcode/modules/agent-systems/scripts/agent_guards.py` (`scan_harness_signals`),
+`tests/agent-systems/test_agent_guards.py`, and cross-references in
+`skills/allcode/modules/agent-systems/`, `repo-audit/`, `session-retro/`, and
+`writing-skills/` contain material adapted from `anthropics/skills`
+(`https://github.com/anthropics/skills`, `skills/claude-api/shared/harness-audit.md`),
+Copyright 2026 Anthropic, PBC, licensed under the Apache License, Version 2.0
+(`licenses/anthropics-skills-APACHE-2.0.txt`).
+
+Modifications made in Allcode:
+- Adapted the read-only harness audit workflow, 4-class component triage,
+  anti-pattern groups (`H1`–`H4`), Keep List invariants, and single-hypothesis
+  evaluation rules to Allcode's harness-neutral and provider-neutral
+  `agent-systems` architecture with cross-references replacing Claude-only files.
+- Added cross-platform, symlink-safe, and secret-excluding `H1`–`H4` signal
+  scanning (`scan_harness_signals` / `scan-harness`) in `agent_guards.py`
+  with unit tests under `tests/agent-systems/`.

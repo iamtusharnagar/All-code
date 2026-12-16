@@ -20,7 +20,8 @@ Keep golden fixtures for common formats and log escalation counts so parser rule
 2. **Freeze system prompt & memory mid-session:** Never auto-mutate tools or rewrite earlier memory/system blocks between turns; inject transient updates via trailing user or tool messages, and declare static cache breakpoints explicitly.
 3. **Prune old tool outputs before summarizing:** Clear stale bulky tool results while keeping the recent tail intact (and flag `UNVERIFIED:` hypotheses during compaction per [runtime-resilience.md](runtime-resilience.md)).
 4. **Verify minimum eligible token threshold:** Short prefixes below a provider's documented minimum get zero cache hits (or waste write fees).
-5. **Isolate tenant caches:** Never share explicit cache keys or dynamic user context across tenants.
+5. **Defer large tool catalogs & check compaction headroom:** Once always-loaded tool schemas grow past roughly `10K` tokens, defer rarely used tools via on-demand search instead of re-sending full definitions every turn, and ensure token-based compaction triggers stay above provider defaults and well clear of the fixed prefix + summary size ([harness-audit.md](harness-audit.md)).
+6. **Isolate tenant caches:** Never share explicit cache keys or dynamic user context across tenants.
 
 ## Counterfactual Cache Cost Equations
 

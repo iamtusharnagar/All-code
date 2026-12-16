@@ -10,6 +10,7 @@ Use these patterns when building or hardening long-running agent loops, tool run
 - **Prune bulky tool outputs before summarizing:** Clear stale historical tool payloads first (keeping recent turns intact) so lightweight compaction fixes context pressure without paying for an LLM summary call.
 - **Keep uncertainty visible across compaction (`UNVERIFIED:`):** Enforce an explicit `## Unverified / Working Hypotheses` section and `UNVERIFIED:` attribution tags in compaction prompts. Summarization must never upgrade untested guesses or unverified tool errors into stated facts.
 - **Separate turn gates carefully:** When running late diagnostics (LSP checks, verification stop nudges, or completion hooks), keep provisional text as a fallback rather than discarding it silently on budget exhaustion, and skip runtime compile/test nudges when the turn modified only documentation or prose.
+- **Keep `tool_result` pure, handle empty `end_turn`, and make startup hooks idempotent:** Place harness-written reminders in turn-scoped system or trailing user messages rather than concatenating them into `tool_result` payloads; keep empty non-tool `end_turn` replies out of history (recording them as `"empty reply"`); and gate `SessionStart`/resume/post-compaction hooks so repeated runs never duplicate notes, branches, or side effects ([harness-audit.md](harness-audit.md)).
 
 ## 2. Loop & Repetition Circuit Breakers
 

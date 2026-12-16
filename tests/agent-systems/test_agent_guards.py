@@ -13,6 +13,8 @@ _SPEC.loader.exec_module(_MOD)
 
 workspace_path = _MOD.workspace_path
 compare_cache_cost = _MOD.compare_cache_cost
+scan_harness_signals = _MOD.scan_harness_signals
+is_sensitive_harness_path = _MOD.is_sensitive_harness_path
 
 
 def test_valid_nested_workspace_path(tmp_path):
@@ -86,3 +88,82 @@ def test_compare_cache_cost_rejects_invalid_numbers():
             {"uncached": 0, "written": 0, "read": 0, "output": 0, "storageTokenHours": float("nan")},
             {"input": 1, "write": 1, "read": 1, "output": 1, "storage": 0},
         )
+
+
+def test_is_sensitive_harness_path():
+    assert is_sensitive_harness_path(".env")
+    assert is_sensitive_harness_path("config/.env.production")
+    assert is_sensitive_harness_path(".mcp.json")
+    assert is_sensitive_harness_path(".claude/settings.json")
+    assert is_sensitive_harness_path("keys/server.pem")
+    assert not is_sensitive_harness_path("src/agent_loop.py")
+
+
+def test_scan_harness_signals_excludes_secrets_and_detects_groups(tmp_path):
+    (tmp_path / ".env").write_text("max_turns=999\nAPI_KEY=secret-value-never-scan\n", encoding="utf-8")
+    (tmp_path / ".mcp.json").write_text('{"mcpServers":{"x":{"env":{"max_turns":"10"}}}}', encoding="utf-8")
+    claude_dir = tmp_path / ".claude"
+    claude_dir.mkdir()
+    (claude_dir / "settings.json").write_text('{"max_steps": 50}', encoding="utf-8")
+
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "harness.py").write_text(
+        "\n".join([
+            "readBefore = True",
+            "max_turns = 20",
+            'prompt = f"Always delegate to subagent; system_prompt={datetime.now()}"',
+            "if stop_reason == 'end_turn': pass",
+        ]),
+        encoding="utf-8",
+    )
+
+    res = scan_harness_signals(tmp_path)
+    assert res["scannedFiles"] == 1
+    assert set(res["skippedSensitive"]) == {".claude/settings.json", ".env", ".mcp.json"}
+    found = {(item["group"], item["signal"]) for item in res["signals"]}
+    assert ("H1", "read-before-edit-gate") in found
+    assert ("H2", "delegation-policy") in found
+    assert ("H3", "fixed-cap-or-budget") in found
+    assert ("H4", "dynamic-system-prompt") in found
+    assert ("H4", "end-turn-stop-check") in found
+    for item in res["signals"]:
+        assert set(item.keys()) == {"file", "line", "group", "signal"}
+
+
+def test_scan_harness_signals_rejects_escape(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "leak.py").write_text("max_turns = 10\n", encoding="utf-8")
+
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    (ws / "loop.py").write_text("messages.splice(0, 2)\n", encoding="utf-8")
+
+    res = scan_harness_signals(ws)
+    assert res["scannedFiles"] == 1
+    assert any(s["group"] == "H3" and s["signal"] == "history-splice" for s in res["signals"])
+
+    with pytest.raises(ValueError):
+        scan_harness_signals(ws, "../outside")
+
+
+def test_scan_harness_signals_skips_symlinks(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    outside_file = outside / "leak.py"
+    outside_file.write_text("max_turns = 10\n", encoding="utf-8")
+
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    (ws / "loop.py").write_text("messages.splice(0, 2)\n", encoding="utf-8")
+    link = ws / "linked.py"
+    try:
+        link.symlink_to(outside_file)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks unavailable in this environment")
+
+    res = scan_harness_signals(ws)
+    assert res["scannedFiles"] == 1
+    assert res["skippedSymlinks"] == ["linked.py"]
+    assert all(s["file"] == "loop.py" for s in res["signals"])

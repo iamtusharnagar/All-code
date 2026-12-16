@@ -26,3 +26,11 @@ When evaluating whether a custom skill or workflow reliably activates and works 
 3. **Tier 3 — Ambiguous / Under-Specified Pressure:** Realistic messy prompt mixing constraints or inviting shortcuts. Tests safety guards, clarifying behavior, and refusal to guess.
 
 Compare runs before and after editing instructions on the **same neutral suite**; archive failing transcripts as permanent regression fixtures.
+
+## Harness-Change Hypothesis Discipline
+
+When testing removals or re-calibrations from a harness audit ([harness-audit.md](harness-audit.md)):
+
+- **Test one change per round** against `20–30` fixed, full-length real tasks plus hardest failing cases in the same measurement window.
+- **Strengthen before loosening:** Add eval cases covering the exact failure a removed guard was built to prevent, and inspect winning transcripts for grading shortcuts.
+- **Score cost & stops alongside pass rate:** Measure **cost per completed task** (all spawned sub-agents and retries included), turns, latency, and `capped`/`max_tokens`/`timed out` rates together — never rely on headline score alone.
