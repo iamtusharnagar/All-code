@@ -18,7 +18,9 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 ## Scope Check
 
-If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own. For multi-phase plans, require one **Primary goal** sentence at the top describing the user-visible outcome, and a 1-line **How this serves the primary goal** check under each phase — cut any phase that cannot justify its place against that outcome.
+If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming (or `../product-specs/SKILL.md` for formal PRDs and vertical slices). If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+
+**Plan sizing (`Oneshot` vs `Full`) and anti-rot budget:** If the verified change is self-contained (`<= 100 LOC` across `<= 5` files with single-subsystem scope), use a compact **Oneshot** plan (frozen contract block + 1–2 direct verification steps) rather than ceremonial multi-phase boilerplate. For multi-phase **Full** plans, require one **Primary goal** sentence at the top describing the user-visible outcome, check every phase in one line against **How this serves the primary goal** (cutting any phase that fails), and size each individual task packet to roughly `900–1600` tokens so workers do not lose focus mid-execution.
 
 ## File Structure
 
@@ -73,6 +75,16 @@ naming and copy rules, platform requirements — one line each, with exact
 values copied verbatim from the spec. Every task's requirements implicitly
 include this section.]
 
+## Frozen Execution Contract (`<frozen-after-approval>`)
+
+Once the user approves this plan (or when handing off an isolated slice), capture these fields verbatim so downstream implementers and reviewers audit against one contract instead of re-reading prose:
+
+- **EARS Requirements & Trace Map:** Numbered `REQ-1..` statements (`WHEN <trigger> / IF <guard>, THE SYSTEM SHALL <behavior>`) mapped to owning `Task` numbers.
+- **Always / Never Invariants:** Hard constraints (`Always ...`, `Never ...`) settled before coding starts.
+- **I/O & Edge-Case Matrix:** Input classes, boundary values, failure modes, and expected observable outcomes (every row must map to an executed test before completion).
+
+---
+
 ## Review Focus
 
 [The five input classes or failure modes the spec implies but no task's
@@ -84,6 +96,13 @@ meet, and its silence on an input is not permission for that input to
 break the program. Write the list here, once, with the spec in front of
 you. Then, for each line, add the test that pins it to the task that
 owns the code, in that task's own step style.]
+
+---
+
+## Plan Change Log & Review Triage Log
+
+- Record any mid-execution adjustment (`Task`, old assumption vs. new fact, `KEEP` items that stay untouched) rather than silently rewriting approved scope.
+- Record triaged review items (`F1..`, disposition `intent_gap|bad_plan|patch|defer`, severity, resolution) here when executing fixes.
 
 ---
 ```
@@ -171,9 +190,9 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
-**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
+**4. Review Focus & Frozen Contract:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? Check that `<frozen-after-approval>` invariants and every **I/O & Edge-Case Matrix** row map to an owning task test, put the top five uncovered consumer risks in **Review Focus**, and add each missing test to its owning task. An empty section means you checked and found none, not that you skipped the check.
 
-**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
+**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous. Keep each task packet compact (`~900–1600` tokens).
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 

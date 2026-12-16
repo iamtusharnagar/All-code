@@ -12,7 +12,7 @@ Use Wayfinding when an effort is **too large and foggy to specify in one session
 
 ## Plan Decisions, Not Deliverables
 
-Every ticket produces a **decision** (plus optional linked research or throwaway prototype), never finished product code — unless the map's `Notes` explicitly places execution inside the map. When you feel pulled to just start coding, the fog has cleared: hand off to `../brainstorming/SKILL.md` or `../writing-plans/SKILL.md` to build.
+Every ticket produces a **decision** (plus optional linked research or throwaway prototype), never finished product code — unless the map's `Notes` explicitly places execution inside the map. When you feel pulled to just start coding, the fog has cleared: hand off to `../brainstorming/SKILL.md`, `../product-specs/SKILL.md` (for formal PRFAQs, Trigger Maps, OKR/EARS PRDs, and vertical slices), or `../writing-plans/SKILL.md` to build.
 
 Refer to maps and tickets by their human-readable **title** (wrapped around their link or ID, never bare `#42, #43` walls).
 

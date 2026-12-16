@@ -158,6 +158,8 @@ files and data, or the web (`../primary-research/SKILL.md` for background primar
 
 **Design-tree grilling (when stress-testing or resolving concrete branches).** Once the "why" is clear and the remaining choices form a branching decision tree — or whenever your human partner asks to be grilled or stress-tested — switch to [references/grilling.md](references/grilling.md): ask the unblocked frontier in numbered rounds with concrete recommendations, look up every factual question yourself instead of asking, and sharpen overloaded domain terms via `../domain-modeling/SKILL.md`. For huge multi-session initiatives wrapped in fog, propose `../wayfinding/SKILL.md` before forcing a single-session spec.
 
+**Divergent brainstorming, idea forging & directional elicitation.** When breadth comes first, follow [references/divergent-and-converge.md](references/divergent-and-converge.md) (`Facilitator`, `Partner`, or `Autonomous` stances across `assets/brain-methods.csv` and six convergence moves). When pressure-testing a concept (`attack this`, `defend this`, `reframe`, `steelman`, `party`), use [references/forge-and-roundtable.md](references/forge-and-roundtable.md). When hardening an existing draft with directional pushes (`scripts/pick_methods.py` + `assets/elicitation-methods.csv`), use cold-reader isolation per [references/elicitation.md](references/elicitation.md). When an idea stabilizes into a formal specification (PRFAQ, Trigger Map, OKR/EARS PRD, tech evaluation, or migration plan), hand off to `../product-specs/SKILL.md`.
+
 **Lay out the approaches.** Once you understand what they want, and
 before you write anything up, put the ways of building it in a message
 of its own. Come up with several real alternatives and drop the weak

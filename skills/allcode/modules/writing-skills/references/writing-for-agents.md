@@ -33,3 +33,16 @@ End steps on an observable, exhaustive completion criterion (`"every modified ex
 - **No empty router stubs:** Every module or reference must carry concrete steps, checklists, constraints, or working scripts — never ship thin wrapper files that only say "go ask another tool".
 - **Portable helper scripts & honest tests:** Never hardcode POSIX `/tmp` or shell `chmod` assumptions in skill scripts (use Python `tempfile.gettempdir()`, `pathlib.Path`, and Node `os.tmpdir()` so Linux, macOS, and Windows match). In skill/script tests, never fake `sys.platform` or use fixed `sleep()` waits where condition polling fits.
 - **Strip sediment & no-ops:** Audit instructions sentence-by-sentence against real model defaults. If deleting a sentence does not worsen behavior in test runs, delete the whole sentence rather than trimming words.
+
+## Existing-Instruction Preservation Ledger & Deletion Discipline
+
+When revising or consolidating an existing `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or multi-file project rule suite:
+
+1. **Account for every existing rule first:** Build a line-by-line or rule-by-rule ledger classifying each item as one of `retain`, `rewrite`, `relocate`, `automate` (promoted to lint/type/CI), or `delete`. Never silently drop an instruction in a cleanup rewrite.
+2. **Enforce strict deletion grounds:** Mark `delete` *only* when a rule meets at least one verifiable criterion:
+   - duplicated verbatim or covered completely by another retained rule,
+   - superseded cleanly by an automated linter, formatter, schema, or CI test already checked in,
+   - directly contradicted by current repository source code or tooling configuration, or
+   - verified inert across neutral test runs (model-relative no-op).
+3. **Verify nested instruction discovery in the actual harness:** Before relocating root instructions into folder-scoped `AGENTS.md` files, confirm the user's real harness discovers nested instruction files (not just the root file); otherwise keep critical cross-repo invariants accessible from the root entrypoint.
+4. **Record source provenance:** Include source commit SHA metadata when auditing or porting rules across repositories so later reviews know which baseline was checked.

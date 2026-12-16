@@ -44,3 +44,4 @@ Every mode needs a Quick start, every concept needs one home in Learn, and every
 - [references/examples.md](references/examples.md) — Concise checked examples & folds
 - [references/links.md](references/links.md) — Cross-linking, URL lists & permanent redirects
 - [references/style.md](references/style.md) — Style review + `../humanizer/SKILL.md` prose rules
+- [references/sharding.md](references/sharding.md) — Document sharding (`> 50 KB`), in-file TOCs & round-trip verification (`scripts/shard_tool.py`)

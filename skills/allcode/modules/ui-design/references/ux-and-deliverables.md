@@ -40,6 +40,12 @@ Write `DESIGN.md` following the canonical format:
 - **Canonical Sections (omit empty ones):** `## Overview` (Creative North Star metaphor + aesthetic rules), `## Colors`, `## Typography`, `## Layout`, `## Elevation & Depth`, `## Shapes`, `## Components`, and `## Do's and Don'ts`.
 - **3+ Usage Extraction Rule:** Only promote a pattern or value to a shared component/token when used **3+ times with matching intent** — avoid premature abstraction or merging buttons whose intent differs. *(When pairing visual identity with motion choreography or portable video packages, link `DESIGN.md` from `MOTION.md` per `../../motion-video/references/motion-md-spec.md` without duplicating token trees.)*
 
+### External Design Tool Handoffs, `EXPERIENCE.md` & Trigger Map Links
+
+- **Outbound prompts to external visual generators:** Send *only* screen goal, layout constraints, brand tokens (`DESIGN.md`), and real state requirements—leave internal API schemas, DB tables, and auth plumbing out so visual tools do not invent fake backend wiring.
+- **Inbound translation & Missing-States Pass (`EXPERIENCE.md`):** Treat exported HTML/React comps from external design tools as visual reference, not production code. Translate layout and spacing into project primitives and tokens, then write or update `EXPERIENCE.md` covering all missing states (empty, loading, validation/server error, unauthorized, offline/retry, narrow mobile reflow) plus a 6-lens UX audit across **clarity, visual hierarchy, affordance, state feedback, accessibility, and error recovery**.
+- When UX work connects screens to user goals or lifecycle bets, map the journey cleanly via `../../product-specs/SKILL.md` (**Trigger Map**).
+
 ## UX Copy Clarification & Onboarding Playbooks
 
 ### UX Copy Clarification (`clarify`)

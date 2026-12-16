@@ -317,11 +317,13 @@ Can't check all boxes? You skipped TDD. Start over.
 | Must mock everything | Code too coupled. Use dependency injection. |
 | Test setup huge | Extract helpers. Still complex? Simplify design. |
 
-## Debugging Integration
+## Debugging Integration & Post-Build E2E Coverage
 
 Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix and prevents regression.
 
 Never fix bugs without a test.
+
+For post-implementation browser, CLI, or API integration tests across scenarios derived from frozen requirements and the **I/O & Edge-Case Matrix**, follow [references/e2e-coverage.md](references/e2e-coverage.md) (confirm scenarios first -> verify baseline -> write condition-based isolated tests -> prove zero flakiness across two back-to-back runs without retries).
 
 ## Final Rule
 

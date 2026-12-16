@@ -46,3 +46,9 @@ Follow this order before installing anything or asking for logins:
    - Never fabricate or renumber citation IDs; mark claims drawn outside verified sources as `[unverified]`.
 2. **Single cited Markdown report:** Write structured findings to one Markdown file, attaching a source URL or `path:line` citation to every factual claim and explicitly noting scope limits, snapshot dates, or unresolved gaps.
 3. **Save where the repo expects:** Follow existing repo conventions (`docs/research/`, `.scratch/<topic>/research.md`, or a branch/path named by a parent `wayfinding` ticket) and report the saved file path clearly.
+
+## 5. Codebase Firewall, Red-Team, Output Shapes & Raw Ingestion
+
+- **Codebase exploration before specs/plans:** Follow [references/codebase-recon.md](references/codebase-recon.md) to enforce the Research Firewall (hide ticket/PRD intent from scouts) and split work across `Locator`, `Analyzer`, `Historian`, and `Verifier`.
+- **Evidence grading, disconfirming pass & report formats:** Use [references/verification-and-redteam.md](references/verification-and-redteam.md) for landing-time grading, fresh-context Red-Team checks, and `Draft` / `Process` / `Run` / `Select` outputs.
+- **Messy transcripts, threads & voice memos:** Use [references/ingest.md](references/ingest.md) to distill raw inputs without touching originals, resolve relative dates, track reversals, isolate ambiguity in `## Unclear in the source`, and cold-verify against the raw file.

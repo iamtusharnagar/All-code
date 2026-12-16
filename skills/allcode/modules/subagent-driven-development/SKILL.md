@@ -105,22 +105,18 @@ modules/using-git-worktrees/SKILL.md to create one or verify the existing one.
 Never start implementation on a main/master branch without your human
 partner's explicit consent.
 
-Conversation memory does not survive compaction. In real sessions,
-controllers that lost their place have re-dispatched entire completed task
-sequences — the single most expensive failure observed. Track progress in
-a ledger file, not only in todos.
+Memory resets across compaction; re-dispatching finished tasks is expensive, so track state in a ledger file, not just todos.
 
 - Each plan owns a workspace: at skill start, run this skill's
   `bash scripts/sdd-workspace PLAN_FILE` by its absolute path, from the
   working tree you're executing in — it prints the plan's git-ignored
-  directory (under `<repo-root>/.allcode/sdd/`), home to
-  every artifact for THIS plan: ledger, briefs, reports, review packages.
-  Another plan's directory is never yours to read or write.
+  directory (under `<repo-root>/.allcode/sdd/`) for this plan's ledger,
+  briefs, reports, and review packages. Never touch another plan's directory.
 - Check for this plan's ledger at `<workspace>/progress.md`. If one exists,
   read [references/resuming.md](references/resuming.md) before anything
   else: it says whose ledger it is and where to resume.
-- Create the ledger with its identity as the first line:
-  `# SDD ledger — plan: <plan file path>`.
+- Create the ledger with `# SDD ledger — plan: <plan file path>` plus
+  `baseline_revision: <git rev-parse HEAD>` before Task 1 (the diff/retro baseline). In unattended runs with no async event loop, wait on blocking parallel calls or halt cleanly as `blocked` rather than leaving detached background subagents.
 - The ledger is your recovery map: the commits it names exist in git even
   when your context no longer remembers creating them. After compaction,
   trust the ledger and `git log` over your own recollection.
@@ -217,14 +213,8 @@ and fix-round diffs need it.
   (brief `…/task-N-brief.md` → report `…/task-N-report.md`) and put it in
   the dispatch prompt. The implementer writes the full report there and
   returns only status, commits, a one-line test summary, and concerns.
-- A dispatch prompt describes one task, not the session's history. Do not
-  paste accumulated prior-task summaries ("state after Tasks 1-3") into
-  later dispatches — a real session's dispatch hit 42k chars of which 99%
-  was pasted history. A fresh subagent needs its task, the interfaces it
-  touches, and the global constraints. Nothing else.
-- The implementer template carries the no-subagents contract: workers never spawn helpers or duplicate reviewers (review arrives from you after their report).
-- If an earlier task parked a finding in the area this task touches, carry
-  a pointer to that ledger entry in the dispatch.
+- Describe one task, never pasted prior-task history; pass only the task, interfaces touched, global constraints, and any parked finding pointer.
+- Workers follow the no-subagents contract, keep unrelated issues in `<workspace>/deferred-work.md`, verify every **I/O & Edge-Case Matrix** row passes (filtered/skipped tests count as missing), and preserve `KEEP` items when re-deriving failed fixes ([references/fix-loop.md](references/fix-loop.md)).
 - Record the implementer's agent identity — fix-loop rounds 1-3 resume it.
 - Never parallelize implementers in one checkout (use [references/frontier-parallelism.md](references/frontier-parallelism.md) only for isolated worktrees on a `Blocked by` graph).
 

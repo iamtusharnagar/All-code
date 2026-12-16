@@ -600,3 +600,32 @@ Modifications made in Allcode:
   checks, package-runner shadowing, observability/Azure/infra claimability checks,
   tool-call snap/byte-reserved spill compression, and external URL/sentinel UUID
   action-approval guards.
+
+---
+
+The `skills/allcode/modules/product-specs/`, `skills/allcode/modules/founder-advisory/`,
+`skills/allcode/modules/creative-direction/`, and additions across `brainstorming/`,
+`writing-plans/`, `subagent-driven-development/`, `executing-plans/`, `wayfinding/`,
+`requesting-code-review/`, `test-driven-development/`, `session-retro/`,
+`primary-research/`, `docs-architecture/`, `repo-audit/`, `ui-design/`,
+`writing-skills/`, `agent-systems/`, and corresponding `tests/` contain material
+adapted from `bmad-code-org/bmad-method` (https://github.com/bmad-code-org/bmad-method),
+Copyright (c) 2025 BMad Code, LLC, licensed under the MIT License
+(`licenses/bmad-method-MIT.txt`).
+
+Modifications made in Allcode:
+- Adapted structured product specifications (PRFAQ, Trigger Map, OKR/EARS PRD,
+  tech evaluation, migration plan, postmortem, vertical slicing, replanning, and
+  10-check `spec_lint.py`), founder advisory playbooks + deterministic
+  `founder_numbers.py` calculator, creative direction + `creative_lint.py`,
+  divergent brainstorming stances, convergence moves, `attack this`/`defend this`
+  forging, unforced-disagreement roundtables, 48-method directional elicitation
+  (`pick_methods.py`), `<frozen-after-approval>` EARS/Matrix contracts, Matrix Test
+  Audits, `KEEP` preservation, Blind Hunter / Edge-Tracer / Claims / Deletion lenses,
+  `F1..` triage & guided walkthroughs, 5-phase E2E testing, pure-stdlib
+  `git_evidence.py` retros, Research Firewall scouting, raw ingestion, pure-stdlib
+  Markdown `shard_tool.py` + `frontmatter.py`, `skill_metrics.py` prepass/cut-check,
+  `AGENTS.md` preservation ledgers, and 60/40 blinded trigger confusion checks to
+  run purely with Python stdlib inside Allcode's single auto-invoked skill tree.
+- Removed upstream TOML customization wrappers, `uv` runner requirements, `PyYAML` /
+  `tiktoken` hard runtime dependencies, agent persona names, and trademarked names/marks.

@@ -137,7 +137,7 @@ and the new one resumes from the same ledger.
   recollection. A ledger whose first line names a different plan file is
   another plan's progress: leave it and start your own, fresh.
 - Create the ledger with its identity as the first line:
-  `# SDD ledger — plan: <plan file path>`.
+  `# SDD ledger — plan: <plan file path>` and `baseline_revision: <git rev-parse HEAD>` before Task 1 so diffs and retros share one baseline.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
   if that happens, recover from `git log`.
 
@@ -198,10 +198,10 @@ read its output, and compare. Three outcomes:
   cause; never patch the symptom to make the step's output match.
 - **The plan is wrong** — a step contradicts the spec, an interface from an
   earlier task doesn't match what this task consumes, a command that
-  cannot work. Rule on the smallest change that satisfies the spec, ledger
+  cannot work. Name `KEEP:` items for correct behavior that must stay untouched, rule on the smallest change that satisfies the spec, ledger
   it as `Task <N>: Ruling: <finding> — <what you decided and why>`, and
   continue. The ruling is carried, not remembered: later tasks that touch
-  the same interface read it from the ledger.
+  the same interface read it from the ledger. Record unrelated out-of-scope defects in `<workspace>/deferred-work.md`.
 
 Commit as the plan's commit steps say. A task that spans several commits
 is fine; BASE is what the review range is cut from, never `HEAD~1`.
@@ -211,8 +211,7 @@ is fine; BASE is what the review range is cut from, never `HEAD~1`.
 Before a task's ledger line, all of the following are true, with evidence
 in this session — not inferred from the diff looking right:
 
-- Every test the brief names exists and ran in this task, and you read
-  the output.
+- Every test the brief names AND every row in the plan's **I/O & Edge-Case Matrix** exists and ran in this task, and you read the output (filtered or skipped tests count as missing).
 - The final test run for the task passed — `task-done` is that run, and
   it writes the command and result into the ledger line.
 - Every `Expected:` line in the brief was compared against real output.

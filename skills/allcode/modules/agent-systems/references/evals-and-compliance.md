@@ -27,6 +27,13 @@ When evaluating whether a custom skill or workflow reliably activates and works 
 
 Compare runs before and after editing instructions on the **same neutral suite**; archive failing transcripts as permanent regression fixtures.
 
+### Stratified 60/40 Blinded Trigger Optimization & Cross-Skill Confusion Matrix
+
+When tuning skill frontmatter descriptions (`description`) or router trigger keywords:
+- **Build a stratified prompt set:** balance positive targets, near-miss negative prompts aimed at sibling modules, and multi-intent asks; split **60% dev tuning / 40% held-out validation** so edits do not overfit phrasing.
+- **Evaluate descriptions blind:** test routing using *only* candidate skill names + descriptions (without pre-loading skill bodies) to mirror real cold-turn discovery.
+- **Track a cross-skill confusion matrix:** record every `expected -> predicted` misroute by pair (`writing-plans` vs `product-specs`, `design-review` vs `requesting-code-review`, etc.) and sharpen boundary trigger words rather than stuffing broader synonyms that steal adjacent skills.
+
 ## Harness-Change Hypothesis Discipline
 
 When testing removals or re-calibrations from a harness audit ([harness-audit.md](harness-audit.md)):

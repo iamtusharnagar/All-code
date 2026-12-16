@@ -32,3 +32,11 @@ When checking a rollout or canary window (explicitly distinguishing local simula
 
 - **`workspace-surface-audit`:** Inventory installed integrations, MCP declarations, hooks, CI workflows, and `.env*` variable names using name-only presence checks — never print or echo credential values.
 - **`brownfield-retrospective`:** Before modifying legacy/brownfield services, capture a compact slice-first gap register across **Implementation**, **Tests**, **Docs**, and **Ops/Deploy** so hidden manual steps surface upfront.
+
+## 4. Agentic Codebase Readiness Checks
+
+When judging how safely human engineers and AI agents can work inside a repo:
+- **Churn × size hotspot weighting:** Rank maintenance risk by combining recent git touch frequency (`session-retro/scripts/git_evidence.py`) with file/module size rather than sorting by LOC alone.
+- **Canonical pattern settlement (`AD-n`):** Where two patterns solve the same job (e.g., two HTTP clients, validators, or state stores), name one canonical owner and record explicit deprecation/migration decisions (`AD-1..`) instead of documenting both as co-equal options.
+- **Signal-over-noise comments:** Flag restated-syntax comments that waste attention alongside code fixes while preserving non-obvious *why* comments, boundary warnings, and `shortcut:` markers.
+- **Promote prose rules into checks:** Whenever the repo repeats a structural convention in `AGENTS.md` or review comments, recommend moving it into a fast linter, type check, or CI gate so correctness does not rely on reading instructions.

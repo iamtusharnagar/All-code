@@ -33,13 +33,7 @@ findings, and this framing: "A prior implementer attempted this task
 that survives three resumes usually means the implementer cannot see its
 own problem — fresh eyes and a capability bump in one move.
 
-**Every round, either way:** the implementer fixes, re-runs the tests
-covering the amended code, appends its fix report to the same report file,
-and returns the short contract. Before re-dispatching the reviewer, confirm
-the fix report contains the covering tests, the command run, and the
-output; dispatch the re-review once all three are present. Name the
-covering test files in the fix message — a one-line fix does not need the
-whole suite.
+**Every round, either way:** the implementer fixes, checks every **I/O & Edge-Case Matrix** row against an executed passing test (skipped or filtered tests do not satisfy a row), re-runs tests covering the amended code, appends its fix report to the same report file, and returns the short contract. Log any out-of-scope defects discovered along the way to `<workspace>/deferred-work.md` rather than silently expanding scope or forgetting them. Before re-dispatching the reviewer, confirm the fix report contains covering tests, command run, matrix audit status, and output; name the covering test files in the fix message so a one-line fix does not trigger the whole suite.
 
 **The re-review is scoped.** Run `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`
 by its absolute path, from the working tree you're executing in, where FIX_BASE is the head the previous review saw, and dispatch
@@ -66,11 +60,7 @@ the cross-task context the reviewer lacks:
 - **Real, but nothing downstream builds on it:** park it the same way, with
   a ruling that says it's real and deferred.
 - **Real and load-bearing** — a later task builds on it, or it reveals a
-  plan defect: rule on the smallest change that unblocks the dependent work,
-  ledger it as `Task <N>: Ruling: <finding> — <what you decided and why>`,
-  and carry it into the next task's dispatch. Parking a structural failure
-  silently lets every dependent task build on it. Stop only when the defect
-  leaves every path forward a guess.
+  plan defect: list explicit `KEEP:` items for correct behavior that must remain untouched when re-deriving, rule on the smallest change that unblocks dependent work, ledger it as `Task <N>: Ruling: <finding> — <what you decided and why>`, and carry both `KEEP:` and the ruling into the next task's dispatch (never discarding `KEEP` invariants during a fix or re-plan). Parking a structural failure silently lets every dependent task build on it. Stop only when the defect leaves every path forward a guess.
 
 Adjudicate only at the cap. Adjudicating earlier to end a loop is
 pre-judging with a different name. Every adjudication is a ledger entry —

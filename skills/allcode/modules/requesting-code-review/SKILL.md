@@ -114,4 +114,8 @@ You: [Fix progress indicators]
 - Show code/tests that prove it works
 - Request clarification
 
-See template at: [code-reviewer.md](code-reviewer.md)
+**Supporting playbooks & templates:**
+- Code review dispatch prompt: [code-reviewer.md](code-reviewer.md)
+- Parallel review lenses & delayed checks (`Blind Hunter`, `Edge-Case Tracer`, `Verification-Gap`, `Intent Alignment`, `Claims`/`Deletion`): [references/review-lenses.md](references/review-lenses.md)
+- Multi-lens triage, caller verification & root-cause `F1..` grouping: [references/triage-protocol.md](references/triage-protocol.md)
+- Guided `Intent -> Broad Strokes -> Slices -> Periphery` handoff walkthrough: [references/walkthrough.md](references/walkthrough.md)
