@@ -49,6 +49,7 @@ node "<module-dir>/scripts/design-audit.mjs" --url <http://...> --out audit-outp
 When running interactive/adversarial browser QA checks manually or with scripts:
 - **Capture silent runtime errors:** Attach a listener recording uncaught exceptions and rejected promises (`window.__qa_errors`) and inspect the accessibility tree + full keyboard traversal rather than relying only on screenshots.
 - **Apply a Pragmatism Filter:** Grade findings cleanly so owners aren't flooded with unrealistic synthetic nitpicks: `RED` (blocks core journeys, loses data, breaks mobile/keyboard access), `YELLOW` (real friction/confusion worth fixing), `WHITE` (pedantic edge noise from contrived hostile inputs), and `GREEN` (verified solid).
+- **Interactive Visual & Thumbnail Audit:** For custom interactive SVG or canvas visuals, check a blind `160–240px` thumbnail with labels hidden (must still read cleanly at rest), hold the pointer steady on moving edges (zero hover flicker), verify max-intensity parameter bounds never clip out of frame, and verify keyboard + `prefers-reduced-motion` behavior.
 
 ### Hero-First Gate & Cold Fresh-Context Subagent Reviews
 A builder thread is blind to its own defaults. On new landing pages and full redesigns:
@@ -84,4 +85,4 @@ When verifying a recreation against a live URL, Figma spec, or reference screens
 
 ---
 
-Part of Allcode `ui-design`: multi-lens critique, severity classification, cognitive-load/Nielsen/persona rubrics, 5-dimension technical audit, live-browser DOM checks, Hero-First & cold subagent reviews, and clone-audit workflow adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (Apache-2.0 / MIT).
+Part of Allcode `ui-design`: multi-lens critique, severity classification, cognitive-load/Nielsen/persona rubrics, 5-dimension technical audit, live-browser DOM checks, Hero-First & cold subagent reviews, and clone-audit workflow adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), and [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) (Apache-2.0 / MIT).

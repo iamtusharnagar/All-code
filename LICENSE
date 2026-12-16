@@ -418,3 +418,27 @@ Modifications made in Allcode:
 - Added cross-platform, symlink-safe, and secret-excluding `H1`–`H4` signal
   scanning (`scan_harness_signals` / `scan-harness`) in `agent_guards.py`
   with unit tests under `tests/agent-systems/`.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `lucasmarkes/hairline`):
+
+`skills/allcode/modules/ui-design/design-intel/data/libraries.csv` (`Hairline` card),
+`techniques.csv` (ideas 39–42), and targeted interactive-vector, empty-state,
+motion-engineering, structural SVG reconstruction, and audit upgrades in
+`skills/allcode/modules/ui-design/` (`SKILL.md`, `references/motion-engineering.md`,
+`references/visuals.md`, `references/critique-and-audit.md`) contain material
+adapted from `lucasmarkes/hairline` (https://github.com/lucasmarkes/hairline),
+Copyright (c) 2026 Lucas Marques, licensed under the MIT License
+(`licenses/hairline-MIT.txt`).
+
+Modifications made in Allcode:
+- Recorded `@lucasmarkes/hairline` as a study-only `animated parts` card and four
+  plain-word interaction ideas without bundling library figure code, `kernel.js`,
+  `bench.html`, or locking users into a monochrome isometric house template.
+- Synthesized the transferable rules from `hairline-create` and `hairline-adopt`
+  (two-clock easing/spring separation, distance-ordered stagger, static rest-pose
+  hit-testing, single-loop disposal, touch-hold delays, composed thumbnail rest
+  poses, empty-state vessels, back-to-front depth sorting, structural SVG
+  reconstruction, and blind thumbnail/flicker checks) into Allcode's canonical
+  `ui-design` workflow alongside keyboard and `prefers-reduced-motion` parity.

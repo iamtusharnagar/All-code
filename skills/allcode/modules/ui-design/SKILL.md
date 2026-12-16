@@ -6,7 +6,7 @@ license: CC-BY-4.0 AND Apache-2.0 AND MIT
 
 # UI Design & Unslopping
 
-> Adapted for Allcode from [`heydamir/unslop`](https://github.com/heydamir/unslop) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), [`nexu-io/open-design`](https://github.com/nexu-io/open-design) ([Apache-2.0](../../../../licenses/open-design-APACHE-2.0.txt)), [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) ([Apache-2.0](../../../../licenses/impeccable-APACHE-2.0.txt)), [`GoogleChrome/modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) ([Apache-2.0](../../../../licenses/modern-web-guidance-APACHE-2.0.txt) / CC BY 4.0), [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) ([MIT](../../../../licenses/ui-ux-pro-max-MIT.txt)), and [`Nutlope/hallmark`](https://github.com/nutlope/hallmark) ([MIT](../../../../licenses/hallmark-MIT.txt)). Modifications made for Allcode single-command integration and zero-dependency tooling.
+> Adapted for Allcode from [`heydamir/unslop`](https://github.com/heydamir/unslop) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), [`nexu-io/open-design`](https://github.com/nexu-io/open-design) ([Apache-2.0](../../../../licenses/open-design-APACHE-2.0.txt)), [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) ([Apache-2.0](../../../../licenses/impeccable-APACHE-2.0.txt)), [`GoogleChrome/modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) ([Apache-2.0](../../../../licenses/modern-web-guidance-APACHE-2.0.txt) / CC BY 4.0), [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) ([MIT](../../../../licenses/ui-ux-pro-max-MIT.txt)), [`Nutlope/hallmark`](https://github.com/nutlope/hallmark) ([MIT](../../../../licenses/hallmark-MIT.txt)), and [`lucasmarkes/hairline`](https://github.com/lucasmarkes/hairline) ([MIT](../../../../licenses/hairline-MIT.txt)). Modifications made for Allcode single-command integration and zero-dependency tooling.
 
 Vibecoded UI fails in predictable ways: every surface glows, every label has an emoji, spacing is arbitrary, and the copy shouts. Cleaning up slop fixes the craft while keeping the product — every size, color, word, and visual becomes deliberate.
 
@@ -38,7 +38,7 @@ Load specialized references as needed:
 - [references/ux-and-deliverables.md](references/ux-and-deliverables.md) — UX laws, live-URL Brand Truth protocol, comp medium inventory, `DESIGN.md` spec, UX copy/onboarding, and deliverable playbooks.
 - [references/critique-and-audit.md](references/critique-and-audit.md) — Five lenses, Nielsen/persona rubrics, Hero-First + cold subagent reviews, `design-audit.mjs`, and clone audits.
 - [references/design-intel.md](references/design-intel.md) — Offline BM25 lookup across 14 domains & 23 stacks, `--design-system` dials/DTCG tokens/preview, and `MASTER.md` persistence.
-- [references/library-study.md](references/library-study.md) — Learn from 47 UI/motion/icon/font/brand-look sources without cloning.
+- [references/library-study.md](references/library-study.md) — Learn from 48 UI/motion/icon/font/brand-look sources without cloning.
 - [references/pptx-fidelity.md](references/pptx-fidelity.md) — HTML deck -> `python-pptx` footer rails, cursor flow, and 5-layer font rules.
 
 ## Run It

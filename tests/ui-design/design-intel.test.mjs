@@ -145,7 +145,7 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
       (r) => r.Shelf === "icons" && r["Use Mode"] === "use-directly"
     )
   );
-  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI"]) {
+  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline"]) {
     const card = searchJson(name, "library", "-n", "10").find((r) => r.Library === name);
     assert.ok(card, `missing card for ${name}`);
     assert.equal(card["Use Mode"], "study-only", `${name} must stay study-only`);
@@ -173,6 +173,10 @@ test("technique cards answer everyday needs with an idea, open choices, and a ca
     ["bottom sheet mobile", "Sheet you can throw"],
     ["price changes counter", "Rolling digits"],
     ["pricing period switch tabs", "Sliding highlight"],
+    ["empty state blank search illustration", "Empty holder instead of a symbol"],
+    ["slow motion hover conveyor feed", "Time slows while you inspect"],
+    ["stagger distance ripple cards", "Wave outward from the chosen item"],
+    ["dial turntable inertia detent", "Flick to spin, catch on stops"],
   ]) {
     const [top] = searchJson(need, "technique");
     assert.equal(top.Technique, expected, need);

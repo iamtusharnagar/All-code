@@ -81,6 +81,19 @@ Build the prompt from these parts, in this order:
 - A treatment in code, like CSS `natural` / `warm` / `muted` / `mono` / `duotone` / `tint` slot treatments (`find-photos.mjs --treatment`) or canvas glyphs/halftone/dithering ([effects.md](effects.md)), can make any image belong to the palette. Use one treatment per site, keep text over photos on a `>= 4.5:1` scrim, and keep `data-slot` swappable (`data-alt` naming what the user's real asset should show).
 - Load the hero image with high priority (`fetchpriority="high"`, never `loading="lazy"`) and give every `<img>` explicit `width` and `height` attributes so the layout does not jump.
 
+## Interactive Vector Centerpieces & Empty-State Vessels
+
+When building a custom interactive SVG or 2.5D vector centerpiece (in whichever palette, stroke weight, and geometry belong to Direction — never locked to one monochrome template):
+
+- **Design the rest pose first:** A flat grid or lifeless symmetrical row reads like an unrendered placeholder. Give the resting object an intentional asymmetry or focal accent mark so it holds up as a still `160–240px` thumbnail without requiring hover. Clamp interactive displacement at peak response so parts never clip outside the container.
+- **Keep explanatory words outside the drawing:** Carry identity in geometry (notches, tabs, dot codes, focal edges) and place active labels or readouts in an external `tabular-nums` caption and polite `aria-live` region instead of baking `<text>` labels inside small SVG frames.
+- **Draw empty states as the empty vessel:** Instead of a sad face, stock cloud, or generic icon, show the physical container or tool holding nothing (bare hangers on a rail, empty sieves, blank ruled paper under a magnifier, flat zero-height chart bars) with one focal cue and the primary next action beside or below it.
+- **Sort layered depth honestly:** In overlapping 2.5D/isometric vector drawings without a depth buffer, paint back-to-front by spatial depth (`x + y` at 45°), keep inner surface creases quieter than outer silhouettes, place dashed guide lines behind owning surfaces, and only fill occluding plates with the surface ground color when that ground is solid (avoid opaque ground fills over photos, gradients, or textures).
+- **Reconstruct existing SVGs structurally (never trace raw paths):** When turning an existing icon, logo, or SVG mark into an interactive figure, never animate raw XML paths or paste raw coordinates verbatim:
+  1. Inspect the rendered image first — what is visually drawn wins over XML `id` labels if they disagree.
+  2. Identify only the `2–3` defining structural parts and key aspect ratios, dropping decorative glows, double strokes, and micro-specks.
+  3. Rebuild cleanly from simple solids/shapes at those proportions and pick one natural physical response (radial field, distance stagger, layer scrub, decay trail, hover time dilation, or flick-to-detent) with full keyboard and reduced-motion support ([motion-engineering.md](motion-engineering.md)). Ask or warn when adapting a third-party trademarked mark.
+
 ---
 
-Part of Allcode `ui-design`: visual direction adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); capture-first workflow, Wikimedia Commons `find-photos.mjs` index, photo balance caps, and CSS slot treatments adapted from [Nutlope/hallmark](https://github.com/nutlope/hallmark) (MIT).
+Part of Allcode `ui-design`: visual direction adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0 (keep this credit in copies and adaptations); capture-first workflow, Wikimedia Commons `find-photos.mjs` index, photo balance caps, and CSS slot treatments adapted from [Nutlope/hallmark](https://github.com/nutlope/hallmark) (MIT); interactive vector composition, empty-state vessels, and structural SVG adoption adapted from [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) (MIT).
