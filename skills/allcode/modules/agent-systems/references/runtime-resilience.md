@@ -1,6 +1,6 @@
 # Agent Runtime Resilience, Loop Breakers & Host Safety
 
-Adapted from [`NousResearch/hermes-agent`](https://github.com/NousResearch/hermes-agent) (`agent/`, `tools/`, `approval/`, `hermes_state_loop_guard.py`, [MIT](../../../../licenses/hermes-agent-MIT.txt)), [`thedotmack/claude-mem`](https://github.com/thedotmack/claude-mem) (`docs/architecture/`, `ContextBudget.ts`, `ResponseProcessor.ts`, [Apache-2.0](../../../../licenses/claude-mem-APACHE-2.0.txt)), and [`google/elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model) (`adapters/opencode/plugin/index.ts`, `tests/integration/test_claude.py`, [Apache-2.0](../../../../../licenses/elephant-goldfish-model-APACHE-2.0.txt)).
+Adapted from [`NousResearch/hermes-agent`](https://github.com/NousResearch/hermes-agent) (`agent/`, `tools/`, `approval/`, `hermes_state_loop_guard.py`, [MIT](../../../../licenses/hermes-agent-MIT.txt)), [`thedotmack/claude-mem`](https://github.com/thedotmack/claude-mem) (`docs/architecture/`, `ContextBudget.ts`, `ResponseProcessor.ts`, [Apache-2.0](../../../../licenses/claude-mem-APACHE-2.0.txt)), [`google/elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model) (`adapters/opencode/plugin/index.ts`, `tests/integration/test_claude.py`, [Apache-2.0](../../../../licenses/elephant-goldfish-model-APACHE-2.0.txt)), and [`Panniantong/Agent-Reach`](https://github.com/Panniantong/Agent-Reach) (`runtime/dispatch.py`, `utils/process.py`, `runtime/run.py`, [MIT](../../../../licenses/agent-reach-MIT.txt)).
 
 Use these patterns when building or hardening long-running agent loops, tool runtimes, and multi-tenant host bridges.
 
@@ -20,6 +20,7 @@ Do not treat all repeated tool calls identically:
 - **Failure-tolerant iterative tools:** Exempt varied build, test, and verification commands from strict call-count shutdown while tests or diagnostics are changing between runs; cap blind *no-progress* retries instead.
 - **Result deduplication & volatile-key stripping:** Ignore volatile response fields (`id`, `timestamp`) when checking whether successive payloads repeat; replace duplicate huge results with short reference stubs rather than bloating context.
 - **Streaming runaway-repetition guard:** Watch long model outputs (`>= 16k` chars or repeating fixed windows) for degenerative loops in flight and terminate generation cleanly before consuming full token budgets.
+- **Transient backend pauses vs. terminal platform cooldowns:** Record transient technical failures (`TIMEOUT`, `UPSTREAM_BROKEN`, `NEED_SETUP`) per `(channel, action, backend)` stamped with a configuration fingerprint (version/proxy/port) so repaired configs immediately clear stale pauses without hiding fallback routes; treat terminal codes (`RATE_LIMITED`, `PLATFORM_BLOCKED`, `NEED_LOGIN`, `BUSY`) as hard stops without switching backends, and never attribute an intermediate proxy/search-provider `429` to the destination platform.
 
 ## 3. Host, Path & Async Event-Loop Safety
 
@@ -30,6 +31,7 @@ Do not treat all repeated tool calls identically:
 - **Isolate multi-profile state & clean child trees:** Store profile/tenant overrides in scoped `ContextVar` / per-session objects instead of process-wide globals; terminate parent daemon processes before reaping descendants so parent cleanup hooks run cleanly.
 - **Harden sandbox RPC bridges:** Verify host RPC tokens in constant time, fail closed on empty secrets, restrict bridged calls to an explicit allowlist and call budget, mask child provider keys, and pass remote file payloads over `stdin` (`umask 077`) rather than shell arguments visible in `/proc/*/cmdline`.
 - **Report cost tiers honestly:** When token or dollar cost is missing (`included` plan, sub-cent rounding, or unpriced model), report explicit `"included"` or `"unknown"` buckets instead of fabricating estimates.
+- **Hidden child process trees & provenance pinning:** On Windows subprocesses, pass `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP` (never `DETACHED_PROCESS`, which triggers visible console windows on venv launchers), kill full child process trees on timeout (`taskkill /T /F` on Windows, `os.killpg` on POSIX), and verify `direct_url.json` commit/URL provenance before executing pinned external tools.
 
 ## 4. Live Observer Reducer Lifecycle (No Outage Replay)
 

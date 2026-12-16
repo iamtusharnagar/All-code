@@ -1,7 +1,7 @@
 {
   "name": "allcode",
   "displayName": "Allcode",
-  "version": "2.13.0",
+  "version": "2.14.0",
   "description": "Unified AI coding, engineering, UI/UX design, motion video, and browser game plugin that invokes automatically (or via /allcode).",
   "logo": "assets/antigravity-logo.png",
   "suggestedPrompts": [
@@ -45,7 +45,10 @@
     "design-review",
     "codebase-contracts",
     "drift-audit",
-    "triz"
+    "triz",
+    "web-research",
+    "internet-access",
+    "public-first"
   ],
   "author": {
     "name": "Tushar Nagar",

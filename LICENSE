@@ -537,3 +537,30 @@ Modifications made in Allcode:
   paginated read-coverage / parent write-hold rules, literal-LF JSONL trace parsing, and
   rubric-free single-shot eval bundle hygiene into existing Allcode modules while omitting
   duplicate standalone slash commands and runtime-specific plugin installers.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `Panniantong/Agent-Reach`):
+
+`skills/allcode/modules/primary-research/` (including `scripts/web_reach.py`,
+`references/platform-channels.md`, `references/error-and-auth-policy.md`, and `SKILL.md`
+routing upgrades), `tests/primary-research/test_web_reach.py`, and targeted security,
+resilience, and live-acceptance updates in `skills/allcode/modules/agent-systems/` and
+`skills/allcode/modules/verification-before-completion/` contain material adapted from
+`Panniantong/Agent-Reach` (https://github.com/Panniantong/Agent-Reach), Copyright (c) 2025
+Agent Eyes, licensed under the MIT License (`licenses/agent-reach-MIT.txt`).
+
+Modifications made in Allcode:
+- Synthesized public-first, read-only web and multi-platform retrieval (`web_reach.py`
+  using Python stdlib only — Exa hosted MCP, Jina Reader with antibot detection, GitHub
+  `gh`/REST fallback, V2EX API with curl TLS fallback, Bilibili public API, Tencent/Xueqiu
+  stock quotes, YouTube WebVTT cleaning with optional local `yt-dlp`, and scoped
+  `public-web` site routes), completeness-honesty rules, and structured error/auth
+  policies into Allcode's canonical `primary-research` module feeding `citations.py`, while
+  omitting background browser daemons, CloakBrowser/OpenCLI/bili/boss auto-installers,
+  cookie-copying logic, and third-party binary packages.
+- Folded legacy `inet_aton` IPv4 literal SSRF blocking, bare `user:pass@host` scrubbing,
+  Windows `.cmd`/`.bat` metacharacter/shim guards, `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP`
+  process-tree handling, owned-artifact ledger cleanup, per-action backend pauses vs.
+  platform cooldowns, and digest-bound non-empty live-acceptance rules into `agent-systems`
+  and `verification-before-completion`.
