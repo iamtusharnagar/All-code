@@ -442,3 +442,33 @@ Modifications made in Allcode:
   poses, empty-state vessels, back-to-front depth sorting, structural SVG
   reconstruction, and blind thumbnail/flicker checks) into Allcode's canonical
   `ui-design` workflow alongside keyboard and `prefers-reduced-motion` parity.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `headroomlabs-ai/headroom`):
+
+`skills/allcode/modules/agent-systems/references/context-compression.md`,
+targeted cache-pricing, prefix-safety, log-safety, SSRF/CSRF, and compaction
+updates across `skills/allcode/modules/agent-systems/`, `skills/allcode/modules/session-retro/`,
+`skills/allcode/modules/token-efficiency/`, `skills/allcode/modules/session-handoff/`,
+`skills/allcode/modules/agent-systems/scripts/agent_guards.py`, and
+`tests/agent-systems/test_agent_guards.py` contain material adapted from
+`headroomlabs-ai/headroom` (https://github.com/headroomlabs-ai/headroom),
+Copyright 2025 Headroom Contributors, licensed under the Apache License, Version 2.0
+(`licenses/headroom-APACHE-2.0.txt`). Upstream `NOTICE` attribution retained:
+"Headroom / Copyright 2025 Headroom Contributors / This product includes software
+developed by the Headroom Contributors."
+
+Modifications made in Allcode:
+- Distilled live-zone-only and byte-range cache preservation, cold-prefix TTL
+  recompaction, lossless-first format-native folds (terminal cleanup, grep/path
+  headings, run/stanza folding, tabular JSON/minification), safety-guaranteed
+  array/log/search/diff/code/tag compression, CCR markers, prefix-monotonic
+  cross-turn deduplication, quiescent read maturation, prior-turn reasoning
+  compaction, payload-safe exception/URL logging, local daemon SSRF/CSRF hardening,
+  and re-fetch/failure-success loop correlation into Allcode's harness-neutral
+  `agent-systems` and `session-retro` modules with zero telemetry beacons or
+  required runtime proxy/package dependencies.
+- Added pure-stdlib deterministic `detect_volatile_prefix`, `net_mutation_gain`,
+  `break_even_reads`, and `split_counterfactual_tokens` helpers (`check-prefix`
+  and `mutation-math`) to `agent_guards.py` with unit and CLI tests.

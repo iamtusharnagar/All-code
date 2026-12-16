@@ -2,19 +2,28 @@
 """Deterministic guard helpers for agent-systems:
 1. Portable filesystem containment (`workspace_path`) blocking traversal,
    Windows reserved names, trailing dots/spaces, colons/ADS, and symlink escapes.
-2. Counterfactual prompt caching cost calculator (`compare_cache_cost`).
-3. Secret-safe, symlink-safe harness audit signal scanner (`scan_harness_signals`).
+2. Counterfactual prompt caching cost calculator (`compare_cache_cost`),
+   prefix-mutation break-even math (`net_mutation_gain`, `break_even_reads`),
+   and region-aware token split (`split_counterfactual_tokens`).
+3. Structural volatile-prefix detector (`detect_volatile_prefix`).
+4. Secret-safe, symlink-safe harness audit signal scanner (`scan_harness_signals`).
 
-Adapted from affaan-m/ECC (MIT) and anthropics/skills (Apache-2.0).
+Adapted from affaan-m/ECC (MIT), anthropics/skills (Apache-2.0), and
+headroomlabs-ai/headroom (Apache-2.0).
 """
 
 import argparse
+import base64
+import binascii
+from datetime import datetime
 import fnmatch
+import hashlib
 import json
 import math
 import os
 import re
 import sys
+import uuid
 from pathlib import Path
 from typing import Mapping
 
@@ -64,6 +73,18 @@ def workspace_path(workspace: Path, requested: str) -> Path:
     return candidate
 
 
+def _require_nonnegative_finite(name: str, value: object) -> float:
+    """Validate that `value` is a finite nonnegative int/float (never bool)."""
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value < 0
+    ):
+        raise ValueError(f"{name} must be a finite nonnegative number")
+    return float(value)
+
+
 def compare_cache_cost(usage: Mapping[str, float], rates: Mapping[str, float]) -> dict:
     """Compare uncached baseline against prompt-cached cost in currency units."""
     usage_keys = ("uncached", "written", "read", "output", "storageTokenHours")
@@ -71,9 +92,7 @@ def compare_cache_cost(usage: Mapping[str, float], rates: Mapping[str, float]) -
 
     for mapping, keys in ((usage, usage_keys), (rates, rate_keys)):
         for key in keys:
-            val = mapping.get(key)
-            if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val) or val < 0:
-                raise ValueError(f"{key} must be a finite nonnegative number")
+            _require_nonnegative_finite(key, mapping.get(key))
 
     output_cost = usage["output"] * rates["output"] / 1e6
     storage_cost = usage["storageTokenHours"] * rates["storage"] / 1e6
@@ -90,6 +109,190 @@ def compare_cache_cost(usage: Mapping[str, float], rates: Mapping[str, float]) -
         "savings": round(baseline - actual, 8),
         "outputCost": round(output_cost, 8),
         "storageCost": round(storage_cost, 8),
+    }
+
+
+def net_mutation_gain(
+    delta_t: float,
+    suffix_tokens: float,
+    expected_reads: float,
+    p_alive: float,
+    *,
+    write_multiplier: float = 1.25,
+    read_multiplier: float = 0.1,
+) -> float:
+    """Net plain-input-token gain of removing `delta_t` ahead of `suffix_tokens`."""
+    dt = _require_nonnegative_finite("delta_t", delta_t)
+    suffix = _require_nonnegative_finite("suffix_tokens", suffix_tokens)
+    reads = _require_nonnegative_finite("expected_reads", expected_reads)
+    alive = _require_nonnegative_finite("p_alive", p_alive)
+    if alive > 1.0:
+        raise ValueError("p_alive must be between 0.0 and 1.0")
+    w = _require_nonnegative_finite("write_multiplier", write_multiplier)
+    r = _require_nonnegative_finite("read_multiplier", read_multiplier)
+    return dt * (w + r * (reads - 1.0)) - alive * (w - r) * (suffix + dt)
+
+
+def break_even_reads(
+    delta_t: float,
+    suffix_tokens: float,
+    *,
+    write_multiplier: float = 1.25,
+    read_multiplier: float = 0.1,
+) -> float:
+    """Minimum remaining cache reads for a warm-prefix mutation to break even."""
+    dt = _require_nonnegative_finite("delta_t", delta_t)
+    suffix = _require_nonnegative_finite("suffix_tokens", suffix_tokens)
+    w = _require_nonnegative_finite("write_multiplier", write_multiplier)
+    r = _require_nonnegative_finite("read_multiplier", read_multiplier)
+    if r <= 0.0:
+        raise ValueError("read_multiplier must be positive")
+    if dt == 0.0:
+        return 0.0
+    return ((w - r) / r) * (suffix / dt)
+
+
+def split_counterfactual_tokens(
+    tokens: float,
+    mix: Mapping[str, object],
+    region: str,
+) -> dict[str, float]:
+    """Apportion removed `tokens` across cache billing buckets for `region`."""
+    if region not in ("prefix", "live_zone", "history"):
+        raise ValueError("region must be 'prefix', 'live_zone', or 'history'")
+    total_tokens = _require_nonnegative_finite("tokens", tokens)
+    read = _require_nonnegative_finite("read", mix.get("read", 0))
+    inferred_write = bool(mix.get("inferred_write", False))
+    write_5m = 0.0 if inferred_write else _require_nonnegative_finite("write_5m", mix.get("write_5m", 0))
+    write_1h = 0.0 if inferred_write else _require_nonnegative_finite("write_1h", mix.get("write_1h", 0))
+    uncached = _require_nonnegative_finite("uncached", mix.get("uncached", 0))
+
+    if total_tokens == 0.0:
+        return {"read": 0.0, "write_5m": 0.0, "write_1h": 0.0, "uncached": 0.0}
+
+    if region == "prefix":
+        read_part = min(total_tokens, read)
+    elif region == "history":
+        observed = read + write_5m + write_1h + uncached
+        read_part = (total_tokens * read / observed) if observed > 0.0 else 0.0
+    else:
+        read_part = 0.0
+
+    rest = total_tokens - read_part
+    denom = write_5m + write_1h + uncached
+    if denom <= 0.0:
+        return {"read": read_part, "write_5m": 0.0, "write_1h": 0.0, "uncached": rest}
+
+    w5 = rest * write_5m / denom
+    w1h = rest * write_1h / denom
+    return {
+        "read": read_part,
+        "write_5m": w5,
+        "write_1h": w1h,
+        "uncached": rest - w5 - w1h,
+    }
+
+
+_HEX_CHARS = frozenset("0123456789abcdefABCDEF")
+_HEX_HASH_LENGTHS = frozenset({32, 40, 64})
+_OUTER_PUNCT = ".,;:!?\"'()[]{}<>"
+
+
+def _is_canonical_uuid(token: str) -> bool:
+    if len(token) != 36 or token.count("-") != 4:
+        return False
+    try:
+        uuid.UUID(token)
+        return True
+    except (ValueError, AttributeError):
+        return False
+
+
+def _is_jwt_shape(token: str) -> bool:
+    if token.count(".") != 2:
+        return False
+    segments = token.split(".")
+    for seg in segments:
+        if len(seg) < 4:
+            return False
+        padded = seg + "=" * (-len(seg) % 4)
+        try:
+            base64.urlsafe_b64decode(padded.encode("ascii"))
+        except (binascii.Error, ValueError, UnicodeEncodeError):
+            return False
+    return True
+
+
+def _is_iso8601(token: str) -> bool:
+    if len(token) < 8 or ("T" not in token and "-" not in token):
+        return False
+    candidate = token[:-1] + "+00:00" if token.endswith("Z") else token
+    try:
+        datetime.fromisoformat(candidate)
+        return True
+    except (ValueError, TypeError):
+        return False
+
+
+def _is_hex_hash(token: str) -> bool:
+    return len(token) in _HEX_HASH_LENGTHS and all(ch in _HEX_CHARS for ch in token)
+
+
+def _classify_volatile_token(token: str) -> str | None:
+    if _is_canonical_uuid(token):
+        return "uuid"
+    if "." in token and _is_jwt_shape(token):
+        return "jwt"
+    if _is_iso8601(token):
+        return "iso8601"
+    if _is_hex_hash(token):
+        return "hex_hash"
+    return None
+
+
+def _extract_candidate_token(raw: str) -> tuple[str, str] | None:
+    """Classify a whitespace-delimited token, checking `key=val` and `label:val` tails."""
+    cleaned = raw.strip(_OUTER_PUNCT)
+    if not cleaned:
+        return None
+    label = _classify_volatile_token(cleaned)
+    if label is not None:
+        return label, cleaned
+    if "=" in cleaned:
+        _, rhs = cleaned.split("=", 1)
+        rhs = rhs.strip(_OUTER_PUNCT)
+        label = _classify_volatile_token(rhs)
+        if label is not None:
+            return label, rhs
+    if ":" in cleaned:
+        prefix, rest = cleaned.split(":", 1)
+        if prefix and prefix.replace("_", "").isalpha():
+            rest = rest.strip(_OUTER_PUNCT)
+            label = _classify_volatile_token(rest)
+            if label is not None:
+                return label, rest
+    return None
+
+
+def detect_volatile_prefix(text: str) -> dict:
+    """Structurally detect volatile tokens (UUID, JWT, ISO-8601, hex hashes) in `text`."""
+    counts: dict[str, int] = {}
+    findings: list[dict[str, str]] = []
+    for raw in text.split():
+        hit = _extract_candidate_token(raw)
+        if hit is None:
+            continue
+        label, token = hit
+        counts[label] = counts.get(label, 0) + 1
+        sample = token if len(token) <= 16 else f"{token[:8]}...{token[-4:]}"
+        findings.append({"label": label, "sample": sample})
+
+    prefix_hash = hashlib.sha256(text.encode("utf-8", errors="replace")).hexdigest()[:16]
+    return {
+        "counts": counts,
+        "findings": findings,
+        "prefixHash": prefix_hash,
+        "alignmentScore": max(0.0, 100.0 - 10.0 * len(findings)),
     }
 
 
@@ -232,6 +435,14 @@ def main(argv=None) -> int:
     p_scan.add_argument("workspace", help="Trusted workspace root")
     p_scan.add_argument("--scope", default=None, help="Optional workspace-relative subdirectory")
 
+    p_prefix = sub.add_parser("check-prefix", help="Detect volatile cache-busting tokens in a prompt prefix")
+    prefix_grp = p_prefix.add_mutually_exclusive_group(required=True)
+    prefix_grp.add_argument("--text", help="Prompt text to inspect")
+    prefix_grp.add_argument("--file", help="Path to UTF-8 text file to inspect")
+
+    p_mut = sub.add_parser("mutation-math", help="Compute prefix mutation break-even and counterfactual splits")
+    p_mut.add_argument("--json", required=True, help='JSON {"deltaT":...,"suffixTokens":...,"expectedReads":...,"pAlive":...}')
+
     args = parser.parse_args(argv)
     if args.cmd == "check-path":
         resolved = workspace_path(Path(args.workspace), args.requested)
@@ -243,6 +454,40 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "scan-harness":
         print(json.dumps(scan_harness_signals(Path(args.workspace), args.scope)))
+        return 0
+    if args.cmd == "check-prefix":
+        text = args.text if args.text is not None else Path(args.file).read_text(encoding="utf-8", errors="replace")
+        print(json.dumps(detect_volatile_prefix(text)))
+        return 0
+    if args.cmd == "mutation-math":
+        payload = json.loads(args.json)
+        w = payload.get("writeMultiplier", 1.25)
+        r = payload.get("readMultiplier", 0.1)
+        gain = net_mutation_gain(
+            payload["deltaT"],
+            payload["suffixTokens"],
+            payload["expectedReads"],
+            payload["pAlive"],
+            write_multiplier=w,
+            read_multiplier=r,
+        )
+        out: dict[str, object] = {
+            "netGain": round(gain, 6),
+            "shouldMutate": gain > 0.0,
+            "breakEvenReads": round(
+                break_even_reads(
+                    payload["deltaT"],
+                    payload["suffixTokens"],
+                    write_multiplier=w,
+                    read_multiplier=r,
+                ),
+                4,
+            ),
+        }
+        if "counterfactual" in payload:
+            cf = payload["counterfactual"]
+            out["tokenSplit"] = split_counterfactual_tokens(cf["tokens"], cf.get("mix", {}), cf["region"])
+        print(json.dumps(out))
         return 0
     parser.print_help()
     return 1

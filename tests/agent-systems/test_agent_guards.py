@@ -15,6 +15,10 @@ workspace_path = _MOD.workspace_path
 compare_cache_cost = _MOD.compare_cache_cost
 scan_harness_signals = _MOD.scan_harness_signals
 is_sensitive_harness_path = _MOD.is_sensitive_harness_path
+detect_volatile_prefix = _MOD.detect_volatile_prefix
+net_mutation_gain = _MOD.net_mutation_gain
+break_even_reads = _MOD.break_even_reads
+split_counterfactual_tokens = _MOD.split_counterfactual_tokens
 
 
 def test_valid_nested_workspace_path(tmp_path):
@@ -167,3 +171,120 @@ def test_scan_harness_signals_skips_symlinks(tmp_path):
     assert res["scannedFiles"] == 1
     assert res["skippedSymlinks"] == ["linked.py"]
     assert all(s["file"] == "loop.py" for s in res["signals"])
+
+
+def test_detect_volatile_prefix_classifies_tokens_and_redacts_samples():
+    uuid_tok = "123e4567-e89b-12d3-a456-426614174000"
+    md5_tok = "d41d8cd98f00b204e9800998ecf8427e"
+    iso_tok = "2026-12-16T21:18:03Z"
+    jwt_tok = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyMSJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+    text = f"Date:{iso_tok}. Req={uuid_tok}, hash={md5_tok} auth=({jwt_tok})"
+
+    res = detect_volatile_prefix(text)
+    assert res["counts"] == {"iso8601": 1, "uuid": 1, "hex_hash": 1, "jwt": 1}
+    assert res["alignmentScore"] == 60.0
+    assert len(res["prefixHash"]) == 16
+    for finding in res["findings"]:
+        # Full sensitive values (> 16 chars) must be truncated in diagnostic output.
+        assert len(finding["sample"]) <= 16
+    assert all(tok not in str(res["findings"]) for tok in (uuid_tok, md5_tok, jwt_tok))
+
+
+def test_detect_volatile_prefix_avoids_false_positives():
+    res = detect_volatile_prefix(
+        "Static instructions v2.11.0: use 0x1234567890abcdef and short 12345678 tokens cleanly."
+    )
+    assert res["counts"] == {}
+    assert res["findings"] == []
+    assert res["alignmentScore"] == 100.0
+
+
+def test_net_mutation_gain_and_break_even_reads_match_anchors():
+    # Anchors from Headroom #856: Anthropic 5m w=1.25, r=0.1
+    assert break_even_reads(2_000, 50_000) == pytest.approx(287.5)
+    assert break_even_reads(50_000, 10_000) == pytest.approx(2.3)
+    assert break_even_reads(0, 50_000) == 0.0
+
+    # Warm prefix mutation (2K saved ahead of 50K cached suffix, only 10 reads left) loses money.
+    warm_loss = net_mutation_gain(2_000, 50_000, expected_reads=10, p_alive=1.0)
+    assert warm_loss < 0.0
+
+    # Confirmed-cold prefix (p_alive=0) saves money on the same payload.
+    cold_win = net_mutation_gain(2_000, 50_000, expected_reads=10, p_alive=0.0)
+    assert cold_win > 0.0
+
+
+def test_net_mutation_gain_rejects_invalid_inputs():
+    with pytest.raises(ValueError):
+        net_mutation_gain(100, 100, expected_reads=1, p_alive=1.5)
+    with pytest.raises(ValueError):
+        net_mutation_gain(True, 100, expected_reads=1, p_alive=0.5)
+    with pytest.raises(ValueError):
+        break_even_reads(100, 100, read_multiplier=0.0)
+
+
+def test_split_counterfactual_tokens_by_region_and_inferred_write():
+    mix = {"read": 900, "write_5m": 100, "write_1h": 0, "uncached": 0, "inferred_write": False}
+    prefix_split = split_counterfactual_tokens(200, mix, "prefix")
+    assert prefix_split == {"read": 200.0, "write_5m": 0.0, "write_1h": 0.0, "uncached": 0.0}
+
+    live_split = split_counterfactual_tokens(200, mix, "live_zone")
+    assert live_split == {"read": 0.0, "write_5m": 200.0, "write_1h": 0.0, "uncached": 0.0}
+
+    history_split = split_counterfactual_tokens(200, mix, "history")
+    assert history_split["read"] == pytest.approx(180.0)
+    assert history_split["write_5m"] == pytest.approx(20.0)
+
+    # OpenAI inferred write drops synthetic write buckets so uncached absorbs them without write premium.
+    openai_mix = {"read": 800, "write_5m": 200, "write_1h": 0, "uncached": 200, "inferred_write": True}
+    openai_live = split_counterfactual_tokens(200, openai_mix, "live_zone")
+    assert openai_live == {"read": 0.0, "write_5m": 0.0, "write_1h": 0.0, "uncached": 200.0}
+
+    with pytest.raises(ValueError):
+        split_counterfactual_tokens(100, mix, "unknown_region")
+
+
+def test_cli_check_prefix_and_mutation_math():
+    import json
+    import subprocess
+    import sys
+
+    script = str(
+        Path(__file__).resolve().parents[2]
+        / "skills"
+        / "allcode"
+        / "modules"
+        / "agent-systems"
+        / "scripts"
+        / "agent_guards.py"
+    )
+    prefix_proc = subprocess.run(
+        [sys.executable, script, "check-prefix", "--text", "id=123e4567-e89b-12d3-a456-426614174000"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    prefix_out = json.loads(prefix_proc.stdout)
+    assert prefix_out["counts"] == {"uuid": 1}
+
+    mut_payload = json.dumps({
+        "deltaT": 2000,
+        "suffixTokens": 50000,
+        "expectedReads": 10,
+        "pAlive": 1.0,
+        "counterfactual": {
+            "tokens": 200,
+            "region": "live_zone",
+            "mix": {"read": 800, "write_5m": 200, "uncached": 0},
+        },
+    })
+    mut_proc = subprocess.run(
+        [sys.executable, script, "mutation-math", "--json", mut_payload],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    mut_out = json.loads(mut_proc.stdout)
+    assert mut_out["shouldMutate"] is False
+    assert mut_out["breakEvenReads"] == pytest.approx(287.5)
+    assert mut_out["tokenSplit"] == {"read": 0.0, "write_5m": 200.0, "write_1h": 0.0, "uncached": 0.0}

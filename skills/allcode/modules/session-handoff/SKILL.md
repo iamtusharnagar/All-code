@@ -29,7 +29,7 @@ When handing off to another session, harness, directory, or background agent:
 
 1. **Save outside the workspace:** Write to the OS temp directory (`$TMPDIR`, `/tmp`, or `%TEMP%` on Windows) unless the user asks for a workspace path.
 2. **Timestamp & verify-before-acting header:** Open with the exact date and time written, and remind the next agent that repository state (branches, PRs, issues, tests) may have changed since then and must be verified before acting.
-3. **Reference, never duplicate:** Point to specs, plans, ADRs, `GLOSSARY.md`, issues, commits, and diffs by path or URL instead of pasting their contents.
+3. **Reference, never duplicate:** Point to specs, plans, ADRs, `GLOSSARY.md`, issues, commits, and diffs by path or URL instead of pasting their contents (or pass a compact summary plus a retrieval key/file handle for oversized automated payloads).
 4. **Tailor & include suggested Allcode modules:** Incorporate any user-supplied goal for the next session and list which `modules/<name>/SKILL.md` files the next session should load first.
 5. **Redact secrets:** Replace every API key, token, password, or PII with `<REDACTED>` before saving.
 6. **Optional background handoff:** If the user asks to launch a fresh background agent directly and the current harness CLI supports background sessions, seed it from the saved temp file (avoiding shell interpolation of backticks/`$`) with a descriptive session name.

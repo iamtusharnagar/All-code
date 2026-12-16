@@ -1,6 +1,6 @@
 # Agent Architecture & Security Boundaries
 
-Detailed checks for auditing multi-layer agent runtimes and sandboxes. Adapted from `affaan-m/ECC` (`agent-architecture-audit` and `agent-security-hardening`) under MIT.
+Detailed checks for auditing multi-layer agent runtimes and sandboxes. Adapted from `affaan-m/ECC` (`agent-architecture-audit` and `agent-security-hardening`) under MIT and [`headroomlabs-ai/headroom`](https://github.com/headroomlabs-ai/headroom) (`log_safety.py`, `security-model.mdx`) under Apache-2.0.
 
 ## 12-Layer Agent Regression Checklist
 
@@ -16,8 +16,8 @@ Audit these twelve surfaces whenever refactoring wrappers, runtimes, or tool rou
 8. **Destructive Action Blindness:** Missing operation + resource authorization and user confirmation before irreversible external API calls, deletions, or force pushes.
 9. **State / UI Rendering Mutation:** Preview/UI layers mutating canonical workspace or store state during read/render passes.
 10. **Non-Idempotent Side Effects:** Retrying network writes, payments, or ticket updates on timeouts without idempotency keys.
-11. **Credential / Temp File Leakage:** Leaving raw API keys in command args, stack traces, shared `/tmp` dirs, or exceptions (use private `0o700` dirs / `0o600` files + `finally` cleanup with redacted errors).
-12. **SSRF & Redirect Downgrades:** Fetching user-supplied URLs without scheme allowlists, private-IP resolution blocks, and re-validation across every redirect hop (stripping auth headers cross-origin).
+11. **Credential / Temp File / Exception Log Leakage:** Leaving raw API keys or payload snippets in command args, rotating logs, stack traces, shared `/tmp` dirs, or uncaught exceptions (use private `0o700` dirs / `0o600` files + `finally` cleanup). In production logs, strip raw `str(exc)` and `exc.strerror` (log exception type, plain numeric `errno` via `os.strerror`, and trusted own-package frames only unless debug content dumps are explicitly opted in), redact URL userinfo/query/fragment/path segments (and malformed hosts resembling pasted keys), escape `\r`/`\n`/controls/ESC/line-separators (`U+2028`/`U+2029`) to stop log forging, and cap repeated warnings per key/window (`WarnOnce`).
+12. **SSRF, Redirect Downgrades & Local Daemon Trust Boundaries:** Fetching user-supplied or client-routed URLs without scheme allowlists, private/loopback/link-local IP blocks (unwrapping NAT64-embedded IPv4 literals first), and re-validation across every redirect hop (stripping auth headers cross-origin). On local HTTP agent proxies/daemons, defend against DNS rebinding and browser CSRF by checking *both* peer loopback IP and loopback `Host:` header (returning `404` on admin/debug/retrieve routes), enforcing `Origin` + `Sec-Fetch-Site` gates on mutating endpoints, and binding stored operator credential headers strictly to exact parsed-origin matches `(scheme, host, port)` — never string prefixes or userinfo tricks.
 
 ## Verification Gate (Real Entrypoint Proofs)
 

@@ -30,7 +30,7 @@ Before shipping or reviewing an agent runtime, verify its wrapper layers and exe
 2. **Trace Every Boundary:** Map `source -> parser -> validator -> side effect`.
 3. **Fail-Closed Authorization:** Validate operation, resource, tenant, and confirmation *before* irreversible actions; treat external recalled text or web content as untrusted data.
 4. **Portable Workspace Containment:** Reject absolute user paths, `..` traversal, Windows reserved names (`CON`, `NUL`, `PRN`, `AUX`, `COM1..9`, `LPT1..9`), trailing dots/spaces, and colons (`:` / NTFS alternate data streams) on every OS; resolve canonical roots and verify component-wise containment. (Reference helper: `scripts/agent_guards.py`.)
-5. **Secret & Output Hygiene:** Redact secrets before logging, tracing, or returning tool output; bind stdout/stderr reads to explicit byte caps, strip terminal control/bidi characters, and fail explicitly on invalid encoding.
+5. **Secret & Output Hygiene:** Redact secrets, URL credentials/paths, and raw exception strings (`describe_exception`) before logging, tracing, or returning tool output; bind stdout/stderr reads to explicit byte caps, escape log-forging/terminal control/bidi characters, cap repeated key warnings (`WarnOnce`), and fail explicitly on invalid encoding. For local proxies/daemons, require both loopback peer IP and loopback `Host:` (`404` otherwise), enforce same-origin checks on mutating routes, unwrap NAT64 IPv4 literals in upstream checks, and bind credential headers to exact parsed origins.
 
 ---
 
@@ -44,13 +44,14 @@ When an agent loop stalls, thrashes, or edits the wrong files without crashing l
 
 ---
 
-## 4. Cost, Routing, Caching & Hybrid Extraction
+## 4. Cost, Routing, Caching & Context Compression
 
-Keep inference pipelines predictable under load (formulas & examples in [references/llm-cost-and-caching.md](references/llm-cost-and-caching.md)):
+Keep inference pipelines predictable under load (formulas & examples in [references/llm-cost-and-caching.md](references/llm-cost-and-caching.md); reversible tool-output & context compression patterns in [references/context-compression.md](references/context-compression.md)):
 
 - **Model Routing & Budgets:** Route classification, extraction, and formatting to smaller/faster tiers; reserve flagship models for multi-file synthesis or ambiguous architectural choices. Track spend immutably per request, isolate retries to narrow transient errors (`429`, `5xx`), and cap total retries.
 - **Hybrid Extraction First:** Try deterministic parsing or compiled regex with confidence scoring first (`>= 0.85` accept, `0.60`–`0.85` targeted verification, `< 0.60` full structured fallback) before spending tokens on general extraction.
-- **Prefix-Stable Prompt Caching:** Keep static order (`tools` -> `system` -> static examples -> dynamic `messages`), place timestamps/IDs in the suffix (never mutate cached prefixes), match minimum cacheable token thresholds, and separate explicit cache storage/write overhead from ordinary input when computing counterfactual savings via `scripts/agent_guards.py` (`--cache-cost`).
+- **Prefix-Stable Prompt Caching:** Keep static order (`tools` -> `system` -> static examples -> dynamic `messages`), place timestamps/IDs in the suffix (detect volatile UUID/ISO-8601/JWT/hex drift without mutating prefixes via `scripts/agent_guards.py check-prefix`), match minimum cacheable token thresholds, and separate explicit cache storage/write overhead from ordinary input when computing region-aware counterfactual savings and break-even mutation thresholds via `scripts/agent_guards.py` (`cache-cost`, `mutation-math`).
+- **Live-Zone & Format-Native Compression:** Freeze provider-cached prefixes byte-for-byte on warm turns (splicing only live-zone deltas, reserving whole-prefix cleanups for confirmed-cold turns past authoritative `cache_control.ttl`); run lossless round-trip-verified folds (terminal ANSI/OSC cleanup on shell output only, grep/path heading folds, run/stanza folds, tabular JSON folds) before lossy compression; pin errors (scrubbing `"0 errors"` pass banners first), outliers, pagination ends, and recent/analysis code; keep large reductions reversible via CCR handles; and compact prior-turn reasoning only on models that re-bill it.
 - **No Unmeasured Savings Claims:** If live provider hit counters were not sampled, label hit rates and latency gains as unmeasured counterfactual estimates.
 
 ---
