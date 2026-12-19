@@ -692,3 +692,26 @@ Modifications made in Allcode:
   daemons, platform-locked iOS bridges, external cloud/memory SaaS integrations, telemetry,
   and previously deleted skills (`/cso`, `/investigate`).
 - Implemented clean-room pure-stdlib Python `gate_diff.py` and `ci_audit.py` with unit tests.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `ollygarden/opentelemetry-agent-skills`):
+
+`skills/allcode/modules/opentelemetry/` (excluding `references/telemetry-emissions.md`,
+authored for Allcode) and `tests/opentelemetry/test-query-otel-semantic-conventions.sh`
+contain material adapted from `ollygarden/opentelemetry-agent-skills`
+(https://github.com/ollygarden/opentelemetry-agent-skills), licensed under the Apache
+License, Version 2.0 (`licenses/opentelemetry-agent-skills-APACHE-2.0.txt`).
+
+Modifications made in Allcode:
+- Consolidated 19 language-agnostic and language-specific OpenTelemetry skill directories
+  (plus 26 indexed Collector component docs and 3 helper scripts) into one canonical
+  `skills/allcode/modules/opentelemetry/` module under Allcode's single auto-invoked
+  `allcode` router (<20,000-byte `SKILL.md` limit), stripping sub-page frontmatter and
+  rewriting cross-references and relative paths.
+- Replaced platform-specific `WebFetch` labels with harness-neutral `Fetch` phrasing and
+  relocated `test-query-otel-semantic-conventions.sh` under `tests/opentelemetry/`.
+- Omitted all `evals/` directories, upstream repository scaffolding, the Go
+  `tools/otel-agent-tools/` workspace, `tools/otel-telemetry-emission-scan/`, and the
+  806 generated LLM-analyzed `otel-telemetry-emissions` snapshots (replaced by a concise
+  pointer guide in `references/telemetry-emissions.md`).
