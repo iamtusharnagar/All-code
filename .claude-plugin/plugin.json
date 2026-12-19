@@ -1,7 +1,7 @@
 {
   "name": "allcode",
   "description": "Unified AI coding, engineering, and software design plugin invoked automatically (or via /allcode)",
-  "version": "2.20.0",
+  "version": "2.21.0",
   "author": {
     "name": "Tushar Nagar",
     "url": "https://github.com/iamtusharnagar"
@@ -50,6 +50,8 @@
     "public-first",
     "opentelemetry",
     "observability",
-    "otlp"
+    "otlp",
+    "mutation-testing",
+    "stryker"
   ]
 }

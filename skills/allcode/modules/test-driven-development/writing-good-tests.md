@@ -179,14 +179,14 @@ Write or keep a test only when it answers all four questions (otherwise fold it 
 Before finishing, mentally mutate the production code; at least one test
 should fail for each realistic mutation:
 
-- Wrong constant or argument
-- Wrong branch handler
-- Missing state change or side effect
-- Empty or default return
-- Missing validation for zero, empty, nil, unauthorized, or malformed input
+- **Arithmetic, unary, or update operators** (`+` ↔ `-`, `*` ↔ `/`, `++` ↔ `--`, prefix `+` ↔ `-`)
+- **Equality and boundary operators** (`<` ↔ `<=` / `>=`, `===` ↔ `!==`)
+- **Boolean and logical operators** (`true` ↔ `false`, `!x` → `x`, `&&` ↔ `||`, `??` → `&&`)
+- **Conditional, block, and call removal** (`if` forced `true`/`false`, `{ ... }` → `{}`, statement call or `throw` emptied, `?.` → `.`)
+- **Literal, collection, and method changes** (`[...]` → `[]`, `{...}` → `{}`, string → `""`, `.sort()`/`.trim()`/`.filter()` dropped, `startsWith` ↔ `endsWith`)
 
 A mutation nothing catches marks the behavior as unprotected — or the
-test as tautological.
+test as tautological. For JS/TS/HTML/Vue/Svelte suites that need mechanical diff-scoped mutation testing or survivor triage, use `../mutation-testing/SKILL.md`.
 
 ## Quick Reference
 

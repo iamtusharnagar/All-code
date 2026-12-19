@@ -1,6 +1,6 @@
 {
   "name": "allcode",
-  "version": "2.20.0",
+  "version": "2.21.0",
   "description": "Unified AI coding, engineering, and software design framework invoked automatically (or via /allcode)",
   "type": "module",
   "main": ".opencode/plugins/allcode.js",
@@ -62,7 +62,9 @@
     "ci-audit",
     "opentelemetry",
     "observability",
-    "otlp"
+    "otlp",
+    "mutation-testing",
+    "stryker"
   ],
   "pi": {
     "extensions": [

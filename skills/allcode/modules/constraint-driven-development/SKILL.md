@@ -101,12 +101,12 @@ Reuse established ecosystem tools so team configs keep working:
 | Page perf / bundle | Lighthouse CI (`@lhci/cli`) / `size-limit --json` | LCP/CLS/byte budget |
 | Accessibility | `@axe-core/cli` (+ optional `pa11y`) | zero `critical`/`serious` |
 | Architecture | `dependency-cruiser` | any violation |
-| Assertion quality | Stryker `--mutate <changed files>` | mutation score >= 60% |
+| Assertion quality | Stryker `--incremental --mutate <changed files>` + `../mutation-testing/scripts/stryker_tools.mjs gate` | mutation score >= 60% |
 
 Five practical traps to avoid:
 1. **`--redact` on `gitleaks` is mandatory** so matched secret values never land in agent transcripts or CI logs.
 2. **URL-only tools belong at preview/runtime.** Drop Lighthouse and axe on CLIs, libraries, or apps with no URL.
-3. **Scope slow tools to the diff** (Stryker, Semgrep path lists) so checks stay fast enough to keep turned on.
+3. **Scope slow tools to the diff** (Stryker via `../mutation-testing/scripts/stryker_tools.mjs scope`, Semgrep path lists) so checks stay fast enough to keep turned on; see `../mutation-testing/SKILL.md` for runner, TypeScript-checker, and equivalent-mutant rules.
 4. **Reuse the `lcov` your suite already wrote** instead of running the test suite twice.
 5. **`semgrep` and `axe` can exit `0` with findings.** Run `scripts/quality-gate.mjs` **by its absolute path** (or copy it into the project's `scripts/` directory) right after the scanner, keeping the scanner before `&&` so scan failures still halt:
 

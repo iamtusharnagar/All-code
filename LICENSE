@@ -744,3 +744,30 @@ Modifications made in Allcode:
   Allcode's canonical modules.
 - Omitted duplicate lifecycle skills, foreign slash commands and personas, `evals/`, and
   host-specific bash hooks (`sdd-cache`, `simplify-ignore`, `session-start`).
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `stryker-mutator/stryker-js`):
+
+`skills/allcode/modules/mutation-testing/` (including `SKILL.md`,
+`references/mutators-and-triage.md`, `references/runners-checkers-and-ci.md`, and
+`scripts/stryker_tools.mjs`), `tests/mutation-testing/test_stryker_tools.mjs`, and
+targeted cross-references in `skills/allcode/SKILL.md`,
+`skills/allcode/modules/test-driven-development/writing-good-tests.md`,
+`skills/allcode/modules/constraint-driven-development/SKILL.md`, and
+`skills/allcode/modules/requesting-code-review/SKILL.md` contain material adapted
+from `stryker-mutator/stryker-js`
+(https://github.com/stryker-mutator/stryker-js), licensed under the Apache
+License, Version 2.0 (`licenses/stryker-js-APACHE-2.0.txt`).
+
+Modifications made in Allcode:
+- Distilled StrykerJS's 18 AST mutators, `// Stryker disable|restore` directives,
+  runner/coverage-analysis trade-offs, TypeScript checker behavior, `--incremental`
+  diffing, `STRYKER_MUTATOR_WORKER` isolation, `stryker serve` MSP notes, and
+  troubleshooting fixes into one unified `skills/allcode/modules/mutation-testing/`
+  module (<20,000-byte `SKILL.md` limit).
+- Built a zero-dependency Node ESM helper (`scripts/stryker_tools.mjs`) providing
+  diff-scoped `--mutate` range targeting (`scope`), non-executing static config
+  preflight (`preflight`), and fail-closed `mutation-testing-report-schema` JSON
+  report gating (`gate`), omitting upstream monorepo build tooling and runner
+  plugin binaries.
