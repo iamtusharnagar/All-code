@@ -22,6 +22,14 @@ split_counterfactual_tokens = _MOD.split_counterfactual_tokens
 sanitize_spawn_env = _MOD.sanitize_spawn_env
 fit_delivery_budget = _MOD.fit_delivery_budget
 qualify_tool_error = _MOD.qualify_tool_error
+estimate_tokens = _MOD.estimate_tokens
+never_worse = _MOD.never_worse
+reduced_cap = _MOD.reduced_cap
+filter_cli_output = _MOD.filter_cli_output
+CAP_ERRORS = _MOD.CAP_ERRORS
+CAP_WARNINGS = _MOD.CAP_WARNINGS
+CAP_LIST = _MOD.CAP_LIST
+CAP_INVENTORY = _MOD.CAP_INVENTORY
 
 
 def test_valid_nested_workspace_path(tmp_path):
@@ -346,3 +354,151 @@ def test_qualify_tool_error_strips_pi_arguments_and_maps_hints():
         {"path": "path", "message": "must have required property 'path'", "hint": "Missing required key"},
         {"path": "mode", "message": "must be string", "hint": "Expected string"},
     ]
+
+
+def test_estimate_tokens_uses_utf8_bytes():
+    assert estimate_tokens("") == 0
+    assert estimate_tokens("abcd") == 1
+    assert estimate_tokens("abcde") == 2
+    # "日本語" is 9 UTF-8 bytes -> ceil(9/4) == 3
+    assert estimate_tokens("日本語") == 3
+    with pytest.raises(ValueError):
+        estimate_tokens(123)
+
+
+def test_never_worse_guards_against_expansion_and_ties():
+    assert never_worse("a" * 400, "ok") == "ok"
+    assert never_worse("{}", '{\n  "pretty": true\n}') == "{}"
+    assert never_worse("abcd", "wxyz") == "wxyz"
+    assert never_worse("abcd", "abcde") == "abcd"
+    assert never_worse("", "0 matches") == ""
+    assert never_worse("data", "") == ""
+
+
+def test_reduced_cap_invariants_and_validation():
+    assert (CAP_ERRORS, CAP_WARNINGS, CAP_LIST, CAP_INVENTORY) == (20, 10, 20, 50)
+    assert reduced_cap(CAP_WARNINGS, 5) == 5
+    assert reduced_cap(CAP_LIST, 5) == 15
+    assert reduced_cap(4, 5) == 4
+    assert reduced_cap(0, 5) == 0
+    for cap in range(0, 33):
+        for by in (0, 1, 5, 10, 32, 10**9):
+            result = reduced_cap(cap, by)
+            assert result <= cap
+            if cap == 0:
+                assert result == 0
+            else:
+                assert result >= 1
+            if by < cap:
+                assert result == cap - by
+    for bad_cap, bad_by in ((-1, 0), (10, -1), (True, 1), (10, False)):
+        with pytest.raises(ValueError):
+            reduced_cap(bad_cap, bad_by)
+
+
+def test_filter_cli_output_8_stages_and_savings_floor():
+    raw = "\n".join(
+        [
+            "\x1b[32mUsing package-a 1.0.0\x1b[0m",
+            *[f"Using dep-{i} 1.{i}.0" for i in range(20)],
+            "WARN: deprecated flag --old with very long trailing detail " + ("x" * 60),
+            "Done installing packages",
+            "",
+        ]
+    )
+    spec = {
+        "strip_ansi": True,
+        "replace": [{"pattern": r"^WARN:\s*", "replacement": "warning: "}],
+        "strip_lines_matching": [r"^Using\s+", r"^\s*$"],
+        "truncate_lines_at": 40,
+        "max_lines": 10,
+        "on_empty": "install: ok",
+    }
+    filtered = filter_cli_output(raw, spec)
+    assert "\x1b[" not in filtered
+    assert "Using dep-0" not in filtered
+    assert "warning: deprecated flag --old with v..." in filtered
+    assert "Done installing packages" in filtered
+    savings_pct = 100.0 * (estimate_tokens(raw) - estimate_tokens(filtered)) / estimate_tokens(raw)
+    assert savings_pct >= 20.0
+
+
+def test_filter_cli_output_match_output_unless_crlf_and_bounds():
+    # `unless` prevents swallowing an error line when a success marker also appears.
+    error_run = "Build finished\r\nERROR: failed to link target\r\n"
+    spec = {
+        "match_output": [{"pattern": "Build finished", "unless": "ERROR:", "message": "build: ok"}],
+        "replace": [{"pattern": r"target$", "replacement": "binary"}],
+    }
+    out = filter_cli_output(error_run, spec, apply_never_worse=False)
+    assert "ERROR: failed to link binary" in out
+
+    clean_run = "Build finished cleanly in 12.3 seconds\nAll 42 checks passed\n"
+    assert filter_cli_output(clean_run, spec) == "build: ok"
+
+    # Empty raw with on_empty respects never_worse by default, overrides only when opted out.
+    assert filter_cli_output("", {"on_empty": "ok"}) == ""
+    assert filter_cli_output("", {"on_empty": "ok"}, apply_never_worse=False) == "ok"
+
+    # Head/tail omission markers.
+    lines_text = "\n".join(f"item-{i:02d}-long-payload" for i in range(10))
+    tailed = filter_cli_output(lines_text, {"tail_lines": 2})
+    assert tailed.splitlines()[0] == "... (8 earlier lines omitted)"
+    assert tailed.splitlines()[-1] == "item-09-long-payload"
+
+    headed = filter_cli_output(lines_text, {"head_lines": 2})
+    assert headed.splitlines()[0] == "item-00-long-payload"
+    assert headed.splitlines()[-1] == "... (8 more lines omitted)"
+
+    # Mutually exclusive rules fail explicitly.
+    with pytest.raises(ValueError):
+        filter_cli_output("x", {"strip_lines_matching": ["a"], "keep_lines_matching": ["b"]})
+    with pytest.raises(ValueError):
+        filter_cli_output("x", {"head_lines": 1, "tail_lines": 1})
+
+
+def test_cli_never_worse_reduced_cap_and_filter_output():
+    import json
+    import subprocess
+    import sys
+
+    script = str(
+        Path(__file__).resolve().parents[2]
+        / "skills"
+        / "allcode"
+        / "modules"
+        / "agent-systems"
+        / "scripts"
+        / "agent_guards.py"
+    )
+    nw_proc = subprocess.run(
+        [sys.executable, script, "never-worse", "--json", json.dumps({"raw": "{}", "filtered": "{   }"})],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    nw_out = json.loads(nw_proc.stdout)
+    assert nw_out["output"] == "{}"
+    assert nw_out["keptFiltered"] is False
+
+    cap_proc = subprocess.run(
+        [sys.executable, script, "reduced-cap", "--cap", "10", "--by", "4"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert json.loads(cap_proc.stdout) == {"cap": 10, "by": 4, "result": 6}
+
+    flt_payload = json.dumps({
+        "text": "Using a\nUsing b\nUsing c\nUsing d\nUsing e\nUsing f\nok\n",
+        "spec": {"strip_lines_matching": [r"^Using\s+"], "on_empty": "ok"},
+    })
+    flt_proc = subprocess.run(
+        [sys.executable, script, "filter-output", "--json", flt_payload],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    flt_out = json.loads(flt_proc.stdout)
+    assert flt_out["output"] == "ok"
+    assert flt_out["savingsPctEst"] >= 50.0

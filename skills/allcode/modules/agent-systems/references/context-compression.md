@@ -2,7 +2,7 @@
 
 > Adapted for Allcode from [`headroomlabs-ai/headroom`](https://github.com/headroomlabs-ai/headroom) (Copyright 2025 Headroom Contributors, [Apache-2.0](../../../../licenses/headroom-APACHE-2.0.txt)) and [`thedotmack/claude-mem`](https://github.com/thedotmack/claude-mem) (`ContextBudget.ts`, `smart-explore`, [Apache-2.0](../../../../licenses/claude-mem-APACHE-2.0.txt)).
 
-Use these patterns when building or optimizing LLM pipelines, proxies, or coding-agent harnesses that send large tool outputs, logs, search results, JSON arrays, or multi-turn file reads to a model. Skip for short conversational prompts or already-dense prose where compression overhead exceeds savings.
+Use these patterns when building or optimizing LLM pipelines, proxies, or coding-agent harnesses that send large tool outputs, logs, search results, JSON arrays, or multi-turn file reads to a model. For local shell-command output filtering, `never_worse` guards, `CAP_*` recovery hints, declarative line filters, argument grammars, and command-rewriting hooks, read [cli-proxy-and-hooks.md](cli-proxy-and-hooks.md). Skip for short conversational prompts or already-dense prose where compression overhead exceeds savings.
 
 ---
 
@@ -68,6 +68,6 @@ Run verified, format-preserving lossless compaction before any lossy dropping. K
 
 ---
 
-## 6. Optional External Compressor Note
+## 7. Optional External Compressor Note
 
 If an application needs an off-the-shelf Python/TypeScript/proxy implementation of this pipeline (`compress()`, SmartCrusher, AST code compression, CCR, and local HTTP proxy), `headroom-ai` (Apache-2.0) implements these patterns in-process. Keep `HEADROOM_OFFLINE=1` in CI/air-gapped sandboxes or `HEADROOM_BEACON=off` / `DO_NOT_TRACK=1` to disable its default opt-out summary beacon, and treat it as a normal explicit dependency choice rather than a silent install.

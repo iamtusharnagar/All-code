@@ -629,3 +629,31 @@ Modifications made in Allcode:
   run purely with Python stdlib inside Allcode's single auto-invoked skill tree.
 - Removed upstream TOML customization wrappers, `uv` runner requirements, `PyYAML` /
   `tiktoken` hard runtime dependencies, agent persona names, and trademarked names/marks.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `rtk-ai/rtk`):
+
+`skills/allcode/modules/agent-systems/references/cli-proxy-and-hooks.md`, CLI output
+helpers (`estimate_tokens`, `never_worse`, `reduced_cap`, `filter_cli_output`) in
+`skills/allcode/modules/agent-systems/scripts/agent_guards.py`,
+`tests/agent-systems/test_agent_guards.py`, and targeted cross-references/upgrades in
+`skills/allcode/modules/agent-systems/` (`SKILL.md`, `references/context-compression.md`,
+`references/architecture-and-security.md`), `skills/allcode/modules/token-efficiency/SKILL.md`,
+`skills/allcode/modules/test-driven-development/writing-good-tests.md`,
+`skills/allcode/modules/session-retro/SKILL.md`, and `skills/allcode/SKILL.md` contain
+material adapted from the Apache-2.0 components of `rtk-ai/rtk`
+(https://github.com/rtk-ai/rtk), Copyright 2026 RTK AI Labs, licensed under the Apache
+License, Version 2.0 (`licenses/rtk-APACHE-2.0.txt`).
+
+Modifications made in Allcode:
+- Distilled the Apache-2.0 architecture, honest byte-ratio savings accounting,
+  never-worse guard, `CAP_*` class caps with underflow-safe `reduced_cap`, recall-hint
+  alignment, 3-tier output parsing (`Full`/`Degraded`/`Passthrough`), 8-stage declarative
+  line filtering with SHA-256 trust gating, per-subcommand argument tokenizer grammar
+  rules, fail-open command-rewriting hook contracts, least-privilege permission
+  precedence (`Deny > Defer > Ask > Allow > Default`), machine-independent process
+  testing, and CLI fail-then-succeed pair detection into Allcode's harness-neutral
+  markdown modules and pure-stdlib Python helpers.
+- Excluded all Rust/Cargo binaries, background daemons, telemetry pings, and every file
+  under upstream's separate BUSL-1.1 `engine/` and `proxy/` directories.

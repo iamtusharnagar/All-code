@@ -10,9 +10,12 @@
 5. Subprocess spawn environment isolation (`sanitize_spawn_env`).
 6. Measure-to-fit delivery budget fitter (`fit_delivery_budget`).
 7. Privacy-safe tool-error qualification (`qualify_tool_error`).
+8. CLI output proxy helpers (`estimate_tokens`, `never_worse`, `reduced_cap`,
+   and declarative 8-stage `filter_cli_output`).
 
 Adapted from affaan-m/ECC (MIT), anthropics/skills (Apache-2.0),
-headroomlabs-ai/headroom (Apache-2.0), and thedotmack/claude-mem (Apache-2.0).
+headroomlabs-ai/headroom (Apache-2.0), thedotmack/claude-mem (Apache-2.0),
+and rtk-ai/rtk (Apache-2.0 CLI core).
 """
 
 import argparse
@@ -698,6 +701,134 @@ def qualify_tool_error(
     return out
 
 
+CAP_ERRORS = 20
+CAP_WARNINGS = 10
+CAP_LIST = 20
+CAP_INVENTORY = 50
+
+_ANSI_ESCAPE_RE = re.compile(
+    r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[()][0-9A-Za-z])"
+)
+
+
+def estimate_tokens(text: str) -> int:
+    """Estimate tokens as ceil(len(utf8_bytes) / 4) for ratio comparisons."""
+    if not isinstance(text, str):
+        raise ValueError("text must be a string")
+    return math.ceil(len(text.encode("utf-8")) / 4)
+
+
+def never_worse(raw: str, filtered: str) -> str:
+    """Return `filtered` unless it estimates more tokens than `raw`."""
+    if estimate_tokens(filtered) > estimate_tokens(raw):
+        return raw
+    return filtered
+
+
+def _require_nonnegative_int(name: str, value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{name} must be a nonnegative integer")
+    return value
+
+
+def reduced_cap(cap: int, by: int) -> int:
+    """Underflow-safe cap reduction: keep `0` as `0`, fall back to `cap` if `by >= cap`."""
+    cap = _require_nonnegative_int("cap", cap)
+    by = _require_nonnegative_int("by", by)
+    return cap - by if by < cap else cap
+
+
+def filter_cli_output(
+    text: str,
+    spec: Mapping[str, object],
+    *,
+    apply_never_worse: bool = True,
+) -> str:
+    """Apply an ordered 8-stage declarative line filter to CLI stdout/stderr.
+
+    Stages: strip_ansi -> replace -> match_output (with optional `unless`) ->
+    strip_lines_matching / keep_lines_matching -> truncate_lines_at ->
+    head_lines / tail_lines -> max_lines -> on_empty.
+    """
+    if not isinstance(text, str):
+        raise ValueError("text must be a string")
+    if not isinstance(spec, Mapping):
+        raise ValueError("spec must be a mapping")
+
+    strip_patterns = spec.get("strip_lines_matching")
+    keep_patterns = spec.get("keep_lines_matching")
+    if strip_patterns and keep_patterns:
+        raise ValueError("strip_lines_matching and keep_lines_matching are mutually exclusive")
+    if spec.get("head_lines") is not None and spec.get("tail_lines") is not None:
+        raise ValueError("head_lines and tail_lines are mutually exclusive")
+
+    out = text
+    if spec.get("strip_ansi"):
+        out = _ANSI_ESCAPE_RE.sub("", out)
+
+    if spec.get("replace"):
+        out = out.replace("\r\n", "\n")
+    for rule in spec.get("replace") or ():
+        if not isinstance(rule, Mapping) or "pattern" not in rule or "replacement" not in rule:
+            raise ValueError("each replace entry must define pattern and replacement")
+        pattern = re.compile(str(rule["pattern"]))
+        replacement = str(rule["replacement"])
+        out = "\n".join(pattern.sub(replacement, line) for line in out.split("\n"))
+
+    for rule in spec.get("match_output") or ():
+        if not isinstance(rule, Mapping) or "pattern" not in rule or "message" not in rule:
+            raise ValueError("each match_output entry must define pattern and message")
+        unless = rule.get("unless")
+        if unless is not None and re.search(str(unless), out, re.MULTILINE):
+            continue
+        if re.search(str(rule["pattern"]), out, re.MULTILINE):
+            candidate = str(rule["message"])
+            return never_worse(text, candidate) if apply_never_worse else candidate
+
+    lines = out.splitlines()
+
+    if strip_patterns:
+        compiled = [re.compile(str(p)) for p in strip_patterns]
+        lines = [line for line in lines if not any(rx.search(line) for rx in compiled)]
+    elif keep_patterns:
+        compiled = [re.compile(str(p)) for p in keep_patterns]
+        lines = [line for line in lines if any(rx.search(line) for rx in compiled)]
+
+    trunc_at = spec.get("truncate_lines_at")
+    if trunc_at is not None:
+        limit = _require_nonnegative_int("truncate_lines_at", trunc_at)
+        lines = [
+            line if len(line) <= limit else (line[: max(0, limit - 3)] + "..." if limit > 3 else line[:limit])
+            for line in lines
+        ]
+
+    head_n = spec.get("head_lines")
+    tail_n = spec.get("tail_lines")
+    if head_n is not None:
+        count = _require_nonnegative_int("head_lines", head_n)
+        if len(lines) > count:
+            omitted = len(lines) - count
+            lines = lines[:count] + [f"... ({omitted} more lines omitted)"]
+    elif tail_n is not None:
+        count = _require_nonnegative_int("tail_lines", tail_n)
+        if len(lines) > count:
+            omitted = len(lines) - count
+            suffix = lines[-count:] if count > 0 else []
+            lines = [f"... ({omitted} earlier lines omitted)"] + suffix
+
+    max_lines = spec.get("max_lines")
+    if max_lines is not None:
+        cap = _require_nonnegative_int("max_lines", max_lines)
+        if len(lines) > cap:
+            omitted = len(lines) - cap
+            lines = lines[:cap] + [f"... ({omitted} more lines omitted)"]
+
+    result = "\n".join(lines)
+    if not result.strip() and spec.get("on_empty") is not None:
+        result = str(spec["on_empty"])
+    return never_worse(text, result) if apply_never_worse else result
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Allcode agent-systems deterministic helpers")
     sub = parser.add_subparsers(dest="cmd")
@@ -729,6 +860,16 @@ def main(argv=None) -> int:
 
     p_err = sub.add_parser("qualify-error", help="Qualify tool validation error without leaking raw args")
     p_err.add_argument("--text", required=True, help="Raw tool error text")
+
+    p_nw = sub.add_parser("never-worse", help="Return filtered text only when it is not longer in estimated tokens")
+    p_nw.add_argument("--json", required=True, help='JSON {"raw":"...","filtered":"..."}')
+
+    p_cap = sub.add_parser("reduced-cap", help="Compute underflow-safe cap reduction")
+    p_cap.add_argument("--cap", type=int, required=True, help="Base class cap (nonnegative integer)")
+    p_cap.add_argument("--by", type=int, required=True, help="Amount to subtract (nonnegative integer)")
+
+    p_flt = sub.add_parser("filter-output", help="Apply 8-stage declarative line filter to CLI output")
+    p_flt.add_argument("--json", required=True, help='JSON {"text":"...","spec":{...},"neverWorse":true}')
 
     args = parser.parse_args(argv)
     if args.cmd == "check-path":
@@ -798,6 +939,38 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "qualify-error":
         print(json.dumps(qualify_tool_error(args.text)))
+        return 0
+    if args.cmd == "never-worse":
+        payload = json.loads(args.json)
+        chosen = never_worse(payload["raw"], payload["filtered"])
+        raw_t = estimate_tokens(payload["raw"])
+        flt_t = estimate_tokens(payload["filtered"])
+        print(json.dumps({
+            "output": chosen,
+            "rawTokensEst": raw_t,
+            "filteredTokensEst": flt_t,
+            "keptFiltered": chosen == payload["filtered"],
+        }))
+        return 0
+    if args.cmd == "reduced-cap":
+        print(json.dumps({"cap": args.cap, "by": args.by, "result": reduced_cap(args.cap, args.by)}))
+        return 0
+    if args.cmd == "filter-output":
+        payload = json.loads(args.json)
+        out = filter_cli_output(
+            payload["text"],
+            payload["spec"],
+            apply_never_worse=bool(payload.get("neverWorse", True)),
+        )
+        raw_t = estimate_tokens(payload["text"])
+        out_t = estimate_tokens(out)
+        save_pct = round(100.0 * (raw_t - out_t) / raw_t, 2) if raw_t > 0 else 0.0
+        print(json.dumps({
+            "output": out,
+            "rawTokensEst": raw_t,
+            "outputTokensEst": out_t,
+            "savingsPctEst": save_pct,
+        }))
         return 0
     parser.print_help()
     return 1

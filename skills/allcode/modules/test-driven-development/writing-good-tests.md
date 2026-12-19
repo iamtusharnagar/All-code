@@ -160,6 +160,8 @@ process costs maintenance forever.
 
 - **Never weaken existing expectations to pass:** Before changing existing behavior, run covering tests first. Never rewrite or relax an existing test assertion just to make a broken run pass — leave the test intact, report which test broke and why, and confirm before changing expectations.
 - **Safe test data & failure paths:** Never place real secrets, tokens, or real user data in test fixtures, snapshots, or reports. Exercise failure paths whenever failed writes or retries could leave partial/duplicate data or report false success.
+- **Machine-independent process tests:** Never assert on localized third-party tool wording (tools like `git`, `grep`, and coreutils translate messages). Assert your own output, exit codes, and stream (`stdout` vs `stderr`), or pin `LC_ALL=C` when English text is genuinely part of the contract. Run child-process tests inside an isolated scratch environment and temporary repository rather than reading or mutating the contributor's ambient repo or config.
+- **Real-output fixtures & ratio floors:** Capture real command or API output fixtures once format size or version drift makes inline strings brittle, and assert concrete reduction floors (for example `>= 20%` fewer estimated tokens on real fixtures) when testing output filters or compressors.
 
 ## The Mutation Check
 
