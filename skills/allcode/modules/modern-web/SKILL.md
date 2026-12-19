@@ -75,7 +75,7 @@ node "<module-dir>/scripts/web-guides.mjs" scan <path> --json
 | `forms` | `forms`, `autofill-*`, customizable `<select>`, `switch`, `slider`, `sms-otp-form`, `:user-invalid`, `ime-safe-enter-submit` |
 | `html` | `html`, `web-components`, `custom-elements`, `shadow-dom`, `form-associated-custom-elements`, `prerendering-custom-elements` |
 | `js` | `js` (`structuredClone`, `.toSorted`, `Object.groupBy`, `Promise.withResolvers`, `AbortSignal.timeout`), `Temporal` (5 guides) |
-| `performance` | `performance`, LCP `fetchpriority`, INP `scheduler.yield()`, `content-visibility`, Speculation Rules, LoAF, streaming |
+| `performance` | `performance`, LCP `fetchpriority`, INP `scheduler.yield()`, `content-visibility`, Speculation Rules, LoAF, streaming ([`references/performance-discipline.md`](references/performance-discipline.md) for metric honesty, keep/revert ledger, and backend query/cache checks) |
 | `privacy` | `privacy` (data minimization, CHIPS `Partitioned`, FedCM, Façade embeds, `Permissions-Policy`, UA-CH) |
 | `pwa` | `install-web-app` (`<install>`, `navigator.install()`, `beforeinstallprompt`), `migrate-web-app-origin` |
 | `security` | `security` (CSP, Trusted Types, COOP/CORP/COEP, Fetch Metadata, WebSockets), `passkeys` (6 guides), `sanitize-untrusted-html`, SRI |

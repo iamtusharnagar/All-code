@@ -109,3 +109,17 @@ Grade each dimension `Strong`, `Adequate`, `Thin`, or `Broken` against purpose a
 3. **Testable:** Requirements state edge cases, failure paths, and measurement (EARS + `spec_lint.py` clean for specs; natural voice kept for PRFAQs/briefs).
 4. **Honest scope:** Non-goals stated; inferences tagged `[ASSUMPTION]`; open questions fit stakes.
 5. **Usable downstream:** Consistent domain terms (`../domain-modeling/SKILL.md`), verbatim IDs resolve, depth matches stakes.
+
+---
+
+## 8. Capability Maps, Delta Specs, Three-Tier Boundaries & Definition of Done
+
+Adapted from [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) (`spec-driven-development`, `definition-of-done.md`, Copyright (c) 2025 Addy Osmani, [MIT](../../../../../licenses/addyosmani-agent-skills-MIT.txt)).
+
+- **Phase 0 Capability Map (multi-capability requests only):** When one request bundles independently testable capabilities, get a compact map approved before writing module specs (`spec/capability-map.md` -> `spec/SPEC-<id>.md`): stable kebab-case module IDs (never renamed mid-initiative), acyclic dependency direction (if two modules need each other, merge them), and interface contracts owned by the provider spec.
+- **Three-tier Boundaries block (inside every spec):** Separate **Always** (run tests, validate inputs, follow conventions), **Ask First** (schema changes, new dependencies, CI config), and **Never** (commit secrets, edit vendor dirs, delete failing tests without approval).
+- **V1 Scoping & Post-Ship Delta Specs:** Put version labels in spec titles (`# Spec: ... — V1`). Park mid-build ideas under **Out of Scope (Deferred)** instead of expanding V1. After a spec ships, give follow-up changes their own delta spec (`SPEC-<change>.md` with `Status: proposed -> implemented`, Current vs New Behavior, Success Criteria including what must NOT change, and boundary deltas); fold the outcome back into the original spec only after shipping.
+- **Definition of Done vs. Acceptance Criteria:** Acceptance criteria vary per task (*"Did we build this thing?"*). The **Definition of Done** is a fixed project-wide bar applied to every increment (*"Is it ready?"*):
+  - *Per task:* Correctness (runtime-verified, tests fail without change, regressions green, edge/error paths) + Quality (clear naming, no duplication/dead code/unrelated edits, lint/format green).
+  - *Per feature:* Integration (works system-wide, migrations/flags accounted for, backward compat) + Documentation (public interfaces, ADRs, timeless current-state language).
+  - *Per release:* Ship-readiness (security review, observability, rollback path, required human approval).

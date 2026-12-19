@@ -34,6 +34,7 @@ Vendor-neutral, release-pinned OpenTelemetry guidance organized for targeted loo
 | Migrate deprecated Span Event API (`AddEvent`, `RecordException`, etc.) to Logs API (`OTEP 4430`) | [`references/span-events-to-logs/README.md`](references/span-events-to-logs/README.md) |
 | Author Weaver registries, MiniJinja templates, codegen, and CI schema checks | [`references/weaver/README.md`](references/weaver/README.md) |
 | Check what spans/metrics/logs an instrumentation or Collector component emits at a given version | [`references/telemetry-emissions.md`](references/telemetry-emissions.md) |
+| Define on-call questions, `entryPoint` logs, RED/USE cardinality, symptom alerts & 3-line runbooks | [`references/observability-practice.md`](references/observability-practice.md) |
 
 ### Language & Runtime Topics
 

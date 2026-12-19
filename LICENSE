@@ -715,3 +715,32 @@ Modifications made in Allcode:
   `tools/otel-agent-tools/` workspace, `tools/otel-telemetry-emission-scan/`, and the
   806 generated LLM-analyzed `otel-telemetry-emissions` snapshots (replaced by a concise
   pointer guide in `references/telemetry-emissions.md`).
+
+---
+
+Third-Party Attribution & License Notice (MIT — `addyosmani/agent-skills`):
+
+`skills/allcode/modules/constraint-driven-development/`,
+`tests/constraint-driven-development/`, `skills/allcode/modules/ui-design/scripts/audit-a11y.sh`,
+`skills/allcode/modules/codebase-design/references/api-idempotency-and-contracts.md`,
+`skills/allcode/modules/design-review/references/in-flight-doubt.md`,
+`skills/allcode/modules/opentelemetry/references/observability-practice.md`,
+`skills/allcode/modules/modern-web/references/performance-discipline.md`,
+`skills/allcode/modules/agent-systems/references/cli-and-orchestration.md`, and targeted
+sections folded into existing Allcode modules contain material adapted from
+`addyosmani/agent-skills` (https://github.com/addyosmani/agent-skills), Copyright (c)
+2025 Addy Osmani, licensed under the MIT License (`licenses/addyosmani-agent-skills-MIT.txt`).
+
+Modifications made in Allcode:
+- Adapted `constraint-driven-development` into a single Allcode module (<20,000-byte
+  `SKILL.md`), extracted `scripts/floor-guard.mjs` from `references/floor-guard.md` with
+  CRLF-safe diff splitting and `--base` argument validation, kept `scripts/quality-gate.mjs`
+  fail-closed, and passed paths to Node via `process.argv` in `audit-a11y.sh`.
+- Folded non-overlapping techniques (API idempotency keys, in-flight adversarial doubt,
+  deprecation & schema rules, capability maps & delta specs, confidence-calibrated intent
+  interviews, source-driven coding, rollout thresholds & error budgets, observability
+  questions & `entryPoint` logs, shallow-safe doc drift checks, metric honesty, Agent-First
+  CLI criteria, orchestration anti-patterns, and install-script/secret-scan hygiene) into
+  Allcode's canonical modules.
+- Omitted duplicate lifecycle skills, foreign slash commands and personas, `evals/`, and
+  host-specific bash hooks (`sdd-cache`, `simplify-ignore`, `session-start`).

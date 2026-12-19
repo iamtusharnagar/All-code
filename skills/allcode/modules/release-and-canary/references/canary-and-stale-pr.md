@@ -64,3 +64,30 @@ When monitoring an open PR until CI finishes (avoiding rate-limit spam and flaky
 - Read required checks from **both** branch rulesets and classic branch protection.
 - Enforce a per-PR single-waiter lock and a bounded baseline timeout (e.g. `6h`).
 - Distinguish exit codes cleanly (`0` target reached, `1` failed/dirty/conflict, `2` usage/auth/timeout error).
+
+## 4. Staged Rollout Thresholds, Error Budgets, Feature Flags & Rollback Safety
+
+Adapted from [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) (`shipping-and-launch`, `ci-cd-and-automation`, Copyright (c) 2025 Addy Osmani, [MIT](../../../../../licenses/addyosmani-agent-skills-MIT.txt)).
+
+### Rollout Decision Thresholds
+
+| Metric | Advance (green) | Hold & investigate (yellow) | Roll back (red) |
+|---|---|---|---|
+| Error rate | Within 10% of baseline | 10–100% above baseline | `> 2×` baseline |
+| P95 latency | Within 20% of baseline | 20–50% above baseline | `> 50%` above baseline |
+| Client JS errors | No new error types | New errors `< 0.1%` sessions | New errors `> 0.1%` sessions |
+| Business metrics | Neutral or positive | Decline `< 5%` | Decline `> 5%` |
+
+### Error Budget Release Gate
+
+- **Budget remaining `> 20%`:** ship normally and monitor.
+- **Budget remaining `0–20%`:** slow rollouts only; pause high-risk changes.
+- **Budget exhausted:** freeze feature work and focus on reliability until reset. High burn rate during a canary is a **hold** signal even while raw error rate still looks green.
+
+### Feature Flag Lifecycle & Rollback Targets
+
+- Deploy flag `OFF` -> internal/team (24h) -> canary `5%` (24–48h) -> `25% -> 50% -> 100%` -> monitor 1 week -> delete flag and dead path within 2 weeks.
+- Give every flag an owner and expiry date, **never nest flags**, and test both `ON` and `OFF` states in CI.
+- Document expected rollback time before deploy: feature flag `< 1 min`, redeploy previous version `< 5 min`, DB rollback `< 15 min` (verified `down` path).
+- **CI rollback injection safety:** Pass `workflow_dispatch` inputs (version tags, refs) through `env:` variables (`"$VERSION"`), never interpolated directly into shell scripts (`${{ inputs.version }}`).
+- **Pre-launch check (first hour):** health endpoint `200`, zero new error types, latency flat, critical flow verified manually, logs flowing, rollback ready.

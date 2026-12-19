@@ -25,14 +25,15 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 
 ## How to Request
 
-**1. Pin fixed point & discover standards:**
+**1. Pin fixed point, verify clean checkout & discover standards:**
 ```bash
+git status --short  # confirm clean tree before running review tests; name reviewed ref
 BASE_SHA=$(git rev-parse HEAD~1)  # or: git merge-base origin/main HEAD (or user's fixed point)
 HEAD_SHA=$(git rev-parse HEAD)
 # Include untracked files alongside git diff --merge-base "$BASE_SHA"
 git ls-files --others --exclude-standard
 ```
-Scan the repo for documented conventions (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `GLOSSARY.md`, nearby `docs/adr/`) and pass those paths to the reviewer.
+Scan the repo for documented conventions (`CONSTRAINTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `GLOSSARY.md`, nearby `docs/adr/`) and pass those paths to the reviewer. When `CONSTRAINTS.md` exists, run `node "<allcode>/modules/constraint-driven-development/scripts/floor-guard.mjs" --base "$BASE_SHA"` **by its absolute path**.
 
 **2. Dispatch code reviewer subagent(s):**
 
@@ -116,7 +117,9 @@ You: [Fix progress indicators]
 
 **Supporting playbooks & templates:**
 - Code review dispatch prompt: [code-reviewer.md](code-reviewer.md)
-- Gate Integrity diff scan (`RH-1..RH-16`, `PL-1`/`PL-2`, 4-option human disposition, blocking floor, 6 below-floor rulings, Sideways sweep, and lead-judgment filter): [references/gate-integrity.md](references/gate-integrity.md) + `scripts/gate_diff.py` (run by absolute path: `python3 "<module-dir>/scripts/gate_diff.py" --base <base>`)
+- **Check test bite, structural remedies & dependency upgrades:** On new branching logic, test whether the suite catches a mutation (invert one added condition, run, restore — a green mutant names a missing test). Flag structural issues with a concrete move (replace conditional chain with dispatcher, collapse duplicate branches, separate orchestration from logic, delete pass-through wrapper, move feature logic out of shared modules, decompose files past ~1000 lines). Review dependency upgrades one package per change against the changelog and full lockfile diff (never hand-edited).
+- **Gate Integrity diff scan (`RH-1..RH-16`, `PL-1`/`PL-2`, 4-option human disposition, blocking floor, 6 below-floor rulings, Sideways sweep, and lead-judgment filter):** [references/gate-integrity.md](references/gate-integrity.md) + `scripts/gate_diff.py` (run by absolute path: `python3 "<module-dir>/scripts/gate_diff.py" --base <base>`)
+- **In-flight mid-task adversarial doubt (`CLAIM -> EXTRACT -> DOUBT -> RECONCILE -> STOP`):** `../design-review/references/in-flight-doubt.md`
 - Parallel review lenses & delayed checks (`Blind Hunter`, `Edge-Case Tracer`, `Verification-Gap`, `Intent Alignment`, `Claims`/`Deletion`): [references/review-lenses.md](references/review-lenses.md)
 - Multi-lens triage, caller verification & root-cause `F1..` grouping: [references/triage-protocol.md](references/triage-protocol.md)
 - Guided `Intent -> Broad Strokes -> Slices -> Periphery` handoff walkthrough: [references/walkthrough.md](references/walkthrough.md)

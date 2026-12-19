@@ -43,7 +43,9 @@ Run static HTML/CSS/JS-component linting, live multi-viewport DOM/screenshot che
 node "<module-dir>/scripts/lint-ui.mjs" <path/to/screen-or-dir>
 node "<module-dir>/scripts/lint-ui.mjs" --before <before-path> --kept <after-path>
 node "<module-dir>/scripts/design-audit.mjs" --url <http://...> --out audit-output
+bash "<module-dir>/scripts/audit-a11y.sh" url <http://...> --json
 ```
+`audit-a11y.sh` runs pinned `@axe-core/cli@4.13.0` and `pa11y@9.1.1`, fails closed on partial or invalid reports, and maps pa11y `typeCode 1` errors to `serious` so both engines share one severity scale. For Core Web Vitals (`LCP`, `INP`, `CLS`), enforce the **Metric-Honesty Rule** in `../../modern-web/references/performance-discipline.md`: never invent scores from static code, and label `Field (CrUX)` vs `Lab (Lighthouse)` vs `Trace (DevTools)` separately.
 `lint-ui.mjs` inspects `.html`, `.css`, `.jsx`, `.tsx`, `.vue`, `.svelte`, and `.astro` files (including Tailwind utility classes) plus `--before` / `--kept` wiring preservation across links, forms, inputs, handlers, IDs, `data-testid`s, and headings. `design-audit.mjs` auto-scrolls the page before full-page screenshots across `375 / 768 / 1024 / 1440` (or `--full-tiers` for `360..1920`), checking horizontal overflow, text occlusion (`elementFromPoint` / stuck-at-`opacity: 0`), mobile hidden-content parity (`>= 40` desktop words hidden or `>= 2` table columns clipped off-screen at `375px`), orphan headline/paragraph line breaks, unsized images, missing `alt`, `<44px` mobile targets, missing `:focus-visible` rings, nameless controls, approximate contrast gaps, and console errors. Start every reported defect with **observation -> principle -> concrete replacement fix**.
 
 When running interactive/adversarial browser QA checks manually or with scripts:

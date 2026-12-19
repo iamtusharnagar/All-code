@@ -15,6 +15,7 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 **Save plans to:** `docs/allcode/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
+- **Never overwrite an incomplete plan:** Before writing a plan or task file, check if it already exists with unchecked tasks. Same work being replanned -> update in place. Different work -> stop and ask (never delete, overwrite, or bulk-close another session's open items). During execution, do not re-run an already-passing build/test command without an intervening code change.
 
 ## Scope Check
 

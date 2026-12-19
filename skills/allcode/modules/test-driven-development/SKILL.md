@@ -7,7 +7,10 @@ description: Use when implementing any feature or bugfix, before writing impleme
 
 ## Overview
 
-Write the test first. Watch it fail. Write minimal code to pass. Silently read `GLOSSARY.md` (or `GLOSSARY-MAP.md`) and nearby `docs/adr/` files if present so test names match project domain vocabulary.
+Write the test first. Watch it fail. Write minimal code to pass. Silently read `GLOSSARY.md` (or `GLOSSARY-MAP.md`) and nearby `docs/adr/` files if present so test names match project domain vocabulary. **Discover the stack first:** inspect `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`/`build.gradle`, `Makefile`, and checked-in wrappers (`./gradlew`, `./mvnw`) — never assume `npm test` without checking how the repo actually runs focused vs full tests.
+
+- **Test sizes & DAMP over DRY:** Classify tests by resource use (**Small**: single process, no I/O, ms; **Medium**: localhost/test DB, s; **Large**: external/E2E, min) and keep most tests Small. Prefer **DAMP** (self-contained, readable specs) over over-DRY shared helpers. Under the **Beyonce Rule**, behavior you want protected needs a test; refactors and migrations are not responsible for catching untested assumptions.
+- **Real boundaries for crash/rollback tests:** An injected exception is not process termination, and a mocked transaction call is not a database rollback. Exercise the real boundary for crash or rollback claims.
 
 **Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
 

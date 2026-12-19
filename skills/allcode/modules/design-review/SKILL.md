@@ -38,6 +38,7 @@ Pick the matching mode from the user's request:
 | **Targeted Review Loop** | Custom set of reviewers or standards on any doc section | Run iterative sharpening loop (Step 4) -> Adjudicated Resolution (Step 5) |
 | **Drift Audit** | Compare checked-in design docs or canonical specs against live code | Follow [references/drift-audit.md](references/drift-audit.md) |
 | **Quick Same-Context Check** | User wants a fast decision/blocker sanity check in chat (or lacks subagents) | Follow [references/same-context-check.md](references/same-context-check.md) |
+| **In-Flight Adversarial Doubt Cycle** | Mid-flight stress-test of one high-stakes decision/diff before committing (`CLAIM -> EXTRACT -> DOUBT -> RECONCILE -> STOP`) | Follow [references/in-flight-doubt.md](references/in-flight-doubt.md) |
 
 ### Intake & Linked Context Resolution
 

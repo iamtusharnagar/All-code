@@ -48,3 +48,4 @@ Classify a candidate module's dependencies before merging shallow wrappers:
 - **Explore 3+ radically different interface designs in parallel ("Design It Twice"):** Read [references/design-it-twice.md](references/design-it-twice.md).
 - **Enforce TypeScript deep-module package entry points with `dependency-cruiser`:** Read [references/ts-deep-modules.md](references/ts-deep-modules.md) (uses [scripts/dependency-cruiser.config.cjs](scripts/dependency-cruiser.config.cjs)).
 - **Inherit legacy style without churn or author `.tours/*.tour` code walkthroughs:** Read [references/legacy-style-and-tours.md](references/legacy-style-and-tours.md).
+- **Design public APIs, consistent error envelopes, Hyrum's Law / One-Version rules, or atomic idempotency keys:** Read [references/api-idempotency-and-contracts.md](references/api-idempotency-and-contracts.md).
