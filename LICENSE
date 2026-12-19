@@ -657,3 +657,38 @@ Modifications made in Allcode:
   markdown modules and pure-stdlib Python helpers.
 - Excluded all Rust/Cargo binaries, background daemons, telemetry pings, and every file
   under upstream's separate BUSL-1.1 `engine/` and `proxy/` directories.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `garrytan/gstack` & Bundled MIT Credits):
+
+`skills/allcode/modules/dx-review/`, `skills/allcode/modules/release-and-canary/`
+(including `scripts/ci_audit.py`), `skills/allcode/modules/requesting-code-review/scripts/gate_diff.py`,
+`skills/allcode/modules/requesting-code-review/references/gate-integrity.md`,
+`skills/allcode/modules/test-driven-development/references/digital-twins.md`,
+`skills/allcode/modules/session-handoff/references/shelved-and-transcripts.md`,
+`skills/allcode/modules/brainstorming/references/product-forcing-questions.md`,
+`tests/requesting-code-review/test_gate_diff.py`, `tests/release-and-canary/test_ci_audit.py`,
+and targeted upgrades across `requesting-code-review`, `verification-before-completion`,
+`test-driven-development`, `lean-coding`, `session-handoff`, `finishing-a-development-branch`,
+`agent-systems`, `writing-skills`, `ui-design`, `repo-audit`, and `skills/allcode/SKILL.md`
+contain material adapted from `garrytan/gstack` (https://github.com/garrytan/gstack),
+Copyright (c) 2026 Garry Tan, licensed under the MIT License (`licenses/gstack-MIT.txt`).
+
+Bundled MIT notices retained from upstream `garrytan/gstack`:
+- `pstack` (https://github.com/cursor/plugins) — Copyright (c) 2026 Lauren Tan
+  (`licenses/pstack-MIT.txt`): lead-judgment filters, Attack the Premise / Separate Before
+  Serializing / Idempotent Operations / Explain the Number principles, 7-question benchmark
+  vetting, transcript-mining fallback, and blast-radius evidence ladder.
+- `tstack` (https://github.com/t3dotgg/tstack) — Copyright (c) 2026 Theo Browne
+  (`licenses/tstack-MIT.txt`): `blocker`/`should`/`nit` budget glossary and stop rules,
+  `MODERNIZE`/`REWORK`/`CLOSE` verdicts, and event-driven PR wait design.
+- `skill-diet` (https://github.com/nicobailon/skill-diet) — Copyright (c) 2026 Nico Bailon
+  (`licenses/skill-diet-MIT.txt`): five-level skill placement table and five-step edit ladder.
+
+Modifications made in Allcode:
+- Synthesized workflows into harness-neutral Allcode modules under the single auto-invoked
+  `allcode` skill (<20KB per `SKILL.md`), omitting upstream Bun binaries, Chromium/Aside
+  daemons, platform-locked iOS bridges, external cloud/memory SaaS integrations, telemetry,
+  and previously deleted skills (`/cso`, `/investigate`).
+- Implemented clean-room pure-stdlib Python `gate_diff.py` and `ci_audit.py` with unit tests.

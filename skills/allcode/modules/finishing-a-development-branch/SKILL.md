@@ -121,7 +121,7 @@ git push -u origin <feature-branch>
 Then create the pull/merge request against <base-branch> with the forge's
 tooling — its CLI if one is available, or the creation URL most forges
 print when you push — following the repo's PR template and conventions if
-present (otherwise use [references/pr-template.md](references/pr-template.md)), and report the URL to your human partner. When drafting commit messages,
+present (otherwise use [references/pr-template.md](references/pr-template.md)), and report the URL to your human partner. Structure PR bodies with people first and machine notes last: open with up to 3 plain lines (what changed for users, why, and what readers must do), include a concise **Blast radius** stating what else the change touches plus the one fact proving safety and its evidence rung (`file:line read`, `walked failure path`, `script ran`, `repro`), use `Closes #N` only when *every* acceptance criterion is verified (otherwise `Linked to #N` naming remaining work), record `Gate edits:` / per-lane `tests ran` counts, and keep raw security finding paths/lines/reasons out of public PR bodies. For post-merge CI check waiting, stale-PR modernization, CI audits, or post-deploy canary checks, load `../release-and-canary/SKILL.md`. When drafting commit messages,
 follow `modules/token-efficiency/SKILL.md` Section 2 (terse Conventional
 Commits; keep explanatory body for breaking changes, security fixes,
 migrations, and reverts).

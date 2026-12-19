@@ -61,6 +61,7 @@ Keep default utility screens still; add at most **one** scroll-linked pattern pe
 - **Silent success & inline copy:** Never raise celebratory toasts for visible actions (`Copy` swaps button text/state to `Copied` for `2.5s`; optimistic row edits revert on error with a persistent `Try again` error toast).
 - **Keyboard-accessible drag, search & command palette:** Pair pointer drag reordering with arrow-key reordering + `aria-live` announcements (`grab`/`grabbing`, 50% ghost, `1px` drop rule); debounce live search `250ms` with `<mark>` matches and polite result counts; keep `Cmd+K`/`/` command palette input focused while moving highlight via `transform`.
 - **Verified numeric roll & pausable >5s loops:** Tween real user-supplied figures on load via `Intl.NumberFormat` (`400–800ms`, `aria-live="polite"` final value); any marquee, video, or ambient motion running `> 5s` must pause off-screen, on hover/focus, and under reduced motion with a visible Pause/Play button.
+- **Transient UI dwell time:** Keep temporary text (toasts, banners, captions, timed reveals) visible for at least `max(4s, wordCount * 400ms + 2s)` — plus full audio duration and a brief breathing beat when voiced — or require manual user advance. Flag shorter auto-dismiss timers as readability defects.
 
 ---
 

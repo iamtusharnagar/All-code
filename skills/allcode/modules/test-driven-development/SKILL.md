@@ -323,7 +323,7 @@ Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix 
 
 Never fix bugs without a test.
 
-For post-implementation browser, CLI, or API integration tests across scenarios derived from frozen requirements and the **I/O & Edge-Case Matrix**, follow [references/e2e-coverage.md](references/e2e-coverage.md) (confirm scenarios first -> verify baseline -> write condition-based isolated tests -> prove zero flakiness across two back-to-back runs without retries).
+For post-implementation browser, CLI, or API integration tests across scenarios derived from frozen requirements and the **I/O & Edge-Case Matrix**, follow [references/e2e-coverage.md](references/e2e-coverage.md) (confirm scenarios first -> verify baseline -> write condition-based isolated tests -> prove zero flakiness across two back-to-back runs without retries). For external APIs, webhooks, OAuth, billing, email, or queues without live keys, use contract-backed local HTTP fakes following [references/digital-twins.md](references/digital-twins.md). For pruning low-value, duplicate, or implementation-coupled existing tests (report-only until a batch is approved), follow the test-value bar and retirement card in [writing-good-tests.md](writing-good-tests.md).
 
 ## Final Rule
 

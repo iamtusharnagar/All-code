@@ -52,6 +52,8 @@ already decided. Also check whether existing helpers, native platform
 features, or dropping unrequested options can solve the goal with less
 or zero new code.
 
+*(For new product ideas, pivots, or scope-mode choices — 6 forcing questions, zero-LLM baseline, 1-page decision memo, and Expansion/Selective/Hold/Reduction modes — load [references/product-forcing-questions.md](references/product-forcing-questions.md).)*
+
 ## Your First Message
 
 Move the work forward, with one of these:

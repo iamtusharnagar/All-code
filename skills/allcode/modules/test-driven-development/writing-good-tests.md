@@ -162,6 +162,17 @@ process costs maintenance forever.
 - **Safe test data & failure paths:** Never place real secrets, tokens, or real user data in test fixtures, snapshots, or reports. Exercise failure paths whenever failed writes or retries could leave partial/duplicate data or report false success.
 - **Machine-independent process tests:** Never assert on localized third-party tool wording (tools like `git`, `grep`, and coreutils translate messages). Assert your own output, exit codes, and stream (`stdout` vs `stderr`), or pin `LC_ALL=C` when English text is genuinely part of the contract. Run child-process tests inside an isolated scratch environment and temporary repository rather than reading or mutating the contributor's ambient repo or config.
 - **Real-output fixtures & ratio floors:** Capture real command or API output fixtures once format size or version drift makes inline strings brittle, and assert concrete reduction floors (for example `>= 20%` fewer estimated tokens on real fixtures) when testing output filters or compressors.
+- **No wall-clock flakes or counted key-press loops:** Never compare elapsed wall-clock/CPU time against a tight bound or sleep-and-assert without an explicit justification; use outcomes, injected clocks, barriers, or bounded polls. In browser tests, locate focus targets by role, label, or test ID instead of counted loops of `Tab`/`ArrowDown` presses (unless the press count itself is the behavior under test).
+
+## Test Value Bar & Whole-Suite Audit (`test-audit`)
+
+Write or keep a test only when it answers all four questions (otherwise fold it into an existing table-driven test or drop it): (1) what observable behavior or contract does it protect? (2) what credible regression fails it? (3) why does existing coverage miss that? (4) does it require a test-only production seam?
+
+- **Value card:** `Value: protects=<...>; fails_when=<...>; why_new=<...>; seam=none|<name>; no_claim=<what green does not prove>` (regression proof records `fails at HEAD: yes · passes at base: yes | unavailable (<reason>) · passes after fix: yes`).
+- **Low-value catalog (flag unless protected by the retention bar):** assertion-free probes, self-comparisons, copied export lists, non-contract source/import greps, private-predicate tests duplicated at a real boundary, per-caller replays of shared helper tests, tests keeping test-only exports alive, and production code called only by tests.
+- **Retention bar (always keep):** independent checks on public APIs, protocols, configs, migrations, storage, security, platform quirks, defaults, generated outputs, package entrypoints, or architecture contracts. Never retire anything reachable from package entrypoints.
+- **Whole-suite retirement sweep (report-only until approved):** shortlist mechanically (zero assertions, source greps, near-duplicates, or surviving single-function stub mutations in a scratch copy), complete a retirement card (`test`, `detects`, `non_test_callers`, `search_command`, `stronger_proof`, `history`, `unlocks`, `validation`), and retire production code only after build/typecheck/dead-code checks pass with it removed in a scratch worktree.
+- **Stateful reference models:** For locks, leases, queues, retries, caches, or persistence, compare against a small independent reference model across virtual-time interleavings (conflict+expiry, cancellation+retry, starvation, restart recovery); on the first repeat failure of the same invariant, stop spot patches and switch to reference-model comparison.
 
 ## The Mutation Check
 

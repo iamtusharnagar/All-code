@@ -25,4 +25,6 @@ Merge duplicate reports that trace to the same underlying flaw into numbered can
 - `patch` — verified code, test, or doc defect with clear fix path; route to implementation + re-review.
 - `defer` — real low-severity item deliberately excluded from this diff; record in `<workspace>/deferred-work.md` (or an issue) with why it waits.
 
+Apply the **blocking floor, lead-judgment filters, 6 below-floor rulings, and two stop rules** in [gate-integrity.md](gate-integrity.md) Section 4: treat `data loss`, `trust-boundary bypass`, and `uncapped spend` as forced-Critical (never downgraded), treat `NO FINDINGS` as a clean completed pass, cut unneeded diff growth before looping again, and never treat a round cap as approval for standing blockers.
+
 Write the settled `F1..` dispositions into the plan's **Review Triage Log** before dispatching fixes.

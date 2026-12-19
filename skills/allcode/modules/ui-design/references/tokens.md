@@ -163,6 +163,7 @@ One set for the whole project (chosen by fit, [library-study.md](library-study.m
 ## Machine-Readable DTCG Token Export & Compilation
 
 - Generate W3C Design Tokens Community Group JSON (`tokens.json`) or `:root` CSS variables (`tokens.css`) directly via `<module-dir>/design-intel/scripts/search.py "<query>" --design-system --tokens dtcg|css` ([design-intel.md](design-intel.md)).
+- **Surface tokens vs. layout density:** When extracting tokens from a reference URL or screenshot, copy *surface aesthetic tokens* (palette, type scale, radii, hairlines, elevation, hover/focus) without importing brochure/marketing proportions into operational views (dashboards, tables, editors). Keep compact headers, inline controls, and primary rows visible above the fold (`1280×800`).
 - When authoring or editing a three-layer `tokens.json` (`primitive` -> `semantic` -> `component` plus optional `.dark` overrides), compile to CSS custom properties or Tailwind color config via `generate-tokens.cjs` **by its absolute path**:
   ```bash
   node "<module-dir>/scripts/generate-tokens.cjs" --config tokens.json -o tokens.css [--format css|tailwind]

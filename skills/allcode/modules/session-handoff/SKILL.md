@@ -34,3 +34,8 @@ When handing off to another session, harness, directory, or background agent:
 5. **Tailor & include suggested Allcode modules:** Incorporate any user-supplied goal for the next session and list which `modules/<name>/SKILL.md` files the next session should load first.
 6. **Redact secrets:** Replace every API key, token, password, or PII with `<REDACTED>` before saving.
 7. **Optional background handoff:** If the user asks to launch a fresh background agent directly and the current harness CLI supports background sessions, seed it from the saved temp file (avoiding shell interpolation of backticks/`$`) with a descriptive session name.
+
+## 3. Missing Checkpoints & Shelved Attempts
+
+- **No saved checkpoint?** Mine local workspace transcripts read-only via subagents, verify claims against live git/issue state, and output a status-tagged brief following [references/shelved-and-transcripts.md](references/shelved-and-transcripts.md).
+- **Closing a failed, cut, null, or shelved attempt?** Write a short shelved-attempt note *before* closing (using the template in [references/shelved-and-transcripts.md](references/shelved-and-transcripts.md)) and link it in the closing comment or PR so future sessions do not repeat it.

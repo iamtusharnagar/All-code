@@ -1,6 +1,6 @@
 {
   "name": "allcode",
-  "version": "2.17.0",
+  "version": "2.18.0",
   "description": "Unified AI coding, engineering, and software design framework invoked automatically (or via /allcode)",
   "type": "module",
   "main": ".opencode/plugins/allcode.js",
@@ -55,7 +55,11 @@
     "founder-advisory",
     "creative-direction",
     "doc-sharding",
-    "eval-triggers"
+    "eval-triggers",
+    "dx-review",
+    "gate-integrity",
+    "canary",
+    "ci-audit"
   ],
   "pi": {
     "extensions": [

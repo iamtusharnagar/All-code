@@ -59,7 +59,7 @@ When the user directly asks to review uncommitted changes, staged changes, a bra
 - **Default scope:** Review uncommitted changes (plus `git ls-files --others --exclude-standard`) if present, otherwise the last commit (or `git diff --merge-base <fixed-point>` for the branch/PR target the user named).
 - **Read connected code & standards:** Never read only the diff — grep callers when signatures, return values, or behaviors change, read callee/test files plus expected-load context (README, deploy config), and apply `CODING_STANDARDS.md` / `CONTRIBUTING.md` / `GLOSSARY.md` alongside the Fowler smell baseline (repo standards override smells; skip anything automated tooling already checks).
 - **Verify before reporting:** Every bug or risk finding must name a concrete failing input or scenario; re-read lines to confirm callers exist and "unused" code is unreferenced across the whole tree. Respect `shortcut: <limit>, <upgrade>` comments unless expected load crosses their limit.
-- **Plain-English numbered output:** Start with `What this change does:` (2–3 sentences), group findings under **Must fix** (Critical), **Should fix** (Important), and **Nice to have** (Minor), numbered continuously across groups with 4 short parts each (**What this is / Problem / Fix / If we skip it**), and end with `Verdict:`, `Lean: -<N> lines possible.` (if applicable), and `Not checked:`. If clean, output `What this change does:`, then `Looks good. Ship.` and one line on what you checked.
+- **Plain-English numbered output:** Start with `What this change does:` (2–3 sentences), group findings under **Must fix** (`blocker` / Critical), **Should fix** (`should` / Important), and **Nice to have** (`nit` / Minor), numbered continuously across groups with 4 short parts each (**What this is / Problem / Fix / If we skip it**), and end with `Verdict:`, `Gate edits:`, `Lean: -<N> lines possible.` (if applicable), and `Not checked:`. If clean, output `What this change does:`, then `Looks good. Ship.` and one line on what you checked (`NO FINDINGS` is a valid completed result — never invent nits). Before declaring a non-trivial diff clean, verify sentinel/edge types, side-effect/monkeypatch contracts, call-ordering invariants, and unintended guard-clause broadening.
 
 ## Example
 
@@ -116,6 +116,7 @@ You: [Fix progress indicators]
 
 **Supporting playbooks & templates:**
 - Code review dispatch prompt: [code-reviewer.md](code-reviewer.md)
+- Gate Integrity diff scan (`RH-1..RH-16`, `PL-1`/`PL-2`, 4-option human disposition, blocking floor, 6 below-floor rulings, Sideways sweep, and lead-judgment filter): [references/gate-integrity.md](references/gate-integrity.md) + `scripts/gate_diff.py` (run by absolute path: `python3 "<module-dir>/scripts/gate_diff.py" --base <base>`)
 - Parallel review lenses & delayed checks (`Blind Hunter`, `Edge-Case Tracer`, `Verification-Gap`, `Intent Alignment`, `Claims`/`Deletion`): [references/review-lenses.md](references/review-lenses.md)
 - Multi-lens triage, caller verification & root-cause `F1..` grouping: [references/triage-protocol.md](references/triage-protocol.md)
 - Guided `Intent -> Broad Strokes -> Slices -> Periphery` handoff walkthrough: [references/walkthrough.md](references/walkthrough.md)

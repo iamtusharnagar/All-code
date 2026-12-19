@@ -24,8 +24,8 @@ Any single confirmed gap below forces **NO-GO / Must Fix before launch** regardl
 
 ## 2. Post-Deploy Canary Watch (`canary-watch`)
 
-When checking a rollout or canary window (explicitly distinguishing local simulation from live telemetry):
-- Capture **before-deploy baseline** vs **canary window** error rate (`5xx`/exceptions), p95/p99 latency, saturation, and key conversion/health counters.
+For the full baseline-vs-monitor protocol, 2-consecutive-check persistence, and `HEALTHY`/`DEGRADED`/`BROKEN` statuses (plus CI speed/cost audits via `ci_audit.py` and stale-PR modernization), load `../../release-and-canary/SKILL.md`. Keep these quick rules when checking a rollout window:
+- Capture **before-deploy baseline** vs **canary window** error rate (`5xx`/exceptions), p95/p99 latency, saturation, and key conversion/health counters (distinguishing local simulation from live telemetry).
 - Define numeric abort thresholds **before** expanding traffic, and verify the rollback command/flag was tested safely.
 
 ## 3. Secret-Safe Workspace Surface Audit & Brownfield 4-Axis Register
