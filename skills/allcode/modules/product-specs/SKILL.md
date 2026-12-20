@@ -42,6 +42,7 @@ For a single bounded change fitting existing patterns, skip multi-tier PRDs and 
 4. **Separate facts, assumptions & open decisions:** Never invent product, UX, or regulatory answers to fill a section. Tag unconfirmed proposals `[ASSUMPTION: ...]` and unresolved product/UX/compliance gaps as `Open question:` items naming who decides.
 5. **Contradiction Arbiter:** When a new input, codebase reality, or companion doc (`DESIGN.md`, `EXPERIENCE.md`, architecture ADR) conflicts with a spec or prior decision, present both sides clearly to the user to resolve (`fix` or dated `Decision:` exception). Never pick a winner silently.
 6. **Keep specs thin and index heavy tables:** Keep one authoritative home per fact. Place domain data schemas, state diagrams, and mockups in backlinked companion files rather than duplicating tables inside every ticket.
+7. **Adversarial spec check:** Before handing off a spec or contract, ask what a lazy or hostile implementation could return and still pass (for example, returning an empty result, ignoring an I/O error, or skipping work). Patch each loophole and write down what stays free (order, algorithm, data layout, rounding) so builders know which trade-offs are legal.
 
 ## 3. Advisory Spec Linting (`scripts/spec_lint.py`)
 

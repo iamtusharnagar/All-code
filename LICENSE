@@ -771,3 +771,22 @@ Modifications made in Allcode:
   preflight (`preflight`), and fail-closed `mutation-testing-report-schema` JSON
   report gating (`gate`), omitting upstream monorepo build tooling and runner
   plugin binaries.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `anthropics/rattle`):
+
+Three concise workflow rules in `skills/allcode/modules/product-specs/SKILL.md`,
+`skills/allcode/modules/codebase-design/SKILL.md`, and
+`skills/allcode/modules/lean-coding/SKILL.md` contain ideas adapted from
+`anthropics/rattle` (`skills/rattle/references/large.md`,
+https://github.com/anthropics/rattle), Copyright 2026 Anthropic PBC, licensed
+under the Apache License, Version 2.0 (`licenses/rattle-APACHE-2.0.txt`).
+
+Modifications made in Allcode:
+- Distilled only the three language-neutral habits not already covered elsewhere in
+  Allcode: adversarial spec loophole/freedom checks, keeping heuristics outside core
+  correctness invariants behind a narrow validator with a slow-path fallback, and
+  plain-oracle-first optimization in cost order with untuned tiny/large re-timing.
+- Omitted all Rattle/AnTT compiler, proof-assistant, x86/Linux model code, Bazel
+  tooling, and Rattle/AnTT-specific skill files (`skills/rattle/`, `skills/antt/`).

@@ -28,6 +28,7 @@ Design **deep modules**: substantial behavior behind a small interface, placed a
 - **The interface is the test surface:** Callers and tests cross the same external seam. Needing to reach past the interface to test signals the module shape is wrong.
 - **One adapter = hypothetical seam; two = real seam:** Do not introduce a port/adapter abstraction unless at least two implementations genuinely vary (for example production + test fake, or two transports).
 - **Accept dependencies & return results:** Inject external dependencies instead of constructing them inside business logic, and prefer returning computed values over mutating arguments in place.
+- **Keep heuristics outside correctness rules:** When code uses a speed, search, ordering, or scheduling heuristic (caches, index guesses, planners, or model suggestions), keep it outside core invariants. Pass each guess through one narrow validator gate before using it, and fall back to a simple, slower known-good path when validation fails (never silently accepting bad output or hiding broken invariants).
 
 ## Dependency Categories & Deepening Strategy
 
