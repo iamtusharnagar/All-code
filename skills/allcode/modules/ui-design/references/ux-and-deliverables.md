@@ -4,12 +4,13 @@ Practical UX mechanics, pre-build extraction contracts, and deliverable-specific
 
 ## Applied Laws of UX
 
-- **Fitts's Law:** Size primary interactive targets generously (`>= 44×44px` on touch, clear horizontal padding on desktop) and anchor primary actions along natural rest zones (bottom thumb arc on mobile; right-aligned modal footers and form ends on desktop). Keep destructive buttons separated from safe confirmations.
-- **Hick's Law:** Limit top-level navigation links (`<= 7` items; prefer `3–5`), group dense option menus behind clear headings, and reveal secondary configuration via progressive disclosure rather than dumping every control upfront.
-- **Miller's Law:** Organize lists, feature grids, stats, and onboarding flows into `3–5` (max `7`) scannable chunks (`5–9` per section). Break long spec/feature walls into purposeful groups.
-- **Jakob's Law:** Match established mental models for search (`/` or `Cmd/Ctrl+K`), form controls, pagination, settings location, and cart/checkout flows unless a novel interaction directly solves a domain bottleneck.
-- **Tesler's & Postel's Laws:** Absorb formatting pedantry inside code rather than scolding users (accept spaced phone numbers, dashes in postal codes, pasted tokens), and keep required inputs minimal.
-- **Doherty Threshold (`< 400ms`) & Peak-End Rule:** Respond visibly within `100ms` (press states, optimistic UI); render structural skeletons on waits `> 400ms`; give completion, empty, and error states thoughtful clarity instead of abrupt truncation.
+The full catalog — Gestalt grouping, visual hierarchy, Miller/Cowan capacity, Hick/Fitts/Steering laws, Norman's interaction mechanics, the 4-beat feedback & timing ladder (`0.1s` / `0.4s` Doherty / `1s` / `10s`), Peak-End, Goal-Gradient, Ovsiankina vs. Zeigarnik, Postel's Law + RFC 9413 security caveat, Occam's Razor, and deceptive-pattern guardrails — lives in **[ux-laws.md](ux-laws.md)**.
+
+Quick rules that stay active on every deliverable:
+- **Targets & steering:** Size interactive controls to platform standards (`44pt` iOS, `48dp` Android, web WCAG 2.5.8 `24 CSS px` AA floor / `44×44px` comfort), anchor primary actions near rest zones, and avoid fragile hover-only nested submenus.
+- **Working memory & choice:** Keep ungrouped decision clusters to `<= 4` items (Cowan 2001); `5–9` (Miller 1956) applies only to chunked sequences, never as a cap on scannable visible nav. Group options and use progressive disclosure.
+- **Familiarity, complexity & forgiveness:** Match standard patterns (Jakob's Law), absorb formatting work in code (Tesler's Law), and stay forgiving on harmless format/paste quirks while validating ambiguous or security-sensitive data strictly (Postel's Law + RFC 9413).
+- **Feedback & honest finishes:** Respond within `100ms`, keep flows `< 400ms` where possible, show geometry-matched skeletons past `400ms`, allow cancel/async past `10s`, preserve drafts, and give completion, empty, and error states plain recovery paths (Peak-End Rule).
 
 ## Pre-Flight Design Contracts & Brand DNA Extraction
 
