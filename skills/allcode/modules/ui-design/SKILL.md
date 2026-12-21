@@ -38,7 +38,7 @@ Load specialized references as needed:
 - [references/motion-engineering.md](references/motion-engineering.md) — Compositor motion, stationary hover hit-areas, `@supports (animation-timeline)` scroll choreography, microinteractions, and `motion-scan.mjs`.
 - [references/web-video-and-3d.md](references/web-video-and-3d.md) — Scroll-scrubbed frame-decoded walkthroughs, cursor-scrub seek queues, ambient video loops, and interactive Three.js GLB framing.
 - [references/ux-laws.md](references/ux-laws.md) — Gestalt, hierarchy, Miller/Cowan, Hick/Fitts/Steering, feedback ladder, Postel/RFC 9413, Ovsiankina, and ethical guardrails.
-- [references/ux-and-deliverables.md](references/ux-and-deliverables.md) — Live-URL Brand Truth protocol, comp medium inventory, `DESIGN.md` spec, UX copy/onboarding, and deliverable playbooks.
+- [references/ux-and-deliverables.md](references/ux-and-deliverables.md) — Live-URL Brand Truth protocol, comp medium inventory, `DESIGN.md` spec, UX copy/onboarding, paywalls, mascots, and deliverable playbooks.
 - [references/critique-and-audit.md](references/critique-and-audit.md) — Five lenses, Nielsen/persona rubrics, Hero-First + cold subagent reviews, `design-audit.mjs`, and clone audits.
 - [references/design-intel.md](references/design-intel.md) — Offline BM25 lookup across 14 domains & 23 stacks, `--design-system` dials/DTCG tokens/preview, and `MASTER.md` persistence.
 - [references/library-study.md](references/library-study.md) — Learn from 67 UI/motion/tool/icon/font/brand-look sources without cloning.

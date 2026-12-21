@@ -60,6 +60,21 @@ Write `DESIGN.md` following the canonical format:
 - **Get to first value fast:** Onboarding proves why the product is worth the user's time rather than touring every button. Let experienced users skip (`Skip` / `Explore on my own`), collect minimal required setup upfront, and teach secondary features contextually in empty states or `3–7` step interactive flows with sample data.
 - **Namespace dismissal storage:** Key `localStorage` flags by account/user ID + version (e.g., `onboarding-completed:v1:<userId>`) so shared browsers never hide first-run guidance for a new account.
 
+#### Mobile Subscription Onboarding & Paywalls
+Apply these when designing consumer mobile apps with paid plans. Keep every step aligned with the ethical guardrails in [ux-laws.md](ux-laws.md) (no fake urgency, confirmshaming, or hidden renewal terms).
+- **Hard vs. soft paywall criteria:** Choose **hard paywalls** when time-to-value is fast and the product proves itself immediately; choose **soft paywalls** (freemium with gated depth) when word of mouth, sharing, or network effects drive growth. RevenueCat's *State of Subscription Apps* reports a median Day-35 download-to-paid conversion of **10.7%** for hard paywalls vs. **2.1%** for freemium, while long-term yearly retention among converters stays roughly even (~27–28%). Always show real product value first, display full renewal terms plainly, and A/B test paywall layout and timing rather than shipping the first draft.
+- **Trial length & Day-0 focus:** Treat the first session as the retention cliff. Per RevenueCat data, **55%+** of 3-day trial cancellations happen on Day 0, and **17–32 day trials** reach a median trial-to-paid conversion of **42.5%** vs. **25.5%** for trials of 4 days or less. Test longer trials where users need time to form a habit, and highlight a single recommended tier (with clear annual-vs-monthly totals) honestly.
+- **Optional attribution question:** Add at most one lightweight, skippable `"Where did you hear about us?"` step (`<= 6` options plus `Other`) early in onboarding to capture word-of-mouth and social channels analytics miss. Never block app entry on it, and skip long 10–15 question quizzes unless answers genuinely configure the app.
+- **Honest fallback offer & short product demos:** Optional short (`< 15s`) looping demos showing real product output explain value faster than bullet lists — provide a static poster/first frame and pause/still fallback for `prefers-reduced-motion` / Reduce Motion. When a user dismisses a paywall, you may show **one** transparent alternative (a smaller plan, shorter commitment, or genuine trial) — never spin-to-win discount roulettes, resetting countdown timers, or fabricated `"74% off"` offers.
+- **Review prompt timing:** Ask for OS ratings only after real, delivered value using the native store prompt API (`SKStoreReviewController` / Google Play In-App Review) within platform quotas — not cold mid-onboarding before users have used the app.
+
+#### Brand Mascots (Optional Consumer-App Pattern)
+Mascots are an **optional style choice**, never a default requirement.
+- **Fit test (use vs. skip):** Use a mascot when emotional warmth, encouragement, or habit loops support retention (language learning, self-care, kids, playful consumer apps) and consistent artwork is budgeted. Skip it for high-stakes fintech, security tools, medical records, enterprise dashboards, or dense developer utilities where a character hurts trust or crowds the workspace.
+- **State-reactive, not sticker art:** Pair 3–5 clear poses or expressions with real UI states (greeting, thinking/loading, encouragement, success, gentle error) rather than pasting the same static drawing on every screen.
+- **Motion & accessibility guards:** Ship a static fallback when `prefers-reduced-motion` / Reduce Motion is enabled, avoid distracting idle loops near form inputs or reading columns, and hide decorative poses from assistive tech (`aria-hidden="true"`, iOS `.accessibilityHidden(true)`, Android `importantForAccessibility="no"`).
+- **Asset reality check:** Commit to a consistent rigged format (such as Rive) or matched custom illustrations — avoid generic mismatched clip art or AI cartoons that clash with the interface.
+
 ## Deliverable-Specific Structural Rules
 
 ### 1. Interactive Web & Mobile Prototypes
