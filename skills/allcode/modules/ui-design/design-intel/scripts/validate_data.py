@@ -796,6 +796,8 @@ def _check_library_contract(libraries, techniques, problems):
     for row in libraries:
         identity = f"[library:{row.get('Library') or row.get('No', '?')}]"
         for column, value in row.items():
+            if column == "Repo URL":
+                continue
             if not (value or "").strip():
                 problems.append(f"{identity} {column} must be non-empty")
         name = row.get("Library", "").strip().casefold()
@@ -810,6 +812,11 @@ def _check_library_contract(libraries, techniques, problems):
         parsed = urlsplit(row.get("Where To Look", ""))
         if parsed.scheme != "https" or not parsed.hostname:
             problems.append(f"{identity} Where To Look must be an https URL")
+        repo_url = (row.get("Repo URL") or "").strip()
+        if repo_url:
+            parsed_repo = urlsplit(repo_url)
+            if parsed_repo.scheme != "https" or not parsed_repo.hostname:
+                problems.append(f"{identity} Repo URL must be an https URL")
         if not _valid_date(row.get("Verified At", "")):
             problems.append(f"{identity} requires ISO Verified At")
 

@@ -89,7 +89,7 @@ CSV_CONFIG = {
     "library": {
         "file": "libraries.csv",
         "search_cols": ["Library", "Shelf", "Keywords", "Good At", "Feeling", "Works With"],
-        "output_cols": ["Library", "Shelf", "Use Mode", "Good At", "Feeling", "Avoid When", "Works With", "License", "Known Gaps", "Signature Look", "Where To Look", "Verified At"]
+        "output_cols": ["Library", "Shelf", "Use Mode", "Good At", "Feeling", "Avoid When", "Works With", "License", "Known Gaps", "Signature Look", "Where To Look", "Repo URL", "Verified At"]
     },
     "technique": {
         "file": "techniques.csv",

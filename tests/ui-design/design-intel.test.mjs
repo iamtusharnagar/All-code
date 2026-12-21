@@ -161,6 +161,19 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
   assert.equal(paper.License, "Apache-2.0");
   assert.match(paper["Known Gaps"], /reduced-motion/i);
   assert.match(paper["Known Gaps"], /WebGL2/i);
+  assert.equal(paper["Where To Look"], "https://shaders.paper.design");
+  assert.equal(paper["Repo URL"], "https://github.com/paper-design/shaders");
+  const lottie = searchJson("lottie-web after effects", "library", "-n", "5").find(
+    (r) => r.Library === "lottie-web"
+  );
+  assert.ok(lottie, "missing card for lottie-web");
+  assert.equal(lottie["Where To Look"], "https://lottie.airbnb.tech/");
+  assert.equal(lottie["Repo URL"], "https://github.com/airbnb/lottie-web");
+  const aceternity = searchJson("Aceternity UI", "library", "-n", "5").find(
+    (r) => r.Library === "Aceternity UI"
+  );
+  assert.ok(aceternity, "missing card for Aceternity UI");
+  assert.equal(aceternity["Repo URL"], "");
 });
 
 test("asking to feel like a famous site finds the brand-looks card, which stays study-only and credited", () => {
@@ -168,6 +181,8 @@ test("asking to feel like a famous site finds the brand-looks card, which stays 
   assert.equal(top.Shelf, "brand looks");
   assert.equal(top["Use Mode"], "study-only");
   assert.match(top.License, /CC BY 4\.0.*Sitepeel/);
+  assert.equal(top["Where To Look"], "https://sitepeel.dev");
+  assert.equal(top["Repo URL"], "https://github.com/Josephbadigar/design-md");
 
   const guide = readFileSync(join(uiDesignDir, "references", "library-study.md"), "utf8");
   for (const needed of ["Make It Feel Like X", "What Everyone Already Does", "https://sitepeel.dev"]) {
@@ -222,6 +237,7 @@ assert "unknown library" in problems(tech_change={"Studied From": "Nowhere Kit"}
 assert "Use Mode" in problems(lib_change={"Use Mode": "use-directly"})
 assert "License must be non-empty" in problems(lib_change={"License": ""})
 assert "https URL" in problems(lib_change={"Where To Look": "reactbits.dev"})
+assert "Repo URL must be an https URL" in problems(lib_change={"Repo URL": "github.com/DavidHDev/react-bits"})
 print("ok")
 `;
   const res = spawnSync(PYTHON, ["-c", probe, designIntelScripts], { encoding: "utf8" });
