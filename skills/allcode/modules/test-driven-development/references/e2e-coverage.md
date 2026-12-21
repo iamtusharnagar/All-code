@@ -12,3 +12,5 @@ Use this five-phase flow after feature implementation or integration changes whe
    - Match project selector/API idioms (accessible roles/labels over brittle CSS paths; real test endpoints over mocked HTTP).
 4. **Prove zero flakiness without retries.** Run every new test **at least twice in a row** (`retries: 0` or retry flags disabled locally) before counting it as passing. A test that only passes on retry hides a race.
 5. **Never hide product bugs to make a test pass.** If an E2E test exposes a failure in application code, stop editing the test suite, report the concrete failure (or fix product code separately through systematic debugging + TDD), and re-verify cleanly.
+
+For exploratory persona-based testing across iOS Simulators, Android emulators, and mobile web viewports (complementary to, never replacing, deterministic E2E suites), see [../../mobile-qa/SKILL.md](../../mobile-qa/SKILL.md).

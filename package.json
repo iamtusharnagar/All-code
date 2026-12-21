@@ -1,6 +1,6 @@
 {
   "name": "allcode",
-  "version": "2.22.0",
+  "version": "2.23.0",
   "description": "Unified AI coding, engineering, and software design framework invoked automatically (or via /allcode)",
   "type": "module",
   "main": ".opencode/plugins/allcode.js",
@@ -64,7 +64,10 @@
     "observability",
     "otlp",
     "mutation-testing",
-    "stryker"
+    "stryker",
+    "mobile-qa",
+    "accessibility-tree",
+    "color-blindness"
   ],
   "pi": {
     "extensions": [

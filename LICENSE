@@ -790,3 +790,30 @@ Modifications made in Allcode:
   plain-oracle-first optimization in cost order with untuned tiny/large re-timing.
 - Omitted all Rattle/AnTT compiler, proof-assistant, x86/Linux model code, Bazel
   tooling, and Rattle/AnTT-specific skill files (`skills/rattle/`, `skills/antt/`).
+
+---
+
+Third-Party Attribution & License Notice (MIT — `pierridotite/mobile-agent-testers`):
+
+`skills/allcode/modules/mobile-qa/`, `skills/allcode/modules/ui-design/scripts/a11y_tree.py`,
+`skills/allcode/modules/ui-design/scripts/color_filter.py`, `tests/mobile-qa/`,
+`tests/ui-design/test_a11y_tree.py`, `tests/ui-design/test_color_filter.py`, and
+targeted cross-references in `skills/allcode/modules/ui-design/`,
+`skills/allcode/modules/test-driven-development/references/e2e-coverage.md`, and
+`skills/allcode/modules/agent-systems/references/runtime-resilience.md` contain
+material adapted from `pierridotite/mobile-agent-testers`
+(https://github.com/pierridotite/mobile-agent-testers), Copyright (c) 2026 Pierre
+Raffalli, licensed under the MIT License (`licenses/mobile-agent-testers-MIT.txt`).
+
+Modifications made in Allcode:
+- Distilled the exploratory mobile QA workflow (`AGENT_BRIEF.md`, `SYSTEM_PROMPT.md`,
+  `briefs/reproduce.md`, `briefs/map.md`, `docs/failure-modes.md`, `docs/reliability.md`,
+  and `personas.json`) into one harness-neutral `skills/allcode/modules/mobile-qa/`
+  module under Allcode's single auto-invoked `/allcode` router (<20,000-byte `SKILL.md`).
+- Made `device_state.py` standalone by embedding strict XML tree parsing (`DOCTYPE`,
+  `ENTITY`, NUL, and 5 MB limits) and tree-flattening helpers without external trace
+  dependencies, and kept `a11y_tree.py`, `color_filter.py`, and `agent_status.py`
+  with offline unit tests under `tests/`.
+- Omitted the standalone GitHub Actions / GitLab CI templates, `dashboard/` captures,
+  `i18n/` docs, `demo-app/`, `assets/`, encrypted-artifact scripts, Claude-only
+  plugin wrapper, and experimental Maestro record-and-replay / auto-repair loop.

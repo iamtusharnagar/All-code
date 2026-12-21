@@ -30,7 +30,7 @@ Read [references/axes.md](references/axes.md) for the 7-axis design matrix and c
 
 Load specialized references as needed:
 - [references/surface-modes.md](references/surface-modes.md) — **Operate**, **Read**, **Persuade**, **Experience** mode rules, color dosage, component 8-state sheets, and 3 redesign depths.
-- [references/native-platforms.md](references/native-platforms.md) — Native iOS (HIG), Android (Material 3), and Simulator/ADB verification.
+- [references/native-platforms.md](references/native-platforms.md) — Native iOS (HIG), Android (Material 3), Simulator/ADB verification, `a11y_tree.py`, `color_filter.py`, and exploratory device QA (`../mobile-qa/SKILL.md`).
 - [references/refinement-tactics.md](references/refinement-tactics.md) — Craft playbooks (`shape`, `bolder`, `quieter`, `distill`, `delight`, `overdrive`).
 - [references/accessibility-forms.md](references/accessibility-forms.md) — WCAG 2.2 AA contrast, 24px spacing circle, APG keyboard contracts, and inline form validation.
 - [references/states-responsive.md](references/states-responsive.md) — 8 runtime states, touch gestures, `overflow-x: clip`, `minmax(0, 1fr)`, mobile parity (`F25`), and wiring preservation.
