@@ -16,50 +16,30 @@ Set `SKILL_DIR` to the **absolute path** of this module directory (`skills/allco
 
 ## Choose a workflow
 
-Each workflow finds a different kind of defect. Choose from what the user asks and what the code is, not from habit. For a full audit, run `node "$SKILL_DIR/advise.cjs" --repo <checkout>` first: it reads the repository (no code runs, nothing is fetched), prints the steps to run with an estimate of agents and hours, the warnings about what the audit cannot see, and the questions to ask the user. Show that output to the user with your plan.
+Choose from what the user asks and what the code is, not from habit. For a full audit, run `node "$SKILL_DIR/advise.cjs" --repo <checkout>` first (no code runs, nothing is fetched) and show its plan, estimates, warnings, and questions to the user.
 
-| Workflow | Unit of work | Finds / Misses | Cost (4 agents at a time) |
-|---|---|---|---|
-| Diff review ([DIFF-REVIEW.md](DIFF-REVIEW.md)) | 1 change, 1 agent | Defects the change brings / misses pre-existing bugs | 1 agent, minutes |
-| Dynamic validation & API/OWASP ([DYNAMIC-PENTESTING.md](DYNAMIC-PENTESTING.md)) | Authorized live/staging/API surface + counterevidence | Exploitable runtime chains, BOLA/BOPLA/BFLA, `OWASP 2025` / API gaps / needs staging or isolated lab | Targeted or multi-agent |
-| Fix verification ([FIX-VERIFICATION.md](FIX-VERIFICATION.md)) | 1 confirmed finding + scratch copy + sibling inventory | Broken invariants, caller regressions, unpatched siblings / verifies patch safely | 1 patch + 1 independent reviewer |
-| Unit review ([UNIT-REVIEW.md](UNIT-REVIEW.md)) | ~12 files per unit + [ATTACK-CLASSES.md](ATTACK-CLASSES.md) + matched companions | Single-unit cause + missing control / misses cross-unit or external facts | 1 agent/unit (50–65 for 50–80k lines, 1–1.5h) |
-| + second unit pass | Top open third (`advise.cjs --second-pass`) or all units | Catches missed unit defects / nothing new in kind | 1/3 or all units |
-| + second check | Every finding (`1 agent / 10 findings`) | Refutes false positives, tunes severity, flags primitives / no new bugs | 1 agent / 10 findings |
-| + cross-unit pass, round 1 | Unit open items (`leads`, `open`, inferred steps) | Resolves suspected cross-file bugs & duplicates / misses unsuspected | 1 agent / 40 items (4–5 agents) |
-| + cross-unit pass, round 2 | Unresolved items + user-approved context repos / dep sources | Cross-repo or dependency-decided defects / misses deployed settings | 1 agent / 10 items (3–4 agents) |
-| + lifecycle pass | 1 stored state family (sessions, tokens, grants, MFA, identity links) | Expired/revoked/rebound state acceptance & races / misses stateless bugs | 1 + up to 25 agents |
-| + dependency check | Locked deps via OSV (user approval) + reachability | Reachable known advisories / misses unlisted bugs | 1 network step + 1 agent / 10 affected |
-| + dependency parsers | Untrusted-data parser deps on finding/entry paths | Super-linear time, unbounded alloc, missing limits | Up to 3 agents |
-| + entry-point pass | All entry points, route/proxy configs & control outliers | Sibling routes lacking peer checks or parser mismatches / misses inside handlers | 1 + up to 25 agents |
-| + variant search | Confirmed medium+ / unchecked high findings | Other locations with same root cause / misses new root causes | Up to 10 agents |
-| + chain step | Primitives + confirmed findings (when ≥2 primitives exist) | Combined multi-primitive attack paths | 0–1 agent |
-| + history lens & stated invariants | Past security-fix commits (≤15) + doc invariants (≤30) | Incomplete past fixes & broken doc guarantees / needs git history/docs | 0–3 agents |
-| Six-phase audit ([SIX-PHASE-AUDIT.md](SIX-PHASE-AUDIT.md)) | Coverage ledger units with critics & independent verifiers | Broad class coverage + sandboxed repro / costly; needs sandbox to confirm | ~2.3 agents/unit (120–150, 6–9h) |
+| Request | Primary workflow |
+|---|---|
+| One change (diff, branch, PR) | [DIFF-REVIEW.md](DIFF-REVIEW.md) *(use last unit review baseline if one exists)* |
+| Security question or focused review | Guidance mode *(no audit files)* |
+| Authorized local/staging/API testing | [DYNAMIC-PENTESTING.md](DYNAMIC-PENTESTING.md) |
+| Remediation patch verification | [FIX-VERIFICATION.md](FIX-VERIFICATION.md) |
+| Full codebase audit (default) | [UNIT-REVIEW.md](UNIT-REVIEW.md) *(+ second check, cross-unit pass)* |
+| Reproduced findings / coverage ledger | [SIX-PHASE-AUDIT.md](SIX-PHASE-AUDIT.md) *(scoped to high/open items)* |
 
-Decide in this order:
+For the full 17-row workflow/pass cost matrix (second unit pass, lifecycle, entry-point, dependency OSV/parser, variant, chain, history lens) and the 9-step pass-selection order, read [WORKFLOW-SELECTION.md](WORKFLOW-SELECTION.md).
 
-1. The request is one change: diff review. With the baseline of the last unit review when one exists.
-2. The request is a security question or a focused review: guidance mode. No audit files.
-3. The request is a full audit: unit review, the second check, then the cross-unit pass. When the user gives the baseline of a last audit, or asks for an audit of the changes since it, run the incremental audit of [UNIT-REVIEW.md](UNIT-REVIEW.md) (`--baseline` with `--stale-only`). These are the default steps of one audit, not options: the merge prints the next step when one is due.
-4. Add round 2 of the cross-unit pass when items are unresolved and name a repository or a dependency. Ask the user which ones the agents may read. The source of a dependency is optional: the merge recommends at most 5 packages on a critical route, with their sizes, and the user approves the fetch. A deployed setting stays unresolved: give it to the owners.
-5. Add the lifecycle pass when the code stores and checks sessions, tokens, grants, codes, factors, or identity links (an authentication service, an OAuth or SAML server, an API gateway, a cache of authorization decisions). `advise.cjs` reports this.
-6. Offer a second unit pass when the target is high-stakes: `advise.cjs --second-pass` ranks the units, and the merge takes a second `--results`. Run it before the cross-unit pass, so that the pass reads the merged results. When the user asks to run the audit twice, to run it again, or for more coverage, run a second full audit into a new directory and merge it with `final-report.cjs --also` (`Repeated runs` in [UNIT-REVIEW.md](UNIT-REVIEW.md)); show the cost of a full audit first and get approval.
-7. Add the entry-point pass when the code has many routes or RPC methods, the variant search when a second check confirmed a finding of severity medium or above (after the other passes: the `Quick start` of [UNIT-REVIEW.md](UNIT-REVIEW.md) gives the order), and the history lens when `advise.cjs` lists it. Add the chain step when the second checks found 2 or more primitives (the merge prints it).
-8. Add the dependency check when the repository has lockfiles. It is the one step that sends data out (public package names and versions): ask the user first. Add the dependency-parser step when `advise.cjs` lists it.
-9. Use the six-phase audit when the owners need reproduced findings, a coverage ledger, or the six-phase files, and then with a scope: the parts with high findings or open items of the unit review. When the code cannot run offline, tell the user before you start it that it can confirm nothing by reproduction.
-
-Before you report, check that you did not stop early: a merge or a pass that prints `next:` names a step that is due. Run it, or tell the user why you did not. When a script of the skill has a defect, follow `When a script has a defect` in [UNIT-REVIEW.md](UNIT-REVIEW.md): record it as a gap, and do not edit its input or output.
+Before reporting, check that you did not stop early: a merge or pass that prints `next:` names a step that is due — run it, or tell the user why you did not. When a script of the skill has a defect, follow `When a script has a defect` in [UNIT-REVIEW.md](UNIT-REVIEW.md): record it as a gap, and do not edit its input or output.
 
 ## Operating modes
 
 This module is guidance by default. Loading it does not authorize a full audit or file creation.
 
-- **Guidance mode**: For security questions, focused reviews, methodology, triage, or investigation of specific findings, use only the relevant parts: [ATTACK-CLASSES.md](ATTACK-CLASSES.md) lists class files, [MCP-DEPENDENCY-REVIEW.md](MCP-DEPENDENCY-REVIEW.md) checks static `.mcp.json` / plugin MCP pinning & credential leaks without launching servers, [HUNTING.md](HUNTING.md) gives the method, [DYNAMIC-PENTESTING.md](DYNAMIC-PENTESTING.md) gives source-aware discovery, counterevidence, severity calibration, and authorized API/OWASP validation, [FIX-VERIFICATION.md](FIX-VERIFICATION.md) gives ordered security-patch gates, and [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md) gives finding rules. Do not run a full audit, create an output directory, or write audit artifacts.
+- **Guidance mode**: For security questions, focused reviews, methodology, triage, or investigation of specific findings, use only the relevant parts: [ATTACK-CLASSES.md](ATTACK-CLASSES.md), [MCP-DEPENDENCY-REVIEW.md](MCP-DEPENDENCY-REVIEW.md) (static `.mcp.json` / plugin MCP pinning & credential leaks without launching servers), [HUNTING.md](HUNTING.md), [DYNAMIC-PENTESTING.md](DYNAMIC-PENTESTING.md), [FIX-VERIFICATION.md](FIX-VERIFICATION.md), and [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md). Do not run a full audit, create an output directory, or write audit artifacts.
 - **Authorized dynamic & API pentest mode**: Only when the user explicitly authorizes dynamic testing on a local server, isolated lab, or user-owned staging target, follow [DYNAMIC-PENTESTING.md](DYNAMIC-PENTESTING.md) (multi-tenant accounts, spec-driven OpenAPI/Postman/GraphQL inventory, test-object ownership tracking, paired negative controls, Hurl/Hypothesis regressions, and [FIX-VERIFICATION.md](FIX-VERIFICATION.md) after patching). Never probe unauthorized or third-party hosts.
-- **Full audit mode**: Use when the user explicitly asks to audit or pen-test a codebase, asks for a full/comprehensive/end-to-end security review, or requests report artifacts:
+- **Full audit mode**: Use when explicitly asked to audit or pen-test a codebase, perform a full/comprehensive review, or produce report artifacts:
   - **Unit review** (default): Follow `Quick start` in [UNIT-REVIEW.md](UNIT-REVIEW.md) (`plan-units.cjs` -> parallel read-only reviewers -> `merge-units.cjs` -> second check -> cross-unit/lifecycle/entry/dep/variant/chain passes -> `final-report.cjs`). Executes no target code.
-  - **Six-phase audit**: Follow [SIX-PHASE-AUDIT.md](SIX-PHASE-AUDIT.md) only when requested by name or when owners require sandboxed reproduction, a coverage ledger, or independent record verification (ideally scoped to high findings or open items after a unit review).
+  - **Six-phase audit**: Follow [SIX-PHASE-AUDIT.md](SIX-PHASE-AUDIT.md) only when requested by name or when owners require sandboxed reproduction, a coverage ledger, or independent record verification.
 - **Diff review mode**: For one change (diff, branch, MR/PR, or uncommitted work, in-session or CI). One bounded read-only pass guided by the repo threat model and checked with `gate.cjs`. Follow [DIFF-REVIEW.md](DIFF-REVIEW.md). Do not run six phases or write audit artifacts.
 - **Threat model draft**: Follow `Write the first version` in [THREAT-MODEL.md](THREAT-MODEL.md) (one bounded read-only pass, writes only the draft file, marks assumptions `(assumed)`, never overwrites an existing threat model silently).
 
@@ -69,7 +49,7 @@ If the request could mean either guidance or a full audit, ask one focused quest
 
 ## Platform terminology
 
-This module is harness-neutral (check `../../references/tools/` for your harness's native read/search/subagent mappings alongside [DELEGATION.md](DELEGATION.md)):
+This module is harness-neutral (check `../../references/tools/` alongside [DELEGATION.md](DELEGATION.md)):
 
 - **Parent** is the agent that coordinates the run and owns shared state.
 - **Task tool** is the platform's delegation or sub-agent mechanism.
