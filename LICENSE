@@ -987,3 +987,33 @@ Modifications made in Allcode:
   sheets, and MCP setup configs; `BoardUI` is recorded strictly as a `study-only`
   card. `Bencho` (#56) and `HorizonX` (#59) are also recorded strictly as
   `study-only` cards with zero code, audio, or assets copied or bundled.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `erkamyaman/sleepytoken`):
+
+`skills/allcode/modules/agent-systems/references/unattended-multi-agent-runs.md`,
+the autonomous self-grilling section of
+`skills/allcode/modules/brainstorming/references/grilling.md`, error/limit regex
+hardening in `skills/allcode/modules/mobile-qa/scripts/agent_status.py`,
+`passphrase`/word-boundary `pwd` and `pass` redaction in
+`skills/allcode/modules/continuous-learning/scripts/memory_ops.py`, and targeted
+cross-links in `skills/allcode/modules/agent-systems/` and
+`skills/allcode/modules/workflow-automation/` adapt patterns from
+`erkamyaman/sleepytoken` (https://github.com/erkamyaman/sleepytoken), Copyright
+(c) 2026 Erkam Yaman (erkamyaman), licensed under the MIT License
+(`licenses/sleepytoken-MIT.txt`).
+
+Modifications made in Allcode:
+- Distilled unattended multi-agent run rules (read-only picker isolation,
+  false-positive-safe quota/limit detection, timezone-aware reset-time parsing,
+  reserve vs. failure retirement, namespaced worktree checkpoints with hooks
+  disabled, stale `index.lock` cleanup, POSIX/Windows process-tree containment,
+  multi-account home isolation, and transcript/redaction hygiene) into one
+  harness-neutral reference under `agent-systems`, paired with autonomous
+  self-grilling (`Source: guess` provenance) in `brainstorming/references/grilling.md`.
+- Hardened `agent_status.py` limit/credit/`429` regexes and `memory_ops.py`
+  generic password patterns with regression tests.
+- Omitted all Rust/Cargo code, compiled binaries, Homebrew/npm packaging,
+  personal note/tracker scrapers, OS sleep-inhibition code, sponsor assets, and
+  standalone daemon tooling.

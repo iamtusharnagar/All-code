@@ -12,14 +12,16 @@ Usage: python3 scripts/agent_status.py <agent-output.json> <agent-errors.txt> <p
 import json, os, re, sys
 
 # (status, regex on the agent's final message and its stderr), first match wins
+# Anchored to real error/limit wording (adapted with hardening from erkamyaman/sleepytoken, MIT)
+# so app prose like "Added a usage limit", "Fixed #429", or "billing page" does not spoof failures.
 PATTERNS = [
-    ("usage_limit", r"hit your (?:[\w-]+ )?limit|usage limit|limit reached|weekly limit"),
-    ("auth", r"invalid api key|authentication_error|oauth token|please run /login|api error: 401|"
+    ("usage_limit", r"hit your (?:[\w-]+ ){0,3}limit|\b(?:usage|session|hour|weekly|daily|monthly|go|plan) limit (?:(?:was|has been) )?(?:reached|exceeded)|claude ai usage limit reached|\b(?:5-hour|hourly|weekly|daily|monthly) limit reached|^\s*(?:usage|weekly|daily|monthly) limit\b"),
+    ("auth", r"invalid api key|authentication_error|oauth token|please run /login|api error:\s*401\b|"
              r"invalid bearer token|not logged in|incorrect api key|invalid_api_key|401 unauthorized|"
-             r"provider\.auth|http 401"),
-    ("credit", r"credit balance is too low|insufficient[_ ](?:credit|balance|quota)|billing|http 402"),
-    ("rate_limit", r"rate_limit_error|rate_limit_exceeded|api error: 429|too many requests|http 429"),
-    ("overloaded", r"overloaded_error|api error: 529|overloaded|http 529"),
+             r"provider\.auth|http(?:/[\d.]+)?\s+401\b"),
+    ("credit", r"credit balance is too low|(?:^|error:?\s*)insufficient[_ ](?:credit|credits|balance|quota)\b|(?:^|error:?\s*)credits exhausted\b|billing (?:account|error|limit|details|hard limit|not active|issue)|http(?:/[\d.]+)?\s+402\b|api error:\s*402\b|\byou(?:['’]re| are(?: all)?|['’]ve run| have run| ran) out of (?:credits|tokens|usage)\b|\byour (?:account|workspace) is out of (?:credits|tokens|usage)\b"),
+    ("rate_limit", r"rate_limit_error|rate_limit_exceeded|rate[- ]limit (?:exceeded|reached)|api error:\s*429\b|\b(?:error|status|code)(?:\s+code)?\W{0,3}429\b|too many requests|http(?:/[\d.]+)?\s+429\b"),
+    ("overloaded", r"overloaded_error|api error:\s*529\b|overloaded|http(?:/[\d.]+)?\s+529\b"),
 ]
 PROBLEMS = {
     "usage_limit": ("warning", "stopped on a Claude usage limit",
@@ -70,7 +72,7 @@ def classify(output_path, errors_path):
     result = data.get("result") if isinstance(data, dict) else raw
     text = ("" if result is None else str(result)) + "\n" + errors
     for status, pattern in PATTERNS:
-        if re.search(pattern, str(text), re.I):
+        if re.search(pattern, str(text), re.I | re.M):
             return status, details
     if not isinstance(data, dict):
         return "no_output", details

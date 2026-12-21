@@ -80,6 +80,7 @@ Long-lived agent loops fail when compaction rewrites hypotheses into facts, tool
 - **Single-Definition Visible States & Schema-Drift Repair:** Define every human- or agent-visible state once (shared schema/type + exhaustive display mapping + tests; delete dead states). Replace schema-drifted structured replies in conversation history with their canonical salvaged XML/JSON form and reset after `<= 3` consecutive drifts; require non-empty progress before storing summaries.
 - **Cycle & Streaming Loop Breakers:** Distinguish identical streaks from multi-call cycles (`2–4` steps) and runaway streaming repetition (`>= 16k` chars); exempt varied active test runs from hard retry shutoffs.
 - **Host, NT-Path & Async DB Safety:** Reject Windows NT-namespace prefixes (`\??\`, `\\.\`, `\\?\UNC\`) before OS path resolution, timeout startup context reads (`~5s`), keep sync DB calls off async event loops, and lock sandbox RPC bridges with constant-time tokens + allowlists + `stdin` file writes.
+- **Unattended Quota-Bounded Multi-Agent Runs:** For overnight or multi-account runners that mine backlogs, isolate pickers read-only, classify quota/limit exits without prose false positives, parse timezone-aware reset times, checkpoint worktrees with hooks disabled and stale-lock cleanup, contain POSIX/Windows child trees, and clean mined transcripts, follow [references/unattended-multi-agent-runs.md](references/unattended-multi-agent-runs.md).
 
 ---
 

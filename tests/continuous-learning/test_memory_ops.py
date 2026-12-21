@@ -93,6 +93,25 @@ def test_redact_json_pairs_keys_and_cookies():
     assert payload["config"]["dbPassword"] == "verySecretPass99"
 
 
+def test_redact_secrets_passphrase_and_word_boundary_pass_pwd():
+    res = redact_secrets(
+        'MYSQL_PWD=mySecret99 DB_PASS=otherPass99 passphrase=longSecretPass bypass=trueValue compass:northPoint passport:validCode',
+        generic=True,
+    )
+    assert "mySecret99" not in res["redacted"]
+    assert "otherPass99" not in res["redacted"]
+    assert "longSecretPass" not in res["redacted"]
+    assert "bypass=trueValue" in res["redacted"]
+    assert "compass:northPoint" in res["redacted"]
+    assert "passport:validCode" in res["redacted"]
+    assert res["counts"]["generic_password"] == 3
+
+    cleaned = redact_json({"db_pass": "verySecretPass99", "backup_passphrase": "anotherSecret99", "bypass": "trueValue"}, generic=True)
+    assert cleaned["db_pass"] == "<redacted type='generic_password'/>"
+    assert cleaned["backup_passphrase"] == "<redacted type='generic_password'/>"
+    assert cleaned["bypass"] == "trueValue"
+
+
 def test_actr_rank_preserves_recency_head_and_promotes_reinforced_older_notes():
     today = date(2026, 12, 16)
     day_ms = 86_400_000

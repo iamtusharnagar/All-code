@@ -89,6 +89,44 @@ class Classify(unittest.TestCase):
             "finished",
         )
 
+    def test_prose_mentions_in_error_text_do_not_spoof_limits_or_credit(self):
+        for text in (
+            "Added a usage limit to each API key.",
+            "Lowered the monthly limit for free accounts to 50 exports.",
+            "Fixed #429: the upload form now checks file size.",
+            "Reviewed PR 429 and updated the billing page.",
+            "The checkout now warns about insufficient credits before paying.",
+            "The billing page shows a Credits exhausted banner.",
+            "The editor no longer runs out of tokens on long files.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(
+                    self.status({"subtype": "error_during_execution", "is_error": True, "result": text})[0],
+                    "error",
+                )
+
+    def test_anchored_credit_and_http_429_variants_match(self):
+        self.assertEqual(
+            self.status({"subtype": "error_during_execution", "is_error": True, "result": "Credits exhausted: add credits to continue"})[0],
+            "credit",
+        )
+        self.assertEqual(
+            self.status({"subtype": "error_during_execution", "is_error": True, "result": "Insufficient credits with the API provider."})[0],
+            "credit",
+        )
+        self.assertEqual(
+            self.status({"subtype": "error_during_execution", "is_error": True, "result": "You're out of credits."})[0],
+            "credit",
+        )
+        self.assertEqual(
+            self.status({"subtype": "error_during_execution", "is_error": True, "result": '{"error": {"code": 429, "message": "slow down"}}'})[0],
+            "rate_limit",
+        )
+        self.assertEqual(
+            self.status({"subtype": "error_during_execution", "is_error": True, "result": "HTTP/1.1 429 Too Many Requests"})[0],
+            "rate_limit",
+        )
+
     def test_non_string_result_values_do_not_crash(self):
         self.assertEqual(self.status({"subtype": "error_during_execution", "is_error": True, "result": {"type": "rate_limit_error"}})[0], "rate_limit")
         self.assertEqual(self.status({"subtype": "error_during_execution", "is_error": True, "result": ["API Error: 529", "overloaded"]})[0], "overloaded")

@@ -371,9 +371,9 @@ _BUILTIN_PATTERNS: tuple[tuple[str, Callable[[str], bool], re.Pattern[str]], ...
 _GENERIC_PATTERNS: tuple[tuple[str, Callable[[str], bool], re.Pattern[str]], ...] = (
     (
         "generic_password",
-        lambda t: "passw" in t.lower() or "_pwd" in t.lower(),
+        lambda t: "passw" in t.lower() or "passphrase" in t.lower() or "pwd" in t.lower() or "pass" in t.lower(),
         re.compile(
-            _keyed_prefix(r"(?:\b[A-Za-z0-9_]*?(?:password|passwd)|\b[A-Za-z0-9_]+_pwd)") + _GENERIC_VAL,
+            _keyed_prefix(r"(?:\b[A-Za-z0-9_]*?(?:password|passwd|passphrase)|\b(?:[A-Za-z0-9]+[_-])+(?:pwd|pass)|\b(?:pwd|pass))") + _GENERIC_VAL,
             re.IGNORECASE,
         ),
     ),
@@ -458,7 +458,7 @@ def redact_secrets(
 
 _COOKIE_KEY_RE = re.compile(r"^(?:set-)?cookie$", re.IGNORECASE)
 _AUTH_KEY_RE = re.compile(r"^(?:proxy-)?authorization$", re.IGNORECASE)
-_GEN_PASS_KEY_RE = re.compile(r"(?:password|passwd)$|\w_pwd$", re.IGNORECASE)
+_GEN_PASS_KEY_RE = re.compile(r"(?:password|passwd|passphrase)$|(?:^|[_-])(?:pwd|pass)$", re.IGNORECASE)
 _GEN_TOK_KEY_RE = re.compile(r"(?:^|_)(?:secret|token|api_key)$", re.IGNORECASE)
 _WHOLE_GEN_VAL_RE = re.compile(rf"^{_GENERIC_VAL_CHAR}{{8,}}$")
 _KEYED_BEARER_RE = re.compile(rf"^([ \t]{{0,8}}Bearer[ \t]{{1,8}}){_GENERIC_VAL}", re.IGNORECASE)
