@@ -817,3 +817,25 @@ Modifications made in Allcode:
 - Omitted the standalone GitHub Actions / GitLab CI templates, `dashboard/` captures,
   `i18n/` docs, `demo-app/`, `assets/`, encrypted-artifact scripts, Claude-only
   plugin wrapper, and experimental Maestro record-and-replay / auto-repair loop.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `duozokker/bridge-anything`):
+
+`skills/allcode/modules/legacy-bridge/` contains material adapted from
+`duozokker/bridge-anything` (https://github.com/duozokker/bridge-anything),
+Copyright (c) 2026 Artesiana GmbH, licensed under the MIT License
+(`licenses/bridge-anything-MIT.txt`).
+
+Modifications made in Allcode:
+- Adapted the authorization, data-discovery, mapping, access-path, bridge
+  blueprint, and legal/data-protection workflows into a harness-neutral
+  `skills/allcode/modules/legacy-bridge/` module under Allcode's single
+  auto-invoked `/allcode` router (<20,000-byte `SKILL.md`).
+- Removed hardcoded external tool names (including `inspect_desktop_application`
+  and `audit_release_exposure`), client-specific MCP setup snippets, and the
+  OpenCoupler marketplace publishing step (`publish-to-opencoupler.md`).
+- Cross-linked Allcode's canonical `codebase-design` atomic idempotency guide,
+  `security-audit` MCP untrusted-label guidance, and `agent-systems`
+  local-daemon security checks, and added untrusted-input boundaries for
+  inspected binaries, files, rows, and logs.
