@@ -145,7 +145,7 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
       (r) => r.Shelf === "icons" && r["Use Mode"] === "use-directly"
     )
   );
-  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev", "60fps", "Osmo Supply", "orb-ui", "Originkit", "beUI", "Bencho", "affectUI", "BoardUI", "HorizonX"]) {
+  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev", "60fps", "Osmo Supply", "orb-ui", "Originkit", "beUI", "Bencho", "affectUI", "BoardUI", "HorizonX", "Prompt Motion", "Design Spells", "MotionSites.ai", "Awesmos"]) {
     const card = searchJson(name, "library", "-n", "10").find((r) => r.Library === name);
     assert.ok(card, `missing card for ${name}`);
     assert.equal(card["Use Mode"], "study-only", `${name} must stay study-only`);
@@ -257,6 +257,38 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
   assert.equal(horizonx["Repo URL"], "https://github.com/Mdx2025/horizonx-agent-plugin");
   assert.match(horizonx.License, /Drops License/i);
   assert.match(horizonx["Known Gaps"], /refund window/i);
+  const promptMotion = searchJson("Prompt Motion ai motion graphics showreel", "library", "-n", "5").find(
+    (r) => r.Library === "Prompt Motion"
+  );
+  assert.ok(promptMotion, "missing card for Prompt Motion");
+  assert.equal(promptMotion["Where To Look"], "https://prompt-motion.com/");
+  assert.equal(promptMotion["Repo URL"], "");
+  assert.match(promptMotion.License, /creators/i);
+  assert.match(promptMotion["Known Gaps"], /14-day/i);
+  const designSpells = searchJson("Design Spells easter egg micro-interaction", "library", "-n", "5").find(
+    (r) => r.Library === "Design Spells"
+  );
+  assert.ok(designSpells, "missing card for Design Spells");
+  assert.equal(designSpells["Where To Look"], "https://designspells.com/");
+  assert.equal(designSpells["Repo URL"], "");
+  assert.match(designSpells.License, /No open-source license/i);
+  assert.match(designSpells["Known Gaps"], /checkpoint/i);
+  const motionSites = searchJson("MotionSites.ai walk-in scroll-scrubbed 3d", "library", "-n", "5").find(
+    (r) => r.Library === "MotionSites.ai"
+  );
+  assert.ok(motionSites, "missing card for MotionSites.ai");
+  assert.equal(motionSites["Where To Look"], "https://motionsites.ai/");
+  assert.equal(motionSites["Repo URL"], "https://github.com/Motionsites-AI/walk-in-skill");
+  assert.match(motionSites.License, /MIT/i);
+  assert.match(motionSites["Known Gaps"], /excluded from MIT/i);
+  const awesmos = searchJson("Awesmos animated react blocks gradients", "library", "-n", "5").find(
+    (r) => r.Library === "Awesmos"
+  );
+  assert.ok(awesmos, "missing card for Awesmos");
+  assert.equal(awesmos["Where To Look"], "https://awesmos.com/");
+  assert.equal(awesmos["Repo URL"], "");
+  assert.match(awesmos.License, /no refunds/i);
+  assert.match(awesmos["Known Gaps"], /All Access/i);
 });
 
 test("asking to feel like a famous site finds the brand-looks card, which stays study-only and credited", () => {
@@ -319,6 +351,12 @@ test("technique cards answer everyday needs with an idea, open choices, and a ca
     ["context window token meter compaction bar summary slices capacity", "Context bar squeezes when compacted"],
     ["scroll fade blur header drawer modal internal scroll top edge opacity", "Scrolled edge blurs cleanly underneath"],
     ["playground live controls knobs preview shader texture editor tune", "Live knob strip beside a preview"],
+    ["swipe hold back navigation history stack browser tabs", "Swipe-and-hold peeks at history"],
+    ["hold like button boost super reaction playful reward", "Press-and-hold boosts a reaction"],
+    ["passport booklet page flip skeuomorphic keepsake travel summary", "Flipping booklet pages"],
+    ["scroll video walkthrough flythrough tour room physical space", "Scroll walks through a place"],
+    ["turntable mouse scrub cursor drag rotate video product angle", "Pointer turns a pre-shot clip"],
+    ["video poster first frame loading flash fallback reduced motion", "Still poster holds until film is ready"],
   ]) {
     const [top] = searchJson(need, "technique");
     assert.equal(top.Technique, expected, need);

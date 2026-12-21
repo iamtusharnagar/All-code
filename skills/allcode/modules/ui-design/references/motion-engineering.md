@@ -1,6 +1,6 @@
 # Motion & Animation Engineering
 
-Use this guide when motion goes beyond simple micro-hover feedback — choreography, spring physics, gesture dragging, shared-element FLIP transitions, or SVG line animation. For native iOS (`SwiftUI` / `UIKit`) motion audits, feedback states, `Motion.swift` systems, and handoff specs, read [ios-motion.md](ios-motion.md).
+Use this guide when motion goes beyond simple micro-hover feedback — choreography, spring physics, gesture dragging, shared-element FLIP transitions, or SVG line animation. For native iOS (`SwiftUI` / `UIKit`) motion audits, feedback states, `Motion.swift` systems, and handoff specs, read [ios-motion.md](ios-motion.md). For scroll-scrubbed walkthrough video, cursor-scrubbed clips, ambient video loops, and interactive Three.js GLB hero framing, read [web-video-and-3d.md](web-video-and-3d.md).
 
 ## Motion Discipline Principles
 

@@ -17,8 +17,8 @@ python "<module-dir>/design-intel/scripts/search.py" "<need + feeling + stack>" 
 python "<module-dir>/design-intel/scripts/search.py" "<what the person is doing>" --domain technique
 ```
 
-- `library`: 59 cards. What each one is great at, when to avoid it, licence, known problems, where to look, and its **Signature Look** (the giveaway that says a page came from it).
-- `technique`: 78 ideas in plain words, never code. Why it feels good, what to **leave open** for this project, what goes wrong, and the calm version for people who ask for less motion.
+- `library`: 63 cards. What each one is great at, when to avoid it, licence, known problems, where to look, and its **Signature Look** (the giveaway that says a page came from it).
+- `technique`: 84 ideas in plain words, never code. Why it feels good, what to **leave open** for this project, what goes wrong, and the calm version for people who ask for less motion.
 - For a ready GSAP recipe use `--domain gsap`. Timing, curves, and allowed properties always come from [motion-engineering.md](motion-engineering.md), not from a library's demo.
 
 Cards are cheap to read; live sites and source files are not. Read cards first and open at most **two to four** real sources per project.

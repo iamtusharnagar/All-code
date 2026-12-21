@@ -135,6 +135,7 @@ Use a live WebGL2 shader only when a static CSS/SVG texture cannot carry the Dir
 - **Release GPU buffers promptly:** On unmount/dispose, cancel the animation frame, disconnect observers and listeners, delete textures and programs, unbind buffers, and call `WEBGL_lose_context?.loseContext()` rather than waiting on garbage collection.
 - **Pair with platform guidance:** When applying shaders directly to interactive HTML controls instead of decorative surfaces, check `../modern-web/guides/visual-design/apply-webgl-shaders.md` for HTML-in-Canvas support and CSS fallbacks.
 - **Using `@paper-design/shaders` (`plain-base`, Apache-2.0):** Pin the exact `0.0.x` package version (breaking changes ship under patch versions), supply a static fallback when WebGL2 context creation fails, set `speed = 0` for reduced motion, and preserve `LICENSE` and `NOTICE` (`Powered by Paper Shaders: https://shaders.paper.design`) if redistributing shader source.
+- **Interactive Three.js GLB heroes & scrubbed video:** When the centerpiece is a rotatable 3D model or scroll-/pointer-driven video walkthrough rather than a shader surface, follow [web-video-and-3d.md](web-video-and-3d.md).
 
 ---
 

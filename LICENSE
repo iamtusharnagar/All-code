@@ -1045,3 +1045,27 @@ Modifications made in Allcode:
   `package-lock.json`, brand artwork, and conflicting house-style bans.
   `references/catalog.json` links to external recordings under their own
   licenses (recheck terms and include credits before publishing).
+
+---
+
+Third-Party Attribution & License Notice (MIT — `Motionsites-AI/walk-in-skill` & `Motionsites-AI/claude-skill` Section 1):
+
+`skills/allcode/modules/ui-design/references/web-video-and-3d.md` and plain-word
+entries in `skills/allcode/modules/ui-design/design-intel/data/`
+(`libraries.csv` card #62 and `techniques.csv` ideas #82–#84) adapt video and
+Three.js mechanics from `Motionsites-AI/walk-in-skill`
+(https://github.com/Motionsites-AI/walk-in-skill) and Section 1 (skill
+instructions, references, and scripts excluding `examples/` and `media/`) of
+`Motionsites-AI/claude-skill` (https://github.com/Motionsites-AI/claude-skill),
+Copyright (c) 2026 MotionSites, licensed under the MIT License
+(`licenses/motionsites-MIT.txt`).
+
+Modifications made in Allcode:
+- Distilled scroll-scrubbed frame-decoded video, ambient rAF loop fades,
+  cursor-scrub seek queues, and `Three.js` GLB rig/view-offset framing rules
+  into `references/web-video-and-3d.md`.
+- Omitted all © MotionSites `examples/` prompts, `media/` assets, credit-line
+  injections, conflicting house-style mandates, `shoot.py`, and builder-specific
+  prompt templates. `MotionSites.ai` (#62), `Prompt Motion` (#60), `Design Spells`
+  (#61), and `Awesmos` (#63) are recorded strictly as `study-only` cards with
+  zero proprietary code, prompts, videos, or media copied or bundled.
