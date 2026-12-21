@@ -145,7 +145,7 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
       (r) => r.Shelf === "icons" && r["Use Mode"] === "use-directly"
     )
   );
-  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev"]) {
+  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev", "60fps"]) {
     const card = searchJson(name, "library", "-n", "10").find((r) => r.Library === name);
     assert.ok(card, `missing card for ${name}`);
     assert.equal(card["Use Mode"], "study-only", `${name} must stay study-only`);
@@ -182,6 +182,15 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
   assert.equal(hover["Repo URL"], "");
   assert.match(hover.License, /no redistribution/i);
   assert.match(hover["Known Gaps"], /reduced-motion/i);
+  const fps = searchJson("60fps ios swiftui motion", "library", "-n", "5").find(
+    (r) => r.Library === "60fps"
+  );
+  assert.ok(fps, "missing card for 60fps");
+  assert.equal(fps["Where To Look"], "https://60fps.design/");
+  assert.equal(fps["Repo URL"], "https://github.com/60fps-Design/plugin");
+  assert.match(fps.License, /no scraping/i);
+  assert.match(fps.License, /MIT/i);
+  assert.match(fps["Known Gaps"], /iOS only/i);
 });
 
 test("asking to feel like a famous site finds the brand-looks card, which stays study-only and credited", () => {
@@ -221,6 +230,9 @@ test("technique cards answer everyday needs with an idea, open choices, and a ca
     ["scramble encrypt text decode cipher reveal", "Letters lock in after a brief scramble"],
     ["split flap origami crease hinge logo", "Split card flips on its crease"],
     ["variable font weight ripple hover bubble text", "Touched letters thicken"],
+    ["retry error offline second failure timestamp", "Second failure shows fresh time"],
+    ["refresh stale saved data background reload quiet indicator", "Saved content stays while refreshing"],
+    ["haptic tap feedback vibration confirmation ios", "Touch-only tap cue"],
   ]) {
     const [top] = searchJson(need, "technique");
     assert.equal(top.Technique, expected, need);

@@ -887,3 +887,26 @@ Modifications made in Allcode:
   `Transitions.dev` strictly as a `study-only` card (#49) with five plain-word
   ideas (#46–#50) in `design-intel/data/`. No transition CSS, React, or runtime
   snippets were copied or bundled.
+
+---
+
+Third-Party Attribution & License Notice (MIT skill text only — `60fps-Design/plugin`):
+
+`skills/allcode/modules/ui-design/references/ios-motion.md` and plain-word
+references added to `skills/allcode/modules/ui-design/design-intel/data/`
+(`libraries.csv` card #51 and `techniques.csv` ideas #56–#58) contain material
+adapted from the MIT-licensed skill text of `60fps-Design/plugin`
+(https://github.com/60fps-Design/plugin), Copyright (c) 2026 60fps.design,
+licensed under the MIT License (`licenses/60fps-plugin-MIT.txt`).
+
+Modifications made in Allcode:
+- Synthesized the five upstream skill texts (`find-animation-opportunities`,
+  `feedback-states`, `motion-system`, `motion-spec`, and `motion-reference`)
+  into one standalone, offline `ios-motion.md` reference cross-linked from
+  `ui-design/SKILL.md`, `native-platforms.md`, and `motion-engineering.md`.
+- Removed all hosted MCP server configs, `60fps_*` tool calls, OAuth/license-key
+  setup instructions, `xcrun mcpbridge` hooks, foreign plugin manifests, and the
+  logo asset.
+- Recorded `60fps` strictly as a `study-only` card (#51) with three plain-word
+  ideas (#56–#58) in `design-intel/data/`. No hosted `60fps.design` clips,
+  storyboards, or SwiftUI recreations were scraped, copied, or bundled.
