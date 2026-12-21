@@ -36,7 +36,7 @@ python "<module-dir>/design-intel/scripts/search.py" "<query>" --stack <stack>
 | `react` | 44 | React / Next.js rendering, memoization, bundle perf | `"rerender memo list" --domain react` |
 | `web` | 32 | Native/app interface & safe-area ergonomics | `"touch target safe area" --domain web` |
 | `library` | 48 | Design libraries and brand looks to study: strengths, licence, gaps, giveaway look ([library-study.md](library-study.md)) | `"enterprise dense table" --domain library -n 5` |
-| `technique` | 42 | Interaction ideas in plain words, to remake rather than copy | `"delete danger button" --domain technique` |
+| `technique` | 45 | Interaction ideas in plain words, to remake rather than copy | `"delete danger button" --domain technique` |
 
 ## 23 Supported Stacks (`--stack`)
 

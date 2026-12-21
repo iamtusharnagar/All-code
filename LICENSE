@@ -839,3 +839,25 @@ Modifications made in Allcode:
   `security-audit` MCP untrusted-label guidance, and `agent-systems`
   local-daemon security checks, and added untrusted-input boundaries for
   inspected binaries, files, rows, and logs.
+
+---
+
+Third-Party Attribution & License Notice (Apache-2.0 — `paper-design/shaders`):
+
+`skills/allcode/modules/ui-design/design-intel/data/` (`libraries.csv` card #36
+and `techniques.csv` ideas #33 and #43-#45) and
+`skills/allcode/modules/ui-design/references/effects.md` include plain-word
+ideas and WebGL2 runtime guidance studied from `paper-design/shaders`
+(https://github.com/paper-design/shaders), Copyright Lost Coast Labs, Inc.,
+licensed under the Apache License, Version 2.0
+(`licenses/paper-shaders-APACHE-2.0.txt`).
+
+Upstream `NOTICE` preserved:
+- Powered by Paper Shaders: https://shaders.paper.design
+
+Modifications made in Allcode:
+- No shader code, React wrappers, presets, or demo copy were copied or bundled.
+- Updated the `Paper Shaders` study card (`plain-base`), added three plain-word
+  surface/light ideas (`Fluted glass screen`, `Heat glow along a mark`,
+  `Edge lens warp and color split`), and summarized WebGL2 motion, pixel-cap,
+  precision, alpha, disposal, cross-document, and Safari pre-pass practices.

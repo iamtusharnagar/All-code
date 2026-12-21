@@ -153,6 +153,14 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
       assert.ok(card[field], `${name} needs ${field}`);
     }
   }
+  const paper = searchJson("Paper Shaders fluted glass cmyk", "library", "-n", "5").find(
+    (r) => r.Library === "Paper Shaders"
+  );
+  assert.ok(paper, "missing card for Paper Shaders");
+  assert.equal(paper["Use Mode"], "plain-base");
+  assert.equal(paper.License, "Apache-2.0");
+  assert.match(paper["Known Gaps"], /reduced-motion/i);
+  assert.match(paper["Known Gaps"], /WebGL2/i);
 });
 
 test("asking to feel like a famous site finds the brand-looks card, which stays study-only and credited", () => {
@@ -177,6 +185,9 @@ test("technique cards answer everyday needs with an idea, open choices, and a ca
     ["slow motion hover conveyor feed", "Time slows while you inspect"],
     ["stagger distance ripple cards", "Wave outward from the chosen item"],
     ["dial turntable inertia detent", "Flick to spin, catch on stops"],
+    ["fluted glass ribbed streaks", "Fluted glass screen"],
+    ["heatmap contour glow logo", "Heat glow along a mark"],
+    ["lens distortion chromatic aberration rim", "Edge lens warp and color split"],
   ]) {
     const [top] = searchJson(need, "technique");
     assert.equal(top.Technique, expected, need);
