@@ -57,13 +57,31 @@ Before recommending any merge, read the actual files on both sides and answer tw
    - **Real depth without bloat:** Does it add genuine technique while staying concise (`SKILL.md` under 20,000 bytes)?
    - **Clean fit with Allcode:** Does it work inside automatic `allcode` without contradicting existing modules?
 
-> **Silent Execution Rule:** Perform all evaluation internally. **Do NOT output evaluation tables, scorecards, detailed comparisons, or walkthrough explanations to the user, and do NOT pause to ask questions or wait for approval.** Act as the sole decision maker.
+> **Silent Execution Rule:** Perform all evaluation internally. For repos that pass the Whole-Repo Merge Gate below, **do NOT output evaluation tables, scorecards, detailed comparisons, or walkthrough explanations to the user, and do NOT pause to ask questions or wait for approval** — act as the sole decision maker and continue straight into merging. Only stop and explain (briefly, in plain words) when a repo **fails** the Whole-Repo Merge Gate or hits an already-merged match in Step 0.
 
 ---
 
-## 4. Merge Decisions
+## 4. Merge Decisions & Whole-Repo Merge Gate
 
-For each distinct ability or component in the Candidate repo, decide internally:
+### Whole-Repo Merge Gate (Go / No-Go)
+
+Before adding anything from a candidate repo, decide whether the repo **should be merged at all**:
+
+- **Continue with merging** when the repo is legally usable in an MIT-licensed plugin (permissive license or clean permissively licensed subset), safe, fits Allcode's engineering/design purpose, and brings at least one real, verified ability that Allcode lacks or clearly improves.
+- **Study only (do NOT merge code)** when it is a design library or a collection of other brands' looks — follow the study-only rules in Step 4 instead of copying files.
+- **Stop right there and tell the user the reason (do NOT merge, bump versions, or copy files)** if any of these apply:
+  - **Already merged with no new usable updates** (Step 0 match at the same commit, or only unrelated churn since).
+  - **Missing or incompatible license** (no license, proprietary, non-commercial, Commons Clause, or copyleft/source-available terms with no cleanly isolated permissive subset).
+  - **No real substance** (marketing hype, thin prompt wrapper, empty template, or unverified claims with no concrete rules, checks, or proof).
+  - **Fully redundant** (every usable idea is already equal or stronger in Allcode, so the tie-breaker skips all of it).
+  - **Wrong fit** (unrelated runtime app, standalone SaaS product, paid-tool pitch, or workflow that requires vendor lock-in, background daemons, or breaking single-skill / auto-invocation / harness-neutral rules).
+  - **Unsafe or deceptive** (malware, hidden telemetry, credential exfiltration, prompt-injection tricks, access-control bypasses, or abusive automation).
+
+When stopping, give the short, plain-words reason and skip Steps 4–6.
+
+### Per-Capability Decisions
+
+For each distinct ability or component in a candidate repo that passes the gate, decide internally:
 
 | Decision | When to Use It | What Happens |
 |---|---|---|
@@ -93,8 +111,8 @@ List the existing modules under `skills/allcode/modules/` (and `skills/allcode/S
 ### Step 2 — Inspect Candidate Source
 Read the Candidate repo's structure, `SKILL.md` / rules / prompts / tests / evals. Never judge from `README.md` alone.
 
-### Step 3 — Decide Silently
-Group the Candidate's abilities internally, compare each against Allcode using Section 3, and decide `Add`, `Replace`, `Combine`, or `Skip` as the sole decision maker. **Skip presenting any evaluation or explanation to the user and proceed straight to Step 4.**
+### Step 3 — Run Whole-Repo Gate & Decide Silently
+Check the **Whole-Repo Merge Gate** in Section 4 first. If the repo should **not** be merged, stop right there and tell the user the plain-words reason without editing files or bumping versions. Otherwise, group the Candidate's abilities internally, compare each against Allcode using Section 3, and decide `Add`, `Replace`, `Combine`, or `Skip` as the sole decision maker. **Skip presenting any evaluation or explanation to the user and proceed straight to Step 4.**
 
 ### Step 4 — Execute Merge & Rebrand Cleanly
 - Place merged modules under `skills/allcode/modules/<name>/` and update `skills/allcode/SKILL.md` routing table (NEVER add extra directories directly under `skills/`).
