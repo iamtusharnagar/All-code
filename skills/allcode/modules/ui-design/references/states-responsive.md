@@ -33,6 +33,15 @@ Every UI screen must implement all eight runtime states explicitly and enforce o
 - **Resilience & scale hardening:** Test `100+` character strings, emojis, Arabic/Persian/RTL/CJK, `1000+` row lists (paginate or virtualize), slow/offline/4xx/5xx/429 responses preserving user input, double-submit prevention, and clean teardown of timers/listeners/`AbortController` subscriptions on unmount.
 - **Print & HTML email adaptation:** On print views (`@media print`), drop nav/chrome, expand truncated links/URLs, preserve black-and-white contrast, and set page breaks cleanly; for transactional HTML email, target `<=600px` single-column inline CSS without relying on `:hover`.
 
+## Voice-Agent & Audio-Reactive States
+
+When a screen embeds a live voice assistant or audio-reactive indicator, separate **semantic state** from **motion volume** so background noise never fakes activity and silent responses never freeze the UI:
+
+- **Six core lifecycle states:** Answer one clear user question in adjacent visible text (never color or animation alone): `idle` (available, explicit start control), `connecting` (starting — do *not* imply the mic is live), `listening` (hearing the user, driven by microphone input), `thinking` (turn ended, work happening — calmer than speaking), `speaking` (remote agent audio playing — driven by output volume, with stop/interrupt control), and `error` (plain cause + recovery action).
+- **Separate directional audio envelopes:** Track `inputVolume` and `outputVolume` independently on a normalized `0–1` scale (`0` = silence, `0.5` = ordinary speech, `1` = uncommon peak; clamp non-finite values to `0`). Calibrate each source with `silenceFloor`, `speechReference`, and `speechPeak` anchors plus an elapsed-time envelope (faster rise, gentler fall, e.g., `~100ms` / `~400ms`), and reset envelopes on stop, disconnect, or error. Never reuse the microphone meter for speaking motion.
+- **Permission, interruption & recovery:** Request microphone access only after an explicit user click (never on page load). Follow real session state, not optimistic clicks; handle denied permission, missing mic, token failure, timeout, blocked autoplay, and unexpected disconnect with calm nearby copy. Stop remote-output motion the moment playback cancels on interruption, and keep a labeled stop/end button accessible outside any animated canvas or shader artwork.
+- **Reduced motion, idle loops & WebGL fallback:** Stop or freeze ambient loops when `prefers-reduced-motion: reduce`, `document.hidden`, or off screen — never leave a `requestAnimationFrame` loop spinning on idle, error, or unchanged reduced-motion frames. Provide a static CSS surface fallback if WebGL context creation fails.
+
 ## Viewport Verification Gate
 
 Before marking responsive UI complete, inspect renders or DOM bounds at `375px` (mobile), `768–1024px` (tablet), and `1440px` (desktop):
@@ -42,4 +51,4 @@ Before marking responsive UI complete, inspect renders or DOM bounds at `375px` 
 
 ---
 
-Part of Allcode `ui-design`: 8-state coverage and responsive invariants adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), Apache-2.0 / CC BY 4.0 / MIT.
+Part of Allcode `ui-design`: 8-state coverage and responsive invariants adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), Apache-2.0 / CC BY 4.0 / MIT; voice-agent lifecycle states and directional audio-calibration principles adapted from [exprmntl/orb-ui](https://github.com/exprmntl/orb-ui), MIT.

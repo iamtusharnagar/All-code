@@ -910,3 +910,25 @@ Modifications made in Allcode:
 - Recorded `60fps` strictly as a `study-only` card (#51) with three plain-word
   ideas (#56–#58) in `design-intel/data/`. No hosted `60fps.design` clips,
   storyboards, or SwiftUI recreations were scraped, copied, or bundled.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `exprmntl/orb-ui`):
+
+The `Voice-Agent & Audio-Reactive States` section of
+`skills/allcode/modules/ui-design/references/states-responsive.md` and plain-word
+references added to `skills/allcode/modules/ui-design/design-intel/data/`
+(`libraries.csv` card #53 and `techniques.csv` ideas #63–#64) contain material
+adapted from the documentation and design principles of `exprmntl/orb-ui`
+(https://github.com/exprmntl/orb-ui), Copyright (c) 2026 Alexander Chen,
+licensed under the MIT License (`licenses/orb-ui-MIT.txt`).
+
+Modifications made in Allcode:
+- Distilled the six-state voice-agent lifecycle, separate directional input/output
+  audio envelopes, silence/speech/peak calibration anchors, explicit permission
+  timing, and interruption/recovery accessibility rules into a framework-neutral
+  reference section while adding reduced-motion, hidden-tab loop pausing, and
+  WebGL fallback safeguards.
+- Recorded `orb-ui` strictly as a `study-only` card (#53) with two plain-word
+  ideas (#63–#64) in `design-intel/data/`. No `orb-ui` React component code,
+  shaders, provider adapters, demo fixtures, or assets were copied or bundled.

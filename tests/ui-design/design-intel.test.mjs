@@ -145,7 +145,7 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
       (r) => r.Shelf === "icons" && r["Use Mode"] === "use-directly"
     )
   );
-  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev", "60fps"]) {
+  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev", "60fps", "Osmo Supply", "orb-ui", "Originkit"]) {
     const card = searchJson(name, "library", "-n", "10").find((r) => r.Library === name);
     assert.ok(card, `missing card for ${name}`);
     assert.equal(card["Use Mode"], "study-only", `${name} must stay study-only`);
@@ -191,6 +191,32 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
   assert.match(fps.License, /no scraping/i);
   assert.match(fps.License, /MIT/i);
   assert.match(fps["Known Gaps"], /iOS only/i);
+  const osmo = searchJson("Osmo Supply webflow gsap vault", "library", "-n", "5").find(
+    (r) => r.Library === "Osmo Supply"
+  );
+  assert.ok(osmo, "missing card for Osmo Supply");
+  assert.equal(osmo["Where To Look"], "https://www.osmo.supply/");
+  assert.equal(osmo["Repo URL"], "");
+  assert.match(osmo.License, /no redistribution/i);
+  assert.match(osmo["Known Gaps"], /reduced-motion/i);
+  const orb = searchJson("orb-ui voice agent orb", "library", "-n", "5").find(
+    (r) => r.Library === "orb-ui"
+  );
+  assert.ok(orb, "missing card for orb-ui");
+  assert.equal(orb["Where To Look"], "https://orb-ui.com/");
+  assert.equal(orb["Repo URL"], "https://github.com/exprmntl/orb-ui");
+  assert.equal(orb.License, "MIT");
+  assert.match(orb["Known Gaps"], /prefers-reduced-motion/i);
+  assert.match(orb["Known Gaps"], /Radial lacks a CSS fallback/i);
+  const origin = searchJson("Originkit animated framer mcp", "library", "-n", "5").find(
+    (r) => r.Library === "Originkit"
+  );
+  assert.ok(origin, "missing card for Originkit");
+  assert.equal(origin["Where To Look"], "https://www.originkit.dev/");
+  assert.equal(origin["Repo URL"], "https://github.com/vellum-ai/originkit");
+  assert.match(origin.License, /no templates/i);
+  assert.match(origin.License, /MIT/i);
+  assert.match(origin["Known Gaps"], /daily caps/i);
 });
 
 test("asking to feel like a famous site finds the brand-looks card, which stays study-only and credited", () => {
@@ -233,6 +259,16 @@ test("technique cards answer everyday needs with an idea, open choices, and a ca
     ["retry error offline second failure timestamp", "Second failure shows fresh time"],
     ["refresh stale saved data background reload quiet indicator", "Saved content stays while refreshing"],
     ["haptic tap feedback vibration confirmation ios", "Touch-only tap cue"],
+    ["sticky header theme switch scroll band light dark invert", "Page switches ink with each band"],
+    ["before after split slider compare image drag divider", "Drag divider compares two views"],
+    ["multi step form receipt live summary order cart tally", "Summary grows like a printed receipt"],
+    ["hotspot product photo pins dots callout modal annotation", "Pins on a photo open details"],
+    ["voice agent turn taking listening speaking orb reactive", "Opposing motion separates speaker turns"],
+    ["audio meter volume calibration silence floor speech envelope", "Silence floor calms noisy meters"],
+    ["pixel reveal mosaic grid dissolve sweep image entrance", "Blocks dissolve to uncover an image"],
+    ["sticker peel curl corner drag shadow badge", "Flat sticker peels at the edge"],
+    ["pixelate blur sharpen proximity scroll reveal preview", "Pixel blur sharpens on approach"],
+    ["card stack swipe deck flick fan cycle carousel", "Fanned stack flicks top to back"],
   ]) {
     const [top] = searchJson(need, "technique");
     assert.equal(top.Technique, expected, need);
