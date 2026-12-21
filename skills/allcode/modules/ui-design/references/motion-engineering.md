@@ -62,7 +62,24 @@ Keep default utility screens still; add at most **one** scroll-linked pattern pe
 - **Keyboard-accessible drag, search & command palette:** Pair pointer drag reordering with arrow-key reordering + `aria-live` announcements (`grab`/`grabbing`, 50% ghost, `1px` drop rule); debounce live search `250ms` with `<mark>` matches and polite result counts; keep `Cmd+K`/`/` command palette input focused while moving highlight via `transform`.
 - **Verified numeric roll & pausable >5s loops:** Tween real user-supplied figures on load via `Intl.NumberFormat` (`400–800ms`, `aria-live="polite"` final value); any marquee, video, or ambient motion running `> 5s` must pause off-screen, on hover/focus, and under reduced motion with a visible Pause/Play button.
 - **Transient UI dwell time:** Keep temporary text (toasts, banners, captions, timed reveals) visible for at least `max(4s, wordCount * 400ms + 2s)` — plus full audio duration and a brief breathing beat when voiced — or require manual user advance. Flag shorter auto-dismiss timers as readability defects.
+- **Focus rings & composite keyboard highlights never animate (`0ms`):** Never transition `outline`, ring width, offset, or color on `:focus-visible`, input focus borders, or active menu/listbox/grid highlights (`data-highlighted`).
+- **Press, loading & progress discipline:** On `:active` (or keyboard `data-pressed`), dip buttons lightly (`0.97` text, `0.95` icon — never below `0.95`); darken large cards/rows instead of scaling them, and skip press motion on disabled or loading buttons. Delay loading indicators `~300ms` so fast work flashes nothing, hold them `>= 500ms` once visible, and lock button width / card height while loading. Determinate progress eases forward only (resets jump straight to `0`).
+- **First-render & collection restraint:** Controls that start checked/open render in place with no enter motion. Skip enter and FLIP motion on first render, live search/filter updates, pagination, virtualized lists, and lists over `~50` visible items. Fade removed list items out *before* collapsing the gap (`grid-template-rows: 1fr -> 0fr`), and fade content out before its container shrinks (and back in after it grows).
+- **One-shot restarts & revert timers:** Clear timers that revert transient states (`Copied`, error hold) on re-trigger, and restart one-shot feedback (shake, pop, draw) cleanly without queuing.
+
+## Usage-First Timing & Offline Motion Scan (`motion-scan.mjs`)
+
+Judge every duration, easing, scale, travel distance, and delay by **what the component does**, never by snapping to the nearest number (a `300ms` modal close is wrong because modal closes target `~150ms`, not because `300ms` is far from a grid step). Keep standard exits shorter and flatter than opens, and never bounce or delay a close.
+
+Run the bundled zero-dependency static motion scanner from the target project's working directory:
+
+```bash
+node "<module-dir>/scripts/motion-scan.mjs" [dir] [--mode polish] [--min-score <n>] [--json|--md]
+node "<module-dir>/scripts/motion-scan.mjs" [dir] --compare before.json
+```
+
+It scans CSS/SCSS/LESS, HTML `<style>` blocks, Vue/Svelte files, CSS-in-JS template literals, Tailwind motion utilities, and Framer Motion props across 66 component profiles (reporting a capped 0–100 score, `off-scale`, `recipe-mismatch`, `hover-without-transition`, `layout-animation`, `transition-all` with exact changed properties, `var()`-resolved `slow-duration`, `no-reduced-motion`, and plain-language `--compare` diffs). Exit code `2` signals a score below `--min-score`.
 
 ---
 
-Part of Allcode `ui-design`: motion physics, gesture mechanics, scroll choreography, microinteraction contracts, continuity checks, and compositor performance adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), and [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) (Apache-2.0 / CC BY 4.0 / MIT) plus MIT motion skills by Emil Kowalski (`emilkowalski/skills`) & Matthew Blode (`mblode/agent-skills`).
+Part of Allcode `ui-design`: motion physics, gesture mechanics, scroll choreography, microinteraction contracts, continuity checks, offline static motion scanning, and compositor performance adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline), and [Jakubantalik/transitions.dev](https://github.com/Jakubantalik/transitions.dev) (MIT tooling & motion rules only; no library snippets) (Apache-2.0 / CC BY 4.0 / MIT) plus MIT motion skills by Emil Kowalski (`emilkowalski/skills`) & Matthew Blode (`mblode/agent-skills`).

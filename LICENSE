@@ -861,3 +861,29 @@ Modifications made in Allcode:
   surface/light ideas (`Fluted glass screen`, `Heat glow along a mark`,
   `Edge lens warp and color split`), and summarized WebGL2 motion, pixel-cap,
   precision, alpha, disposal, cross-document, and Safari pre-pass practices.
+
+---
+
+Third-Party Attribution & License Notice (MIT tooling only — `Jakubantalik/transitions.dev`):
+
+`skills/allcode/modules/ui-design/scripts/motion-scan.mjs`,
+`skills/allcode/modules/ui-design/scripts/motion-scan/`,
+`tests/ui-design/motion-scan.test.mjs`, and selected motion-discipline rules in
+`skills/allcode/modules/ui-design/references/motion-engineering.md` contain
+material adapted from the MIT-licensed tooling directories (`agent/lib/` and
+`build/ds/static/_motion-rules.md`) of `Jakubantalik/transitions.dev`
+(https://github.com/Jakubantalik/transitions.dev), Copyright (c) 2026 Jakub
+Antalik / Transitions.dev, licensed under the MIT License
+(`licenses/transitions-dev-MIT.txt`).
+
+Modifications made in Allcode:
+- Adapted the zero-dependency static motion scanner (`walk.mjs`, `css.mjs`,
+  `catalog.mjs`, `recipe-specs.json`, `rules.mjs`, `components.mjs`, `scan.mjs`,
+  `describe.mjs`, `report.mjs`) into offline CLI `motion-scan.mjs`, removing all
+  hosted worker/API calls, GitHub Action PR bots, license-key/signup flows, and
+  paid-plan upsells, neutralizing component tiers to `standard`/`extended`, and
+  aligning easing classification with Allcode's drawer and symmetric S-curves.
+- Omitted all non-MIT `transitions/`, `skills/`, and snippet collections; recorded
+  `Transitions.dev` strictly as a `study-only` card (#49) with five plain-word
+  ideas (#46–#50) in `design-intel/data/`. No transition CSS, React, or runtime
+  snippets were copied or bundled.
