@@ -145,7 +145,7 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
       (r) => r.Shelf === "icons" && r["Use Mode"] === "use-directly"
     )
   );
-  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev", "60fps", "Osmo Supply", "orb-ui", "Originkit"]) {
+  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev", "60fps", "Osmo Supply", "orb-ui", "Originkit", "beUI", "Bencho", "affectUI", "BoardUI", "HorizonX"]) {
     const card = searchJson(name, "library", "-n", "10").find((r) => r.Library === name);
     assert.ok(card, `missing card for ${name}`);
     assert.equal(card["Use Mode"], "study-only", `${name} must stay study-only`);
@@ -217,6 +217,46 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
   assert.match(origin.License, /no templates/i);
   assert.match(origin.License, /MIT/i);
   assert.match(origin["Known Gaps"], /daily caps/i);
+  const beui = searchJson("beUI react native motion pill", "library", "-n", "5").find(
+    (r) => r.Library === "beUI"
+  );
+  assert.ok(beui, "missing card for beUI");
+  assert.equal(beui["Where To Look"], "https://beui.dev/");
+  assert.equal(beui["Repo URL"], "https://github.com/starc007/ui-components");
+  assert.match(beui.License, /MIT/i);
+  assert.match(beui["Known Gaps"], /sales prompt/i);
+  const bencho = searchJson("Bencho sound knob tactile micro interaction", "library", "-n", "5").find(
+    (r) => r.Library === "Bencho"
+  );
+  assert.ok(bencho, "missing card for Bencho");
+  assert.equal(bencho["Where To Look"], "https://bencho.dev/");
+  assert.equal(bencho["Repo URL"], "https://github.com/cabralorenzo/bencho");
+  assert.match(bencho.License, /MIT/i);
+  assert.match(bencho["Known Gaps"], /23 of 44/i);
+  const affectui = searchJson("affectUI single file tool call approval", "library", "-n", "5").find(
+    (r) => r.Library === "affectUI"
+  );
+  assert.ok(affectui, "missing card for affectUI");
+  assert.equal(affectui["Where To Look"], "https://www.affectui.com/");
+  assert.equal(affectui["Repo URL"], "https://github.com/flohoeller/affectui");
+  assert.match(affectui.License, /MIT/i);
+  assert.match(affectui["Known Gaps"], /72\/75 reduced-motion/i);
+  const boardui = searchJson("BoardUI react aria rtl design system", "library", "-n", "5").find(
+    (r) => r.Library === "BoardUI"
+  );
+  assert.ok(boardui, "missing card for BoardUI");
+  assert.equal(boardui["Where To Look"], "https://www.boardui.com/");
+  assert.equal(boardui["Repo URL"], "https://github.com/BoardUI/boardui");
+  assert.match(boardui.License, /MIT/i);
+  assert.match(boardui["Known Gaps"], /24 of 183/i);
+  const horizonx = searchJson("HorizonX shaders textures mockups logoipsum", "library", "-n", "5").find(
+    (r) => r.Library === "HorizonX"
+  );
+  assert.ok(horizonx, "missing card for HorizonX");
+  assert.equal(horizonx["Where To Look"], "https://horizonx.so/");
+  assert.equal(horizonx["Repo URL"], "https://github.com/Mdx2025/horizonx-agent-plugin");
+  assert.match(horizonx.License, /Drops License/i);
+  assert.match(horizonx["Known Gaps"], /refund window/i);
 });
 
 test("asking to feel like a famous site finds the brand-looks card, which stays study-only and credited", () => {
@@ -269,6 +309,16 @@ test("technique cards answer everyday needs with an idea, open choices, and a ca
     ["sticker peel curl corner drag shadow badge", "Flat sticker peels at the edge"],
     ["pixelate blur sharpen proximity scroll reveal preview", "Pixel blur sharpens on approach"],
     ["card stack swipe deck flick fan cycle carousel", "Fanned stack flicks top to back"],
+    ["modal dialog sheet drawer exit inert pointer events click through", "Closing overlay steps aside at once"],
+    ["dynamic island pill morph compact expand status live activity capsule", "Pill stretches to hold changing states"],
+    ["api key password balance reveal mask hold peek privacy countdown", "Press and hold peeks at a secret"],
+    ["slide to confirm swipe unlock rail threshold commit gesture", "Slide track across a line to commit"],
+    ["3d donut ring chart flat toggle perspective spending budget", "Ring chart stands up or lies flat"],
+    ["agent tool call disclosure accordion expandable summary log timer retry", "Tool call unfolds from one quiet line"],
+    ["approval card decision history resolved fold audit trail undo", "Resolved choice folds into its record"],
+    ["context window token meter compaction bar summary slices capacity", "Context bar squeezes when compacted"],
+    ["scroll fade blur header drawer modal internal scroll top edge opacity", "Scrolled edge blurs cleanly underneath"],
+    ["playground live controls knobs preview shader texture editor tune", "Live knob strip beside a preview"],
   ]) {
     const [top] = searchJson(need, "technique");
     assert.equal(top.Technique, expected, need);

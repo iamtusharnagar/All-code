@@ -932,3 +932,58 @@ Modifications made in Allcode:
 - Recorded `orb-ui` strictly as a `study-only` card (#53) with two plain-word
   ideas (#63–#64) in `design-intel/data/`. No `orb-ui` React component code,
   shaders, provider adapters, demo fixtures, or assets were copied or bundled.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `starc007/ui-components` / `beUI`):
+
+Two concise UI engineering rules in `skills/allcode/modules/ui-design/references/`
+(`motion-engineering.md` presence-gated exiting overlays and top-level backdrop
+layering; `accessibility-forms.md` render-time identity-based roving `tabindex`
+cursors) and plain-word entries in `design-intel/data/` (`libraries.csv` card #55
+and `techniques.csv` ideas #69–#70) adapt principles from `starc007/ui-components`
+(https://github.com/starc007/ui-components), Copyright (c) 2026 Saurabh Chauhan,
+licensed under the MIT License (`licenses/beui-MIT.txt`).
+
+Modifications made in Allcode:
+- Distilled the presence-gated exit (`inert` + `pointer-events: none` during exit),
+  top-level backdrop separation, and render-time identity-cursor rules into
+  Allcode's canonical `ui-design` guides.
+- Omitted all component source, native files, sound files, Pro sales prompts, and
+  hosted registry configs; `beUI` is recorded strictly as a `study-only` card.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `flohoeller/affectui`):
+
+The `AI-Agent Action & Run States` section in
+`skills/allcode/modules/ui-design/references/states-responsive.md` and plain-word
+entries in `design-intel/data/` (`libraries.csv` card #57 and `techniques.csv`
+ideas #74–#76) adapt principles from `flohoeller/affectui`
+(https://github.com/flohoeller/affectui), Copyright (c) 2026 Florian Höller
+(adfects), licensed under the MIT License (`licenses/affectui-MIT.txt`).
+
+Modifications made in Allcode:
+- Distilled the single-live-cue, lasting-decision-record, and node-local cost
+  display principles into `states-responsive.md` without vendor styling rules.
+- Omitted all `.tsx` component files, `--aui-` token configs, and Pro references;
+  `affectUI` is recorded strictly as a `study-only` card.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `BoardUI/boardui`):
+
+The scrolled blur-fade per-layer opacity rule and `<= 4px` live transition blur
+cap in `skills/allcode/modules/ui-design/references/motion-engineering.md` and
+plain-word entries in `design-intel/data/` (`libraries.csv` card #58 and
+`techniques.csv` idea #77) adapt principles from `BoardUI/boardui`
+(https://github.com/BoardUI/boardui), Copyright (c) 2026 Mertcan Dundar Esmergul
+(BoardUI), licensed under the MIT License (`licenses/boardui-MIT.txt`).
+
+Modifications made in Allcode:
+- Distilled the backdrop-root fix (opacity per layer, never on the overlay parent)
+  and panel transition blur cap into `motion-engineering.md`.
+- Omitted all component source, templates, BYOK chat starter code, Tailwind token
+  sheets, and MCP setup configs; `BoardUI` is recorded strictly as a `study-only`
+  card. `Bencho` (#56) and `HorizonX` (#59) are also recorded strictly as
+  `study-only` cards with zero code, audio, or assets copied or bundled.

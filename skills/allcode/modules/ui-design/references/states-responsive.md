@@ -42,6 +42,14 @@ When a screen embeds a live voice assistant or audio-reactive indicator, separat
 - **Permission, interruption & recovery:** Request microphone access only after an explicit user click (never on page load). Follow real session state, not optimistic clicks; handle denied permission, missing mic, token failure, timeout, blocked autoplay, and unexpected disconnect with calm nearby copy. Stop remote-output motion the moment playback cancels on interruption, and keep a labeled stop/end button accessible outside any animated canvas or shader artwork.
 - **Reduced motion, idle loops & WebGL fallback:** Stop or freeze ambient loops when `prefers-reduced-motion: reduce`, `document.hidden`, or off screen — never leave a `requestAnimationFrame` loop spinning on idle, error, or unchanged reduced-motion frames. Provide a static CSS surface fallback if WebGL context creation fails.
 
+## AI-Agent Action & Run States
+
+When rendering autonomous agent activity (tool calls, plans, approvals, token/context meters, or multi-agent trees), keep the interface truthful and calm:
+
+- **One live animated cue per area:** Keep at most one active shimmer/spinner/orbit cue per message, card, panel, or composer — never two competing live animations side by side. Quiet neutral chrome carries status summaries instead of glowing borders or rainbow pills.
+- **Keep resolved choices visible:** After a user approves, edits, or denies an agent action, condense the card into a lasting one-line record showing the verdict (plus undo where reversible) instead of silently removing it.
+- **Node-local costs & real state:** Supply each step's own cost, duration, and token count rather than pre-summed totals that parents double-count; wire labels and statuses strictly to live runtime events (never leave demo strings such as fake web-search status text when no search ran).
+
 ## Viewport Verification Gate
 
 Before marking responsive UI complete, inspect renders or DOM bounds at `375px` (mobile), `768–1024px` (tablet), and `1440px` (desktop):
@@ -51,4 +59,4 @@ Before marking responsive UI complete, inspect renders or DOM bounds at `375px` 
 
 ---
 
-Part of Allcode `ui-design`: 8-state coverage and responsive invariants adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), Apache-2.0 / CC BY 4.0 / MIT; voice-agent lifecycle states and directional audio-calibration principles adapted from [exprmntl/orb-ui](https://github.com/exprmntl/orb-ui), MIT.
+Part of Allcode `ui-design`: 8-state coverage and responsive invariants adapted from [nexu-io/open-design](https://github.com/nexu-io/open-design), [Nutlope/hallmark](https://github.com/nutlope/hallmark), [pbakaus/impeccable](https://github.com/pbakaus/impeccable), and [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), Apache-2.0 / CC BY 4.0 / MIT; voice-agent lifecycle states and directional audio-calibration principles adapted from [exprmntl/orb-ui](https://github.com/exprmntl/orb-ui), MIT; AI-agent action & run state rules adapted from [flohoeller/affectui](https://github.com/flohoeller/affectui), MIT.
