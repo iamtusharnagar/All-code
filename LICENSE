@@ -1069,3 +1069,24 @@ Modifications made in Allcode:
   prompt templates. `MotionSites.ai` (#62), `Prompt Motion` (#60), `Design Spells`
   (#61), and `Awesmos` (#63) are recorded strictly as `study-only` cards with
   zero proprietary code, prompts, videos, or media copied or bundled.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `xxtomm/spell-ui`):
+
+One WebGL tile-rendering rule in `skills/allcode/modules/ui-design/references/effects.md`
+(sharing a single offscreen WebGL canvas blitted into 2D `<canvas>` targets to
+avoid active context limits) adapts a pattern from `xxtomm/spell-ui`
+(https://github.com/xxtomm/spell-ui, `registry/spell-ui/fallback-avatar.tsx`),
+Copyright (c) 2025 Spell UI, licensed under the MIT License
+(`licenses/spell-ui-MIT.txt`).
+
+Modifications made in Allcode:
+- Distilled the shared offscreen WebGL-to-2D-canvas pattern as prose guidance in
+  `references/effects.md` with static-rest and `prefers-reduced-motion` guards.
+- Omitted all component TSX files, site branding, docs design, and assets.
+  `Spell UI` (#64), `Haikei` (#65, proprietary web app by z creative labs GmbH),
+  `Realtime Colors` (#66, CC BY-NC-ND 4.0 archived repo/website — generated
+  palettes unrestricted), and `Webzibition (Codrops)` (#67, editorial showcase of
+  third-party sites) are recorded strictly as `study-only` cards with zero
+  component source, generator code, CC BY-NC-ND material, or site assets bundled.

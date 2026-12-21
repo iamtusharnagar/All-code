@@ -145,7 +145,7 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
       (r) => r.Shelf === "icons" && r["Use Mode"] === "use-directly"
     )
   );
-  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev", "60fps", "Osmo Supply", "orb-ui", "Originkit", "beUI", "Bencho", "affectUI", "BoardUI", "HorizonX", "Prompt Motion", "Design Spells", "MotionSites.ai", "Awesmos"]) {
+  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev", "60fps", "Osmo Supply", "orb-ui", "Originkit", "beUI", "Bencho", "affectUI", "BoardUI", "HorizonX", "Prompt Motion", "Design Spells", "MotionSites.ai", "Awesmos", "Spell UI", "Haikei", "Realtime Colors", "Webzibition (Codrops)"]) {
     const card = searchJson(name, "library", "-n", "10").find((r) => r.Library === name);
     assert.ok(card, `missing card for ${name}`);
     assert.equal(card["Use Mode"], "study-only", `${name} must stay study-only`);
@@ -289,6 +289,38 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
   assert.equal(awesmos["Repo URL"], "");
   assert.match(awesmos.License, /no refunds/i);
   assert.match(awesmos["Known Gaps"], /All Access/i);
+  const spell = searchJson("Spell UI perspective book signature avatar", "library", "-n", "5").find(
+    (r) => r.Library === "Spell UI"
+  );
+  assert.ok(spell, "missing card for Spell UI");
+  assert.equal(spell["Where To Look"], "https://spell.sh/");
+  assert.equal(spell["Repo URL"], "https://github.com/xxtomm/spell-ui");
+  assert.match(spell.License, /MIT/i);
+  assert.match(spell["Known Gaps"], /Zero of 33/i);
+  const haikei = searchJson("Haikei svg blob wave low poly", "library", "-n", "5").find(
+    (r) => r.Library === "Haikei"
+  );
+  assert.ok(haikei, "missing card for Haikei");
+  assert.equal(haikei.Shelf, "design tool");
+  assert.equal(haikei["Where To Look"], "https://haikei.app/");
+  assert.equal(haikei["Repo URL"], "");
+  assert.match(haikei.License, /competing design generator/i);
+  const realtimeColors = searchJson("Realtime Colors palette visualizer contrast oklch", "library", "-n", "5").find(
+    (r) => r.Library === "Realtime Colors"
+  );
+  assert.ok(realtimeColors, "missing card for Realtime Colors");
+  assert.equal(realtimeColors.Shelf, "design tool");
+  assert.equal(realtimeColors["Where To Look"], "https://www.realtimecolors.com/");
+  assert.equal(realtimeColors["Repo URL"], "https://github.com/juxtopposed/realtimecolors");
+  assert.match(realtimeColors.License, /CC BY-NC-ND 4\.0/i);
+  const webzibition = searchJson("Webzibition Codrops exhibition creative websites", "library", "-n", "5").find(
+    (r) => r.Library === "Webzibition (Codrops)"
+  );
+  assert.ok(webzibition, "missing card for Webzibition (Codrops)");
+  assert.equal(webzibition.Shelf, "brand looks");
+  assert.equal(webzibition["Where To Look"], "https://tympanus.net/codrops/webzibition/");
+  assert.equal(webzibition["Repo URL"], "");
+  assert.match(webzibition["Known Gaps"], /HTTP 403/i);
 });
 
 test("asking to feel like a famous site finds the brand-looks card, which stays study-only and credited", () => {
@@ -357,6 +389,12 @@ test("technique cards answer everyday needs with an idea, open choices, and a ca
     ["scroll video walkthrough flythrough tour room physical space", "Scroll walks through a place"],
     ["turntable mouse scrub cursor drag rotate video product angle", "Pointer turns a pre-shot clip"],
     ["video poster first frame loading flash fallback reduced motion", "Still poster holds until film is ready"],
+    ["signature calligraphy handwriting mask reveal vector stroke", "Wide brush mask reveals filled lettering"],
+    ["line chart rounded vertices clip reveal tooltip snap", "Rounded corners soften a line chart"],
+    ["deterministic avatar hash oklch gradient shared canvas", "Seeded swatches share one renderer"],
+    ["music media card vinyl disc spin cover art playback", "Disc slides out only while playing"],
+    ["svg divider layered waves peaks steps organic contour", "Layered vector contours frame a band"],
+    ["color palette preview semantic roles contrast check lock", "Test palette roles on a real page"],
   ]) {
     const [top] = searchJson(need, "technique");
     assert.equal(top.Technique, expected, need);
