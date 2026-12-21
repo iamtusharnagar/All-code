@@ -38,7 +38,7 @@ Load specialized references as needed:
 - [references/ux-and-deliverables.md](references/ux-and-deliverables.md) — UX laws, live-URL Brand Truth protocol, comp medium inventory, `DESIGN.md` spec, UX copy/onboarding, and deliverable playbooks.
 - [references/critique-and-audit.md](references/critique-and-audit.md) — Five lenses, Nielsen/persona rubrics, Hero-First + cold subagent reviews, `design-audit.mjs`, and clone audits.
 - [references/design-intel.md](references/design-intel.md) — Offline BM25 lookup across 14 domains & 23 stacks, `--design-system` dials/DTCG tokens/preview, and `MASTER.md` persistence.
-- [references/library-study.md](references/library-study.md) — Learn from 49 UI/motion/icon/font/brand-look sources without cloning.
+- [references/library-study.md](references/library-study.md) — Learn from 50 UI/motion/icon/font/brand-look sources without cloning.
 - [references/pptx-fidelity.md](references/pptx-fidelity.md) — HTML deck -> `python-pptx` footer rails, cursor flow, and 5-layer font rules.
 
 ## Run It

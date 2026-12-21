@@ -145,7 +145,7 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
       (r) => r.Shelf === "icons" && r["Use Mode"] === "use-directly"
     )
   );
-  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev"]) {
+  for (const name of ["motion-primitives", "Watermelon UI", "React Bits", "Animate UI", "Aceternity UI", "Hairline", "Transitions.dev", "Hover.dev"]) {
     const card = searchJson(name, "library", "-n", "10").find((r) => r.Library === name);
     assert.ok(card, `missing card for ${name}`);
     assert.equal(card["Use Mode"], "study-only", `${name} must stay study-only`);
@@ -174,6 +174,14 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
   );
   assert.ok(aceternity, "missing card for Aceternity UI");
   assert.equal(aceternity["Repo URL"], "");
+  const hover = searchJson("Hover.dev", "library", "-n", "5").find(
+    (r) => r.Library === "Hover.dev"
+  );
+  assert.ok(hover, "missing card for Hover.dev");
+  assert.equal(hover["Where To Look"], "https://www.hover.dev/components");
+  assert.equal(hover["Repo URL"], "");
+  assert.match(hover.License, /no redistribution/i);
+  assert.match(hover["Known Gaps"], /reduced-motion/i);
 });
 
 test("asking to feel like a famous site finds the brand-looks card, which stays study-only and credited", () => {
@@ -208,6 +216,11 @@ test("technique cards answer everyday needs with an idea, open choices, and a ca
     ["clear search input dissolve", "Clearing field dissolves words away"],
     ["loading button width lock spinner", "Button holds its width while working"],
     ["checkbox radio tick stroke draw", "Check mark draws after the box fills"],
+    ["directional hover fill edge reveal tile", "Directional edge wipe"],
+    ["hover image link row preview floating photo", "Preview follows hovered row"],
+    ["scramble encrypt text decode cipher reveal", "Letters lock in after a brief scramble"],
+    ["split flap origami crease hinge logo", "Split card flips on its crease"],
+    ["variable font weight ripple hover bubble text", "Touched letters thicken"],
   ]) {
     const [top] = searchJson(need, "technique");
     assert.equal(top.Technique, expected, need);
