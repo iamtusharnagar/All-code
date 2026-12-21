@@ -1017,3 +1017,31 @@ Modifications made in Allcode:
 - Omitted all Rust/Cargo code, compiled binaries, Homebrew/npm packaging,
   personal note/tracker scrapers, OS sleep-inhibition code, sponsor assets, and
   standalone daemon tooling.
+
+---
+
+Third-Party Attribution & License Notice (MIT — `Leonxlnx/cinetic`):
+
+`skills/allcode/modules/motion-video/` (12 Python studio scripts, 4 local HTML
+review/rehearsal/listening rooms, `references/catalog.json`,
+`references/directing.md`, `references/effects.md`, `references/formats.md`,
+`references/launch.md`, `references/tools.md`, `references/type-and-vfx.md`,
+measured dry-SFX/loudness rules in `references/sound-and-captions.md`, and
+workflow updates in `SKILL.md`) and added assertions in
+`tests/motion-video/motion-video.test.mjs` contain material adapted from
+`Leonxlnx/cinetic` (https://github.com/Leonxlnx/cinetic), Copyright (c) 2026
+Leonxlnx, licensed under the MIT License (`licenses/cinetic-MIT.txt`).
+
+Modifications made in Allcode:
+- Integrated the renderer-agnostic v3 studio scripts, HTML rooms, CC audio
+  audition catalog, directing/effects/tools/lettering guides, format playbooks,
+  and measured dry-SFX defaults into `skills/allcode/modules/motion-video/`
+  under Allcode's single auto-invoked skill and `<20,000`-byte `SKILL.md` cap.
+- Rebranded UI titles/headers/sentinels cleanly to Allcode (`script.html`,
+  `listen.html`, `review.py`) and scoped sans-serif/centered-line launch tips as
+  optional product-launch defaults so `motion-video`'s 23 design styles stay
+  intact.
+- Omitted the Remotion monorepo kit, third-party trademark brand logos,
+  `package-lock.json`, brand artwork, and conflicting house-style bans.
+  `references/catalog.json` links to external recordings under their own
+  licenses (recheck terms and include credits before publishing).

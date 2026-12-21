@@ -34,10 +34,15 @@ test('motion-video module layout, size limits, assets, and rebranding integrity'
 
   const expectedRefs = [
     'action-script.md',
+    'catalog.json',
     'decisions.md',
+    'directing.md',
     'director-craft.md',
     'edit-integrity.md',
+    'effects.md',
     'fonts-catalog.json',
+    'formats.md',
+    'launch.md',
     'materials.md',
     'motion-md-spec.md',
     'motion-package.schema.json',
@@ -52,6 +57,8 @@ test('motion-video module layout, size limits, assets, and rebranding integrity'
     'sound-narrative.md',
     'styles.json',
     'template-workflow.md',
+    'tools.md',
+    'type-and-vfx.md',
     'typography.md',
     'verification.md',
   ];
@@ -63,6 +70,18 @@ test('motion-video module layout, size limits, assets, and rebranding integrity'
   assert.equal(existsSync(join(MODULE_DIR, 'assets', 'fonts', 'OFL-Anton.txt')), true);
   assert.equal(readdirSync(join(MODULE_DIR, 'references', 'blocks')).filter((f) => f.endsWith('.html')).length, 6);
 
+  for (const htmlAsset of ['listen.html', 'pair.html', 'review.html', 'script.html']) {
+    assert.equal(existsSync(join(MODULE_DIR, 'assets', htmlAsset)), true, `missing asset ${htmlAsset}`);
+  }
+  const studioScripts = [
+    'fx.py', 'fx_preview.py', 'kinetic.py', 'lettering.py',
+    'listen.py', 'motion.py', 'review.py', 'rhythm.py',
+    'sound.py', 'stage.py', 'study.py', 'tempo.py',
+  ];
+  for (const py of studioScripts) {
+    assert.equal(existsSync(join(SCRIPTS_DIR, py)), true, `missing script ${py}`);
+  }
+
   const textExts = new Set(['.md', '.mjs', '.py', '.js', '.json', '.html', '.txt']);
   for (const file of walkFiles(MODULE_DIR)) {
     const ext = file.slice(file.lastIndexOf('.')).toLowerCase();
@@ -72,6 +91,7 @@ test('motion-video module layout, size limits, assets, and rebranding integrity'
     assert.doesNotMatch(text, /openmotion:\/\//i, `stale openmotion:// ref in ${file}`);
     assert.doesNotMatch(text, /superpowers:/i, `stale superpowers: ref in ${file}`);
     assert.doesNotMatch(text, /vision-tools\.mjs/i, `stale vision-tools.mjs ref in ${file}`);
+    assert.doesNotMatch(text, /\$cinetic\b|cinetic-studio|<!--\s*Cinetic\b|<h1>Cinetic\b/i, `stale cinetic ref in ${file}`);
   }
 });
 
@@ -369,4 +389,56 @@ test('verify-export validation and reconstruction runtime globals', async () => 
   assert.equal(typeof ctx.AllcodeMotionReconstruction?.createTextureLayer, 'function');
   assert.equal(typeof ctx.AllcodeMotionReconstruction?.createParticleField, 'function');
   assert.equal(ctx.MotionReconstruction, ctx.AllcodeMotionReconstruction);
+});
+
+test('studio python scripts compile, sound catalog queries, and script-rehearsal sentinel matches', () => {
+  const studioScripts = [
+    'fx.py', 'fx_preview.py', 'kinetic.py', 'lettering.py',
+    'listen.py', 'motion.py', 'review.py', 'rhythm.py',
+    'sound.py', 'stage.py', 'study.py', 'tempo.py',
+  ].map((name) => join(SCRIPTS_DIR, name));
+
+  const pythonBin = process.platform === 'win32' ? 'python' : 'python3';
+  execFileSync(pythonBin, ['-m', 'py_compile', ...studioScripts], { encoding: 'utf8' });
+
+  const catalog = JSON.parse(readFileSync(join(MODULE_DIR, 'references', 'catalog.json'), 'utf8'));
+  assert.equal(Object.keys(catalog.music).length, 70);
+  assert.equal(Object.keys(catalog.fx).length, 57);
+
+  const suggestOut = execFileSync(
+    pythonBin,
+    [join(SCRIPTS_DIR, 'sound.py'), 'suggest', 'music', '--shortlist', '3'],
+    { encoding: 'utf8' }
+  );
+  assert.ok(suggestOut.trim().length > 20, 'sound.py suggest should return shortlist entries');
+
+  const work = mkdtempSync(join(tmpdir(), 'allcode-studio-'));
+  try {
+    const pyCheck = `
+import importlib.util, pathlib, sys
+scripts_dir = pathlib.Path(sys.argv[1])
+work = pathlib.Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("review_mod", scripts_dir / "review.py")
+rev = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rev)
+data = {"films": [{"name": "Demo", "fps": 60, "frames": 180, "script": [{"line": "Ship fast", "readable": 0, "until": 90, "note": ""}]}]}
+rehearsal_dir = work / "rehearsal"
+rev.write_script_page(data, rehearsal_dir)
+html = (rehearsal_dir / "index.html").read_text(encoding="utf-8")
+assert "<!-- Allcode script rehearsal -->" in html[:180]
+assert "Allcode Motion Studio" in html
+rev.write_script_page(data, rehearsal_dir)  # overwrite own page OK
+bad_dir = work / "bad"
+bad_dir.mkdir()
+(bad_dir / "index.html").write_text("<html>unrelated</html>", encoding="utf-8")
+try:
+    rev.write_script_page(data, bad_dir)
+    raise AssertionError("should refuse unrelated index.html")
+except ValueError:
+    pass
+`;
+    execFileSync(pythonBin, ['-c', pyCheck, SCRIPTS_DIR, work], { encoding: 'utf8' });
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
 });
