@@ -7,6 +7,7 @@
 node_modules/
 inspo
 triage/
+graphify-out/
 
 # Eval harness lives in its own repository, cloned into evals/ for local
 # development. It is not part of the published plugin, so ignore evals/.
