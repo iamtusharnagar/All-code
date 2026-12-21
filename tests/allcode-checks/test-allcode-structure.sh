@@ -44,6 +44,27 @@ if skill_md.is_file():
               "skills/allcode/SKILL.md frontmatter must set name: allcode")
         check(re.search(r"^disable-model-invocation:\s*true\s*$", fm, re.MULTILINE) is None,
               "skills/allcode/SKILL.md must NOT set disable-model-invocation: true in auto-invoke mode")
+        desc_match = re.search(r"^description:\s*(.+)$", fm, re.MULTILINE)
+        check(desc_match is not None and len(desc_match.group(1).strip()) <= 1024,
+              "skills/allcode/SKILL.md frontmatter description must exist and stay <= 1024 chars")
+    modules_root = skills_root / "allcode" / "modules"
+    if modules_root.is_dir():
+        missing_modules = [
+            p.name for p in sorted(modules_root.iterdir())
+            if p.is_dir() and f"modules/{p.name}/SKILL.md" not in text
+        ]
+        check(not missing_modules,
+              f"skills/allcode/SKILL.md must route every module under modules/, missing: {missing_modules}")
+    link_re = re.compile(r"\[[^\]]*\]\(([^)#\s]+)\)")
+    check_md_files = [skill_md] + sorted((skills_root / "allcode" / "references").glob("*.md"))
+    for md_file in check_md_files:
+        md_text = md_file.read_text(encoding="utf-8")
+        for target in link_re.findall(md_text):
+            if "://" in target or target.startswith(("mailto:", "#")):
+                continue
+            resolved = (md_file.parent / target).resolve()
+            check(resolved.exists(),
+                  f"broken relative link {target!r} in {md_file.relative_to(root)}")
 
 # 3. Codex automatic invocation policy
 openai_yaml = skills_root / "allcode" / "agents" / "openai.yaml"
