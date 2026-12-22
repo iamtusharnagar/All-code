@@ -118,6 +118,8 @@ test("search.py resolves domain queries (chart, ux, rtl) and stack queries (flut
     ["flutter", "StatelessWidget"],
     ["swiftui", "State view"],
     ["pyside6-qss", "qfluentwidgets theme"],
+    ["threejs", "WebGPURenderer RenderPipeline"],
+    ["threejs", "TSL NodeMaterial"],
   ]) {
     const stackRes = spawnSync(
       PYTHON,
@@ -163,6 +165,18 @@ test("library cards match the need, carry licence/giveaway facts, and keep restr
   assert.match(paper["Known Gaps"], /WebGL2/i);
   assert.equal(paper["Where To Look"], "https://shaders.paper.design");
   assert.equal(paper["Repo URL"], "https://github.com/paper-design/shaders");
+  const threejs = searchJson("three.js webgpu tsl 3d", "library", "-n", "5").find(
+    (r) => r.Library === "three.js"
+  );
+  assert.ok(threejs, "missing card for three.js");
+  assert.equal(threejs["Use Mode"], "plain-base");
+  assert.equal(threejs.License, "MIT");
+  assert.match(threejs["Good At"], /0\.188\.0/);
+  assert.match(threejs["Known Gaps"], /prefers-reduced-motion/i);
+  assert.match(threejs["Known Gaps"], /RenderPipeline/);
+  assert.match(threejs["Known Gaps"], /PCFSoftShadowMap/);
+  assert.equal(threejs["Where To Look"], "https://threejs.org");
+  assert.equal(threejs["Repo URL"], "https://github.com/mrdoob/three.js");
   const lottie = searchJson("lottie-web after effects", "library", "-n", "5").find(
     (r) => r.Library === "lottie-web"
   );

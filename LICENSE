@@ -1090,3 +1090,15 @@ Modifications made in Allcode:
   palettes unrestricted), and `Webzibition (Codrops)` (#67, editorial showcase of
   third-party sites) are recorded strictly as `study-only` cards with zero
   component source, generator code, CC BY-NC-ND material, or site assets bundled.
+
+---
+
+Third-Party Reference Notice (MIT — `mrdoob/three.js`):
+
+Card #37 in `skills/allcode/modules/ui-design/design-intel/data/libraries.csv`
+and version-verified stack guidelines in
+`skills/allcode/modules/ui-design/design-intel/data/stacks/threejs.csv`
+reference `mrdoob/three.js` (https://github.com/mrdoob/three.js, release
+`0.188.0` / `r188`, commit `8a3a51a`), Copyright © 2010-2026 three.js authors,
+licensed under the MIT License (`licenses/threejs-MIT.txt`). Zero three.js
+runtime code, shaders, examples, or documentation files are copied or bundled.

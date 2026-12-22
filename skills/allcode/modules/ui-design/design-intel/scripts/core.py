@@ -163,7 +163,7 @@ STACK_CURRENT_VERSIONS = {
     "avalonia": (12,),
     "winui": (3,),
     "javafx": (26,),
-    "threejs": (0, 185),
+    "threejs": (0, 188),
     "laravel": (13,),
     "pyside6-qss": (6, 12),
 }
@@ -189,7 +189,7 @@ STACK_CURRENT_APPLICABILITY = {
     "wpf": "wpf current",
     "uno": "uno current",
     "javafx": "javafx 26",
-    "threejs": "threejs 0.185.1",
+    "threejs": "threejs 0.188.0",
     "laravel": "laravel 13.x",
     "pyside6-qss": "pyside6-qss 6.12",
 }
