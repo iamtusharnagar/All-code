@@ -142,7 +142,7 @@ STACK_OFFICIAL_HOSTS = {
     "shadcn": {"ui.shadcn.com"},
     "nuxtjs": {"nuxt.com"},
     "nuxt-ui": {"ui.nuxt.com"},
-    "react-native": {"reactnative.dev", "react.dev"},
+    "react-native": {"reactnative.dev", "react.dev", "docs.expo.dev"},
     "flutter": {"api.flutter.dev", "docs.flutter.dev"},
     "swiftui": {"developer.apple.com"},
     "jetpack-compose": {"developer.android.com"},

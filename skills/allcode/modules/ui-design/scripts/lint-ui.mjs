@@ -4,11 +4,15 @@
  * Usage:
  *   node lint-ui.mjs <file-or-dir>... [--fail-on P0|P1|P2] [--json]
  *
+ * Exit codes: 0 rules passed, 1 findings or bad arguments, 3 nothing could be checked.
+ * A pass means no known mistake was found in the source. It never means the design is good.
+ *
  * Adapted from nexu-io/open-design and pbakaus/impeccable (Apache-2.0).
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, resolve } from "node:path";
+import { collectTokens, contrastRatio, isReactNativeSource, lintReactNative, parseColor } from "./lib/react-native-lint.mjs";
 
 const PURPLE_HEXES = [
   "#a855f7", "#9333ea", "#7c3aed", "#6d28d9", "#581c87",
@@ -121,7 +125,7 @@ const COMPONENT_EXTS = new Set([".jsx", ".tsx", ".vue", ".svelte", ".astro"]);
 /**
  * Lint an HTML, CSS, or component (.jsx/.tsx/.vue/.svelte/.astro) source string.
  * @param {unknown} rawSource
- * @param {{ mode?: 'auto' | 'html' | 'css', ext?: string }} [options]
+ * @param {{ mode?: 'auto' | 'html' | 'css', ext?: string, tokens?: Map<string, unknown>, onCoverage?: (coverage: { kind: string, total: number, read: number, unread: Map<string, number> }) => void }} [options]
  * @returns {Array<{ severity: 'P0' | 'P1' | 'P2', id: string, message: string, fix: string, snippet?: string }>}
  */
 export function lintUi(rawSource, options = {}) {
@@ -172,6 +176,26 @@ export function lintUi(rawSource, options = {}) {
           snippet: clip(cls),
         });
       }
+      const names = cls.split(/\s+/);
+      const sameInk = ["white", "black"].find((c) => names.includes(`bg-${c}`) && names.includes(`text-${c}`));
+      if (!seenIds.has("invisible-text") && sameInk) {
+        seenIds.add("invisible-text");
+        out.push({
+          severity: "P0",
+          id: "invisible-text",
+          message: `Text and fill are both ${sameInk} on one element, so nobody can see the label.`,
+          fix: "Pick an ink that reaches 4.5:1 on that fill, and check it in both color schemes.",
+          snippet: clip(cls),
+        });
+      }
+    }
+
+    if (isReactNativeSource(rawSource)) {
+      const native = lintReactNative(rawSource, { tokens: options.tokens, purpleHexes: PURPLE_HEXES, slopEmoji: SLOP_EMOJI });
+      out.push(...native.findings);
+      options.onCoverage?.(native.coverage);
+    } else {
+      options.onCoverage?.(webComponentCoverage(rawSource, classStrings.length + cleanedCssBlocks.length));
     }
   }
 
@@ -660,6 +684,24 @@ export function lintUi(rawSource, options = {}) {
     }
   }
 
+  // P0: text the same color as its own fill
+  invisible: for (const rule of iterInnermostCssRules(combinedCss)) {
+    for (const themeMap of themes) {
+      const decls = parseDeclarations(resolveCssVars(rule.body, themeMap));
+      const ink = parseColor(findLastDecl(decls, "color")?.value);
+      const fill = parseColor((findLastDecl(decls, "background-color") ?? findLastDecl(decls, "background"))?.value);
+      if (!ink || !fill || contrastRatio(ink, fill) >= 1.5) continue;
+      out.push({
+        severity: "P0",
+        id: "invisible-text",
+        message: `Selector \`${rule.selector.slice(0, 60)}\` sets text and fill to nearly the same color (${contrastRatio(ink, fill).toFixed(1)}:1), so nobody can see the label.`,
+        fix: "Pick an ink that reaches 4.5:1 on that fill, and check it in both color schemes.",
+        snippet: clip(`${rule.selector} { ${rule.body.trim()} }`),
+      });
+      break invisible;
+    }
+  }
+
   // P1: undersized functional UI text (< 11px)
   for (const rule of iterInnermostCssRules(combinedCss)) {
     if (/\b(?:sr-only|visually-hidden|sup|sub)\b/i.test(rule.selector)) continue;
@@ -1066,6 +1108,22 @@ export function lintUi(rawSource, options = {}) {
   return out;
 }
 
+/** Styling in a web component that lives outside class strings and <style> blocks is invisible to the rules above. */
+function webComponentCoverage(source, readable) {
+  const unread = new Map();
+  for (const [label, re] of [
+    ["CSS module classes", /\bclassName\s*=\s*\{\s*\w+(?:\.\w+|\[)/g],
+    ["computed class names", /\bclassName\s*=\s*\{\s*\w+\(/g],
+    ["style objects", /\bstyle\s*=\s*\{\s*[\w{]/g],
+    ["CSS-in-JS", /\b(?:styled(?:\.\w+|\([^)]*\))|css|createGlobalStyle|keyframes)`/g],
+  ]) {
+    const count = [...source.matchAll(re)].length;
+    if (count > 0) unread.set(label, count);
+  }
+  const missed = [...unread.values()].reduce((a, b) => a + b, 0);
+  return { kind: "web-component", total: readable + missed, read: readable, unread };
+}
+
 /**
  * Extract functional UI wiring (links, forms, inputs, handlers, IDs, testids, headings)
  * so redesigns can verify nothing interactive or structural went missing.
@@ -1377,6 +1435,7 @@ function escapeRe(s) {
 function collectFiles(targets) {
   const files = [];
   const exts = new Set([".html", ".htm", ".css", ".jsx", ".tsx", ".vue", ".svelte", ".astro"]);
+  const scripts = [];
   const walk = (p) => {
     const abs = resolve(p);
     const st = statSync(abs, { throwIfNoEntry: false });
@@ -1389,15 +1448,63 @@ function collectFiles(targets) {
     }
     if (st.isDirectory()) {
       for (const entry of readdirSync(abs, { withFileTypes: true })) {
-        if (entry.name === "node_modules" || entry.name === ".git" || entry.name === "dist" || entry.name === "build") continue;
+        if (entry.name === "node_modules" || entry.name === "dist" || entry.name === "build") continue;
         const full = resolve(abs, entry.name);
-        if (entry.isDirectory()) walk(full);
-        else if (entry.isFile() && exts.has(extname(entry.name).toLowerCase())) files.push(full);
+        if (entry.isDirectory()) {
+          if (!entry.name.startsWith(".")) walk(full);
+        } else if (entry.isFile()) {
+          const ext = extname(entry.name).toLowerCase();
+          if (exts.has(ext)) files.push(full);
+          else if (/^\.[cm]?[jt]s$/.test(ext) && !/\.d\.ts$/.test(entry.name)) scripts.push(full);
+        }
       }
     }
   };
   for (const t of targets) walk(t);
-  return files;
+  return { files, scripts };
+}
+
+/** Lint files together so design tokens defined in one file resolve in another. */
+function lintFiles({ files, scripts }) {
+  const sources = new Map([...files, ...scripts].map((file) => [file, readFileSync(file, "utf8")]));
+  const native = files.some((file) => COMPONENT_EXTS.has(extname(file).toLowerCase()) && isReactNativeSource(sources.get(file)));
+  const tokens = native
+    ? collectTokens([...sources].filter(([file]) => /\.[cm]?[jt]sx?$/i.test(file)).map(([, source]) => source))
+    : undefined;
+  const findings = [];
+  const coverage = [];
+  for (const file of files) {
+    const onCoverage = (c) => coverage.push({ file, ...c });
+    for (const f of lintUi(sources.get(file), { ext: extname(file), tokens, onCoverage })) findings.push({ file, ...f });
+  }
+  // Shared style sheets often live in plain .ts/.js files.
+  for (const file of native ? scripts : []) {
+    if (!/\bStyleSheet\.create\s*\(/.test(sources.get(file))) continue;
+    const { findings: found, coverage: c } = lintReactNative(sources.get(file), { tokens, purpleHexes: PURPLE_HEXES, slopEmoji: SLOP_EMOJI });
+    coverage.push({ file, ...c });
+    for (const f of found) findings.push({ file, ...f });
+  }
+  return { findings, coverage };
+}
+
+/** Add up what the rules could not read, so an unread file is never reported as a clean one. */
+function summarizeCoverage(files, coverage) {
+  const componentFiles = new Set(coverage.map((c) => c.file));
+  const plainFiles = files.filter((file) => !componentFiles.has(file)).length;
+  const styled = coverage.filter((c) => c.total > 0);
+  const total = styled.reduce((n, c) => n + c.total, 0);
+  const read = styled.reduce((n, c) => n + c.read, 0);
+  const reasons = new Map();
+  for (const c of styled) for (const [raw, n] of c.unread) reasons.set(raw, (reasons.get(raw) ?? 0) + n);
+  const notChecked = [...reasons]
+    .sort((a, b) => b[1] - a[1])
+    .map(([value, count]) => ({ value: clip(value).slice(0, 60), count }));
+  const status = files.length === 0 || (plainFiles === 0 && total > 0 && read === 0)
+    ? "not-checked"
+    : read < total
+      ? "partly-checked"
+      : "checked";
+  return { status, stylesFound: total, stylesRead: read, notChecked, filesWithUnread: styled.filter((c) => c.read < c.total).length };
 }
 
 function runCli() {
@@ -1439,7 +1546,7 @@ function runCli() {
   }
 
   const allFindings = [];
-  let files = [];
+  let checked;
 
   if (beforeTarget && keptTarget) {
     let beforeFiles, afterFiles;
@@ -1450,32 +1557,23 @@ function runCli() {
       console.error(err.message);
       process.exit(1);
     }
-    const readJoined = (list) => list.map((f) => readFileSync(f, "utf8")).join("\n");
+    const readJoined = ({ files: list }) => list.map((f) => readFileSync(f, "utf8")).join("\n");
     for (const wf of checkWiringDiff(readJoined(beforeFiles), readJoined(afterFiles))) {
       allFindings.push({ file: keptTarget, ...wf });
     }
-    files = afterFiles;
-    for (const file of afterFiles) {
-      const content = readFileSync(file, "utf8");
-      for (const f of lintUi(content, { ext: extname(file) })) {
-        allFindings.push({ file, ...f });
-      }
-    }
+    checked = afterFiles;
   } else {
     try {
-      files = collectFiles(targets);
+      checked = collectFiles(targets);
     } catch (err) {
       console.error(err.message);
       process.exit(1);
     }
-    for (const file of files) {
-      const content = readFileSync(file, "utf8");
-      const findings = lintUi(content, { ext: extname(file) });
-      for (const f of findings) {
-        allFindings.push({ file, ...f });
-      }
-    }
   }
+  const files = checked.files;
+  const linted = lintFiles(checked);
+  allFindings.push(...linted.findings);
+  const coverage = summarizeCoverage(files, linted.coverage);
 
   const counts = {
     P0: allFindings.filter((f) => f.severity === "P0").length,
@@ -1484,9 +1582,11 @@ function runCli() {
   };
 
   if (json) {
-    console.log(JSON.stringify({ filesChecked: files.length, counts, findings: allFindings }, null, 2));
+    console.log(JSON.stringify({ filesChecked: files.length, counts, coverage, findings: allFindings }, null, 2));
   } else if (allFindings.length === 0) {
-    console.log(`OK: 0 issues across ${files.length} file(s).`);
+    if (coverage.status !== "not-checked") {
+      console.log(`Rules passed: 0 known mistakes in what could be read across ${files.length} file(s).`);
+    }
   } else {
     for (const f of allFindings) {
       console.log(`[${f.severity}] ${f.id} (${f.file}) — ${f.message}`);
@@ -1496,11 +1596,23 @@ function runCli() {
     console.log(`\nSummary across ${files.length} file(s): ${counts.P0} P0, ${counts.P1} P1, ${counts.P2} P2.`);
   }
 
+  if (!json) {
+    if (files.length === 0) {
+      console.log("NOT CHECKED: no HTML, CSS, or component files found at that path.");
+    } else if (coverage.status !== "checked") {
+      const { stylesFound, stylesRead, notChecked, filesWithUnread } = coverage;
+      const top = notChecked.slice(0, 5).map((n) => `${n.value} x${n.count}`).join(", ");
+      console.log(`NOT CHECKED: ${stylesFound - stylesRead} of ${stylesFound} style values in ${filesWithUnread} file(s) come from code this linter cannot read (${top}).`);
+      console.log("  Pass the folder that defines your tokens as well, then judge the rest from screenshots (design-audit.mjs).");
+    }
+    console.log("This checks for known mistakes only. Whether the screen looks good is decided by looking at it.");
+  }
+
   const fail =
     (failOn === "P2" && (counts.P0 + counts.P1 + counts.P2) > 0) ||
     (failOn === "P1" && (counts.P0 + counts.P1) > 0) ||
     counts.P0 > 0;
-  process.exit(fail ? 1 : 0);
+  process.exit(fail ? 1 : coverage.status === "not-checked" ? 3 : 0);
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));

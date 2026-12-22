@@ -54,6 +54,15 @@ When the target platform is **iOS / iPadOS** (`SwiftUI`, `UIKit`, `React Native`
 - **Color-blindness screenshot checks & exploratory sweeps:** Display-level daltonizers are ignored by `adb exec-out screencap`, and `xcrun simctl ui` exposes no color filter. Apply `scripts/color_filter.py` (`protanopia`, `deuteranopia`, `tritanopia`) to captured screenshots and instruct testers explicitly to **report what can only be told apart by color, not the changed colors themselves**. For multi-device persona exploration, bug reproduction, and screen mapping, follow [../../mobile-qa/SKILL.md](../../mobile-qa/SKILL.md).
 - **Subscription onboarding, paywalls & optional mascots:** For hard vs. soft paywall criteria, trial length and Day-0 retention focus, skippable attribution, honest fallback offers, review-prompt timing, and optional brand mascots, follow [ux-and-deliverables.md](ux-and-deliverables.md#mobile-subscription-onboarding--paywalls).
 
+### Expo and React Native on the Web
+
+The web build of an Expo app is a web page, so judge it in a browser with [build-gates.md](build-gates.md), as well as on a device. Four traps are specific to it:
+
+- **`<Link asChild>` eats function styles.** `style={({ pressed }) => [...]}` on its direct child becomes nothing: no fill, no padding, and often a label in the page's own color. Draw the button on an inner `<View>` through the `Pressable` render function. `lint-ui.mjs` reports this as `aschild-function-style`.
+- **A guarded `index` falls through.** With `Stack.Protected` around it, a signed-out visitor gets the first route left open, which may be the privacy page. Leave `index` open and pick landing page or home inside it, or set `redirectTo`.
+- **`useColorScheme` follows the visitor.** Decide what the first screen looks like in both themes, artwork included.
+- **`ScrollView` scrolls a panel, not the page.** Ordinary full-page screenshots stop at the first screen. `design-audit.mjs` unrolls the panel for you.
+
 ---
 
 Part of Allcode `ui-design`. Adapted from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) ([Apache-2.0](../../../../licenses/impeccable-APACHE-2.0.txt)), whose iOS/Android platform rules were distilled from `ehmo/platform-design-skills` (MIT).

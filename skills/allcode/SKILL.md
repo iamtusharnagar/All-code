@@ -129,6 +129,7 @@ For a new feature or behavior change, run in order: `brainstorming` -> `product-
 
 - **Always humanize English prose (unconditional):** On every task, apply `modules/humanizer/SKILL.md` (with `modules/humanizer/references/patterns.md` when editing or reviewing prose) to all English prose you write, edit, review, or output. Preserve direct quotes, code, identifiers, paths, commands, YAML metadata, and link targets verbatim, and honor explicit `modules/token-efficiency/` terse/compression requests when asked.
 - **Do not jump straight into coding** on a new feature or architectural design task before `modules/brainstorming/SKILL.md` (or before auditing and confirming Direction in `modules/ui-design/SKILL.md` for UI redesigns/unslopping).
+- **Re-open the rules after a handoff.** When you start running someone else's plan, switch model, or lose earlier context, read the module you are working under again before your next edit. A plan or a summary does not carry its gates.
 - **Do not guess at bug fixes** before root-cause investigation (`modules/systematic-debugging/SKILL.md`).
 - **Do not claim tests pass or work is complete** without fresh verification command output after your last edit (`modules/verification-before-completion/SKILL.md`).
 - **User instructions win:** Explicit user requests and project `AGENTS.md`/`GEMINI.md` instructions override module defaults.

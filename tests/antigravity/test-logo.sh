@@ -15,7 +15,13 @@ echo "test-logo: checking Antigravity logo"
 
 [ -f "$LOGO" ] || fail "logo missing at $LOGO"
 
-python3 - "$LOGO" <<'PY'
+# Windows ships a python3 placeholder that only opens the Microsoft Store.
+PY_BIN="python3"
+if ! command -v python3 >/dev/null 2>&1 || ! python3 -c "import sys" >/dev/null 2>&1; then
+  PY_BIN="python"
+fi
+
+"$PY_BIN" - "$LOGO" <<'PY'
 import struct
 import sys
 

@@ -21,7 +21,7 @@ python "<module-dir>/design-intel/scripts/search.py" "<what the person is doing>
 - `technique`: 90 ideas in plain words, never code. Why it feels good, what to **leave open** for this project, what goes wrong, and the calm version for people who ask for less motion.
 - For a ready GSAP recipe use `--domain gsap`. Timing, curves, and allowed properties always come from [motion-engineering.md](motion-engineering.md), not from a library's demo.
 
-Cards are cheap to read; live sites and source files are not. Read cards first and open at most **two to four** real sources per project.
+Cards are cheap to read; live sites and source files are not. Read cards first and open at most **two to four** real sources per project. That limit is for library source code. When the user asks for research, looking at live products comes on top of it ([build-gates.md](build-gates.md), section 4).
 
 ## How to Run It
 

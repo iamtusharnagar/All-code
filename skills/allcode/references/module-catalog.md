@@ -37,7 +37,7 @@ Read this file when you need deeper details about what each module contains, how
 
 ## Design, web, media, and games
 
-- **`ui-design`** (`modules/ui-design/SKILL.md`): Visual UI/UX craft, polish, critique, audits, and design systems/tokens across web, native, and 23 stacks. Includes offline `design-intel` 14-domain / 23-stack search, study-not-clone library and technique cards, and DTCG token export. Pair with `modern-web` for web APIs and Baseline fallbacks; run `brainstorming` first if product scope is still open.
+- **`ui-design`** (`modules/ui-design/SKILL.md`): Visual UI/UX craft, polish, critique, audits, and design systems/tokens across web, native, and 23 stacks. Includes offline `design-intel` 14-domain / 23-stack search, study-not-clone library and technique cards, and DTCG token export. New surfaces and redesigns follow `references/build-gates.md` (brief on disk, First-Screen Stop, handoff and research rules). Pair with `modern-web` for web APIs and Baseline fallbacks; run `brainstorming` first if product scope is still open.
 - **`creative-direction`** (`modules/creative-direction/SKILL.md`): Truth-first concept clarity, brand voice, non-prose ad/hook angles, campaign craft, blacklist avoidance via `creative_lint.py`, and multi-lens craft reviews. Pair with `humanizer` for English prose.
 - **`modern-web`** (`modules/modern-web/SKILL.md`): Web UI/HTML/CSS/client JS, Core Web Vitals, Passkeys, WebMCP, Built-in AI, PWA, Wasm, security, performance, forms, and Baseline fallbacks. Pair with `ui-design` when shaping or auditing visual screens.
 - **`chrome-extensions`** (`modules/chrome-extensions/SKILL.md`): Manifest V3 Chrome and browser extension development, debugging, and Chrome Web Store publishing.

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintUi } from "../../skills/allcode/modules/ui-design/scripts/lint-ui.mjs";
+import { collectTokens } from "../../skills/allcode/modules/ui-design/scripts/lib/react-native-lint.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..");
@@ -220,6 +221,116 @@ test("CLI runs --json and respects --fail-on exit codes", () => {
 
     const resStrict = spawnSync(process.execPath, [script, p1Path, "--strict"], { encoding: "utf8" });
     assert.equal(resStrict.status, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const native = (body, styles) => `import { Link } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+export function Screen() { const theme = useTheme(); return (<View>${body}</View>); }
+const styles = StyleSheet.create({ ${styles} });`;
+const lintNative = (source, options = {}) => {
+  let coverage;
+  const findings = lintUi(source, { ext: ".tsx", onCoverage: (c) => (coverage = c), ...options });
+  return { ids: ids(findings), findings, coverage };
+};
+
+test("React Native: catches a Link asChild child whose style function is dropped", () => {
+  const cta = "cta: { backgroundColor: '#0E1E3F', borderRadius: 6 }, label: { color: '#FAFBFD' }";
+  const broken = `<Link href="/sign-up" asChild>
+    <Pressable accessibilityRole="link" style={({ pressed }) => [styles.cta, pressed && { opacity: 0.8 }]}>
+      <Text style={styles.label}>Don't wait, start</Text>
+    </Pressable>
+  </Link>`;
+  assert.ok(lintNative(native(broken, cta)).ids.includes("aschild-function-style"));
+
+  const array = `<Link href="/x" asChild><Pressable style={[styles.cta, extra]}><Text>Go</Text></Pressable></Link>`;
+  assert.ok(lintNative(native(array, cta)).ids.includes("aschild-array-style"));
+
+  const fine = `<Link href="/x" asChild><Pressable>{({ pressed }) => (
+      <View style={[styles.cta, pressed && { opacity: 0.8 }]}><Text style={styles.label}>Go</Text></View>
+    )}</Pressable></Link>
+    <Pressable style={({ pressed }) => [styles.cta, pressed && { opacity: 0.8 }]}><Text style={styles.label}>Go</Text></Pressable>`;
+  assert.deepEqual(lintNative(native(fine, cta)).ids, []);
+});
+
+test("React Native: applies card, type, and contrast rules to StyleSheet objects", () => {
+  const { ids: found } = lintNative(
+    native(
+      `<View style={styles.card}><Text style={styles.eyebrow}>New</Text></View>
+       <Pressable style={styles.btn}><Text style={styles.btnText}>Start</Text></Pressable>`,
+      `card: { borderLeftWidth: 4, borderRadius: 12 },
+       eyebrow: { textTransform: 'uppercase', fontSize: 9, letterSpacing: 0 },
+       heading: { fontSize: 40, lineHeight: 36 },
+       btn: { backgroundColor: '#ffffff' }, btnText: { color: '#fff' }`,
+    ),
+  );
+  for (const id of ["left-accent-card", "all-caps-no-tracking", "undersized-ui-text", "clipped-line-height", "invisible-text"]) {
+    assert.ok(found.includes(id), `expected ${id}, got: ${found.join(", ")}`);
+  }
+});
+
+test("React Native: follows tokens from other files and checks both color schemes", () => {
+  const tokens = collectTokens([
+    `export const Radii = { sm: 6 } as const;
+export const Colors = { light: { cta: '#0E1E3F', onCta: '#FAFBFD' }, dark: { cta: '#EDF2FB', onCta: '#F5F7FF' } } as const;`,
+  ]);
+  const source = native(
+    `<Pressable style={[styles.btn, { backgroundColor: theme.cta }]}><Text style={{ color: theme.onCta }}>Start</Text></Pressable>`,
+    "btn: { borderRadius: Radii.sm }",
+  );
+  const known = lintNative(source, { tokens });
+  assert.match(known.findings.find((f) => f.id === "invisible-text").message, /dark mode/);
+  assert.equal(known.coverage.read, known.coverage.total);
+
+  const unknown = lintNative(source);
+  assert.deepEqual(unknown.ids, []);
+  assert.equal(unknown.coverage.read, 0);
+  assert.ok(unknown.coverage.unread.has("theme.cta"));
+});
+
+test("React Native: stays quiet when source alone cannot say what is behind the text", () => {
+  const { ids: found } = lintNative(
+    native(
+      `<View style={styles.white}><Image source={art} /><Card><Text style={styles.ink}>On a card</Text></Card></View>
+       <View style={[styles.white, active ? styles.dark : null]}><Text style={styles.ink}>Depends</Text></View>
+       <View style={[styles.white, extra]}><Text style={styles.ink}>Overridden</Text></View>
+       <View style={{ backgroundColor: '#fff', ...extra }}><Text style={styles.ink}>Spread over</Text></View>`,
+      "white: { backgroundColor: '#fff' }, dark: { backgroundColor: '#000' }, ink: { color: '#fff' }",
+    ),
+  );
+  assert.deepEqual(found, []);
+});
+
+test("flags text painted in its own fill color in CSS and Tailwind", () => {
+  assert.ok(ids(lintUi(`<style>.btn { background: #fff; color: #ffffff; }</style>`)).includes("invisible-text"));
+  assert.ok(ids(lintUi(`<style>:root { --a: #0b1412; } .btn { background: var(--a); color: var(--a); }</style>`)).includes("invisible-text"));
+  assert.ok(ids(lintUi(`<a className="px-4 bg-white text-white">Go</a>`, { ext: ".jsx" })).includes("invisible-text"));
+  assert.deepEqual(ids(lintUi(`<a className="bg-white text-black hover:text-white">Go</a>`, { ext: ".jsx" })), []);
+});
+
+test("CLI says NOT CHECKED, never OK, about styling it cannot read", () => {
+  const dir = join(tmpdir(), `allcode-lint-cover-${process.pid}-${Date.now()}`);
+  mkdirSync(join(dir, "src"), { recursive: true });
+  mkdirSync(join(dir, "empty"));
+  const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  try {
+    const screen = join(dir, "src", "screen.tsx");
+    writeFileSync(screen, native(`<Text style={{ color: theme.ink }}>Hi</Text>`, "a: { borderRadius: Radii.sm }"), "utf8");
+    const alone = run(screen);
+    assert.equal(alone.status, 3, "a file whose styling could not be read must not exit 0");
+    assert.match(alone.stdout, /NOT CHECKED: 2 of 2/);
+    assert.doesNotMatch(alone.stdout, /\bOK\b|Rules passed/);
+
+    writeFileSync(join(dir, "src", "theme.ts"), "export const Radii = { sm: 6 };", "utf8");
+    const partly = run(join(dir, "src"));
+    assert.equal(partly.status, 0);
+    assert.match(partly.stdout, /NOT CHECKED: 1 of 2/);
+
+    assert.equal(run(join(dir, "empty")).status, 3);
+    const json = JSON.parse(run(screen, "--json").stdout);
+    assert.equal(json.coverage.status, "not-checked");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -13,7 +13,13 @@ echo "test-devin-plugin: checking Devin CLI manifest"
 
 [ -f "$MANIFEST" ] || fail "manifest missing at $MANIFEST"
 
-python3 - "$MANIFEST" <<'PY'
+# Windows ships a python3 placeholder that only opens the Microsoft Store.
+PY_BIN="python3"
+if ! command -v python3 >/dev/null 2>&1 || ! python3 -c "import sys" >/dev/null 2>&1; then
+  PY_BIN="python"
+fi
+
+"$PY_BIN" - "$MANIFEST" <<'PY'
 import json
 import sys
 from pathlib import Path

@@ -14,7 +14,7 @@ echo "test-antigravity-tools: checking Antigravity tool mapping"
 
 [ -f "$MAPPING" ] || fail "tool mapping missing at $MAPPING"
 
-for tool in write_to_file replace_file_content invoke_subagent; do
+for tool in read_file write_file edit_file write_to_file replace_file_content run_command invoke_subagent update_steps enter_plan_mode exit_plan_mode; do
   grep -q "$tool" "$MAPPING" \
     || fail "mapping does not document the '$tool' tool"
 done
@@ -26,6 +26,17 @@ grep -q '`research`' "$MAPPING" \
 
 grep -qE 'ArtifactType.*task|task. artifact' "$MAPPING" \
   || fail "mapping does not document task tracking as a 'task' artifact"
+
+grep -q '`browser`\|"browser"' "$MAPPING" \
+  || fail "mapping does not document the browser subagent"
+
+# The builder model gets the plan and the always-on rule, and usually nothing else.
+BUILD_GATES="$REPO_ROOT/skills/allcode/modules/ui-design/references/build-gates.md"
+[ -f "$BUILD_GATES" ] || fail "build gates missing at $BUILD_GATES"
+grep -q "build-gates.md" "$MAPPING" \
+  || fail "mapping does not point planners at the build gates"
+grep -q "build-gates.md" "$REPO_ROOT/rules/AGENTS.md" \
+  || fail "always-on rule does not send builders back to the build gates"
 
 grep -q "antigravity-tools.md" "$SKILL" \
   || fail "SKILL.md does not reference antigravity-tools.md"

@@ -199,6 +199,8 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 **Adaptive pre-execution spec review:** When the plan touches `2+` production code files (excluding doc-only edits), async/concurrency paths, public APIs, or carries `[⚠️ UNVERIFIED]` / `[⏳ ACK]` tags, recommend running a Stage 5 fresh-context readiness check (`../design-review/SKILL.md` Implementation Readiness mode — forbidding code-diff checks since nothing is implemented yet, and recording accepted exclusions/`CONTEST` rationales) before execution.
 
+**Plans for new UI, landing pages, and redesigns:** put the First-Screen Stop in the plan as its own steps, with full paths to the module, the brief, and the script (`../ui-design/references/build-gates.md`, section 3). Whoever builds it may have read nothing but the plan.
+
 ## Execution Handoff
 
 After saving and self-reviewing the plan, link it for your human partner

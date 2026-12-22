@@ -1,7 +1,8 @@
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { canDriveSystemBrowser, findBrowser, launchSystemBrowser, openSettled } from "./lib/cdp-browser.mjs";
 
 const usage = "usage: node snapshot.mjs <url or local file> <out.html> [pass label] [--dark | --light] [--width 1440] [--height 810]";
 const args = process.argv.slice(2);
@@ -59,16 +60,21 @@ async function browserKit() {
       return createRequire(join(process.cwd(), "package.json"))(name);
     } catch {}
   }
-  console.error("Playwright is not installed. In your project, run `npm install -D playwright` followed by `npx playwright install chromium`.");
-  process.exit(1);
+  return null;
 }
 
-const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
-const { chromium } = await browserKit();
-const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
+const installed = findBrowser();
+const kit = await browserKit();
+let browser;
+if (kit) browser = await kit.chromium.launch(installed ? { executablePath: installed } : {});
+else if (installed && canDriveSystemBrowser()) browser = await launchSystemBrowser(installed);
+else {
+  console.error("Playwright is not installed, and no installed Chrome or Edge could be used (that needs Node 22+). In your project, run `npm install -D playwright` followed by `npx playwright install chromium`.");
+  process.exit(1);
+}
 try {
   const page = await browser.newPage({ viewport: { width: Number(width), height: Number(height) }, colorScheme: scheme });
-  await page.goto(target, { waitUntil: "networkidle" });
+  await openSettled(page, target);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
   await page.evaluate(async () => {

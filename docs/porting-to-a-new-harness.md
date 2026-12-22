@@ -292,7 +292,7 @@ part of the installed extension** — never substitute "edit the user's global
 | runs a shell command at session start and reads its stdout | A (shell-hook) | Cursor (`hooks/session-start` + `hooks/hooks-cursor.json` + `.cursor-plugin/`) |
 | is a JS/TS plugin host with session/message lifecycle callbacks | B (in-process) | OpenCode (`.opencode/`) — or pi (`.pi/`) if it has no native skill tool |
 | ships an extension-declared context file it always loads | C (instructions-file) | Gemini (`gemini-extension.json` + `GEMINI.md` + `references/gemini-tools.md`) |
-| lists each installed skill's description, with no session-start event and no context-file field | skill-index bootstrap (Part 5 Step 5, case 2 fallback) | Antigravity (`.antigravity-plugin/plugin.json` + `skills/` only) |
+| lists each installed skill's description and has no context-file field | always-on rule file if the harness loads one, plus the skill index (Part 5 Step 5, case 2 fallback) | Antigravity (`.antigravity-plugin/plugin.json` + `rules/AGENTS.md` + `skills/`) |
 
 Most real harnesses fit one row cleanly; the last is the soft case — see Step 5's
 fallback caveats (rule 2 still holds — never a user-config edit).
@@ -526,9 +526,12 @@ honors the rule rather than breaking it. Distinguish three cases:
 
    **For the bootstrap itself, prefer something the harness loads every
    session (Part 6)** — a declared context file where the manifest has a
-   `contextFileName`-style field. Antigravity has none, and its other options
-   cost more than they buy, so it uses the surfaced skill index below:
-   - Its hooks have no session-start event. `PreInvocation` runs before every
+   `contextFileName`-style field. Antigravity has none. Allcode ships
+   `rules/AGENTS.md` instead, which Antigravity adds to the system prompt on
+   every turn while the plugin is enabled, so it outlives plan handoffs and
+   shortened conversations. The surfaced skill index below backs it up:
+   - Current Antigravity docs list a `SessionStart` hook, which older versions
+     did not have. Allcode does not use it. `PreInvocation` runs before every
      model call; an `ephemeralMessage` it injects is dropped on the next call,
      and `invocationNum` resets on each user turn. A `userMessage` gated on
      `invocationNum == 0` and `initialNumSteps == 1` injects exactly once per
@@ -802,7 +805,7 @@ Use this as the live index; when in doubt, read the files, not this table.
 
 | Harness | Entry point | Bootstrap mechanism | Tool mapping | Tests | Distribution |
 |---|---|---|---|---|---|
-| Antigravity (`agy`) | `.antigravity-plugin/plugin.json` | surfaced skill index: `using-superpowers`' description triggers it (no session-start hook event exists) | `references/antigravity-tools.md` | `tests/antigravity/` | `agy plugin install` git URL; Antigravity Marketplace |
+| Antigravity (`agy`) | `.antigravity-plugin/plugin.json` | always-on `rules/AGENTS.md`, backed by the surfaced skill index | `references/antigravity-tools.md` | `tests/antigravity/` | `agy plugin install` git URL; Antigravity Marketplace |
 | Claude Code | `.claude-plugin/plugin.json` + `hooks/hooks.json` | shell hook → `hooks/session-start` (`hookSpecificOutput.additionalContext`) | native `Skill` tool; no adapter file needed | `tests/hooks/` | marketplace |
 | Codex | `.codex-plugin/plugin.json` (declares empty `hooks`) | native skill discovery (no session-start hook) | `references/codex-tools.md` | `tests/codex/`, `tests/codex-plugin-sync/` | fork sync (`scripts/sync-to-codex-plugin.sh`) |
 | Cursor | `.cursor-plugin/plugin.json` + `hooks/hooks-cursor.json` | shell hook → `hooks/session-start` (`additional_context`) | none needed (Claude Code–compatible tool surface) | `tests/hooks/` | hand-authored |

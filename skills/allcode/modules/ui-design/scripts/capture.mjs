@@ -4,7 +4,8 @@
  * HTML file, or Electron/WebView2/CEF app (--cdp <port>) for real-product UI frames.
  *
  * Adapted for Allcode ui-design from Nutlope/hallmark (MIT).
- * Supports playwright / playwright-core first, then puppeteer-core / puppeteer.
+ * Supports playwright / playwright-core first, then puppeteer-core / puppeteer, then the
+ * installed Chrome or Edge directly (Node 22+; --cdp still needs one of the packages).
  *
  * Usage:
  *   node capture.mjs <url | file.html> [--out <dir>] [--name <prefix>]
@@ -19,6 +20,7 @@ import { existsSync, mkdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { canDriveSystemBrowser, findBrowser, launchSystemBrowser, openSettled } from "./lib/cdp-browser.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SIZES = {
@@ -28,20 +30,6 @@ const SIZES = {
   phone: [390, 844, true],
 };
 const VALUED = new Set(["--out", "--name", "--routes", "--sizes", "--selector", "--wait", "--scale", "--cdp", "--target"]);
-const CHROMES = [
-  process.env.CHROME_PATH,
-  process.env.PW_EXECUTABLE_PATH,
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/Applications/Chromium.app/Contents/MacOS/Chromium",
-  "/usr/bin/google-chrome",
-  "/usr/bin/google-chrome-stable",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-  "/snap/bin/chromium",
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-];
 
 export function parseArgs(argv) {
   const flags = { out: "images/screens", name: "screen", routes: ["/"], sizes: ["desktop", "phone"], wait: 600, scale: 2 };
@@ -94,7 +82,7 @@ export function parseArgs(argv) {
 }
 
 function findChrome(pkg) {
-  const c = CHROMES.find((x) => x && existsSync(x));
+  const c = findBrowser();
   if (c) return c;
   try {
     if (typeof pkg?.executablePath === "function") {
@@ -105,7 +93,7 @@ function findChrome(pkg) {
   return null;
 }
 
-async function resolveBrowserDriver() {
+async function resolveBrowserDriver({ needsAttach = false } = {}) {
   const roots = [process.env.ALLCODE_PUPPETEER, process.env.HALLMARK_PUPPETEER, process.cwd(), HERE].filter(Boolean);
   try {
     const g = execSync("npm root -g", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
@@ -132,8 +120,11 @@ async function resolveBrowserDriver() {
       } catch {}
     }
   }
+  if (!needsAttach && findBrowser() && canDriveSystemBrowser()) {
+    return { kind: "playwright", lib: { launch: ({ executablePath }) => launchSystemBrowser(executablePath) } };
+  }
   throw new Error(
-    "capture.mjs requires playwright, playwright-core, or puppeteer-core (local, global, or via ALLCODE_PUPPETEER)."
+    "capture.mjs requires Chrome or Edge with Node 22+, or playwright, playwright-core, or puppeteer-core (local, global, or via ALLCODE_PUPPETEER). Without any of them, use your own browser tool or browser subagent to take the screenshots."
   );
 }
 
@@ -167,7 +158,7 @@ async function runCli() {
   }
 
   const outDir = resolve(flags.out);
-  const driver = await resolveBrowserDriver();
+  const driver = await resolveBrowserDriver({ needsAttach: Boolean(flags.cdpPort) });
   const chrome = findChrome(driver.lib);
 
   if (flags.cdpPort) {
@@ -251,19 +242,18 @@ async function runCli() {
           await (ctx || p).close();
           continue;
         }
-        const res = await p
-          .goto(to, { waitUntil: driver.kind === "playwright" ? "networkidle" : "networkidle2", timeout: 45000 })
-          .catch((e) => ({ err: e.message }));
-        if (res && res.err) {
+        const res = await openSettled(p, to, { waitUntil: driver.kind === "playwright" ? "networkidle" : "networkidle2" }).catch((e) => ({ err: e.message }));
+        if (res.err) {
           console.log(`skip ${route} at ${size}: ${res.err}`);
           await (ctx || p).close();
           continue;
         }
-        if (resolved.isUrl && res && !res.ok() && res.status() !== 304) {
-          console.log(`skip ${route} at ${size}: HTTP ${res.status()}`);
+        if (resolved.isUrl && res.status >= 400) {
+          console.log(`skip ${route} at ${size}: HTTP ${res.status}`);
           await (ctx || p).close();
           continue;
         }
+        if (!res.settled) console.log(`note ${route} at ${size}: this page keeps loading, so the picture shows it after 15 seconds. Check that nothing is missing.`);
         await p
           .evaluate(async () => {
             if (document.fonts) await document.fonts.ready;

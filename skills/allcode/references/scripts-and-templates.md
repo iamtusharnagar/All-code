@@ -31,7 +31,7 @@ Base path for all entries: `skills/allcode/modules/`
 | `subagent-driven-development` | `subagent-driven-development/scripts/` | `sdd-workspace`, `sdd-repo`, `task-brief`, `review-package` (always run by its absolute path) |
 | `token-efficiency` | `token-efficiency/scripts/` | `cli.py`, `detect.py`, `validate.py`, `benchmark.py`, `compress.py` |
 | `ui-design` | `ui-design/design-intel/scripts/` | `search.py`, `design_system.py`, `preview.py`, `validate_data.py` |
-| `ui-design` | `ui-design/scripts/` | `snapshot.mjs`, `capture.mjs`, `find-photos.mjs`, `story.mjs`, `story-path.mjs`, `lint-ui.mjs`, `motion-scan.mjs`, `design-audit.mjs`, `audit-a11y.sh`, `generate-tokens.cjs`, `extract_pptx.py`, `verify_pptx_layout.py`, `a11y_tree.py`, `color_filter.py` |
+| `ui-design` | `ui-design/scripts/` | `snapshot.mjs`, `capture.mjs`, `find-photos.mjs`, `story.mjs`, `story-path.mjs`, `lint-ui.mjs`, `motion-scan.mjs`, `design-audit.mjs`, `audit-a11y.sh`, `generate-tokens.cjs`, `extract_pptx.py`, `verify_pptx_layout.py`, `a11y_tree.py`, `color_filter.py`; `scripts/lib/` holds their shared parts (`react-native-lint.mjs`, `cdp-browser.mjs`) and is never run directly |
 | `writing-skills` | `writing-skills/scripts/` | `skill_metrics.py` |
 
 ## Copyable module templates
